@@ -1,0 +1,180 @@
+# NovaNet
+
+NovaNet is a simple, configurable blog or short-post feed that gives you the quick-to-get-started, quick-to-post niceness of social media, but on a website that you own.
+
+<table>
+  <tr>
+    <td>
+      <img src="https://github.com/user-attachments/assets/f8aa3fd4-3749-4507-ab2d-32a7088ac38f" width="400px" />
+    </td>
+    <td>
+      <img src="https://github.com/user-attachments/assets/4eca26c5-15db-4238-a6d9-7f02dc6e01f6" width="400px" />
+    </td>
+  </tr>
+  <tr>
+    <td>The default config is used by https://mbehan.com</td>
+    <td>A sample alternative config</td>
+  </tr>
+</table>
+
+Post quickly from anywhere with the NovaNet iOS app. There's no algorithm, no lock-in, no engagement machine. Your internet friends can visit your domain or subscribe to your RSS feed like the good old days.
+
+## What is NovaNet?
+
+- It is a static website: HTML, CSS, JavaScript, and some images.
+- Posts live in `posts.json`, simplifying posting from the iOS app or potentially other tools.
+- The look and feel is driven by `config.json`.
+- RSS and JSON Feed are generated for you.
+
+## Customisation
+
+Start with `config.json`. That is where most of the personality lives:
+
+- Site title, description, URL, and language.
+- Profile name, bio, photo, location, and links.
+- Toggle features on or off - like post emoji and emoji-based tagging/filtering.
+- Fonts and optional font stylesheet.
+- Colours for the page, panels, text, controls, shadows, and post cards.
+- Type sizes and border radii.
+- Customise interface text.
+
+If you want to safely try a different style, edit `config_sandbox.json` and open `sandbox.html`. Same site, different outfit (currently only the feed will show the sandbox config).
+
+If you want to go further, edit `index.html`, `style.css`, and `script.js`. As long as the site still understands `posts.json`, it can stay compatible with the app-based posting flow.
+
+## Get Started Quickly
+
+The easiest path is to fork this repo and let GitHub Pages host it.
+
+1. Fork this repo on GitHub.
+2. In GitHub, open **Settings > Pages**.
+3. Set the source to your main branch and the project root.
+4. Save, wait a minute, and visit the Pages URL GitHub gives you.
+5. Start tweaking `config.json` with your own profile details and design.
+
+Most visual changes come straight from `config.json`. The included GitHub Action runs `scripts/update-site.py` when config or posts change, then commits updated page metadata and feeds back to your repo.
+
+This quick setup assumes you are editing files directly in GitHub. If you prefer editing locally, or if Actions are disabled in your fork, the local workflow is covered later.
+
+## Publish With GitHub Pages
+
+Set `site.url` in `config.json` to your GitHub Pages public URL, or your custom domain if you have configured one.
+
+Commit your changes. If you are editing on GitHub with Actions enabled, NovaNet will update the page metadata and feeds for you.
+
+The iOS app works by committing to your GitHub repo, so GitHub Pages, or something that you can automatically deploy to from a GitHub repo, is the easiest setup if you want quick posting from the app. NovaNet does not require GitHub though; you can do it all from the Raspberry Pi you have velcroed to the underside of your desk if you're into that sort of thing.
+
+## Posting
+
+Posts live in `posts.json`. The companion iOS app updates that file and uploads related assets, giving you a quick posting experience that feels familiar from social apps.
+
+App setup and posting instructions:
+
+```text
+TODO: Add iOS app setup, authentication, and posting workflow.
+```
+
+You can also edit `posts.json` directly or build your own posting tool. NovaNet does not care where the JSON came from as long as the shape is right.
+
+A basic post looks like this:
+
+```json
+{
+  "id": "hello-world",
+  "emoji": "📝",
+  "date": "2026-05-14",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Hello from my own website."
+    },
+    {
+      "type": "link",
+      "url": "https://example.com"
+    }
+  ]
+}
+```
+
+Supported content blocks:
+
+- `paragraph` with `text`
+- `quote` with `text`
+- `code` with `code`, optional `language`, and optional `label`
+- `image` with `src` and optional `alt`
+- `video` with `src`, optional `poster`, optional `alt`, and optional `typeHint`
+- `link` with `url`, optional `title`, optional `description`, optional `site`, and optional `image`
+
+If you are editing directly in GitHub, commit the change and let the included Action update the page metadata and feeds. If you are editing locally or not using Actions, the next section has the extra step.
+
+## Local Editing
+
+If you do not want to edit everything directly in GitHub, work locally and run the update script yourself.
+
+Clone your fork:
+
+```sh
+git clone https://github.com/your-username/novanet.git
+cd novanet
+```
+
+After changing `config.json` or `posts.json`, run:
+
+```sh
+python3 scripts/update-site.py
+```
+
+On Windows:
+
+```sh
+py scripts/update-site.py
+```
+
+That updates page metadata and regenerates the RSS and JSON feeds.
+
+To preview locally, serve the folder with any static file server:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open:
+
+```text
+http://localhost:8000
+```
+
+## Project Structure
+
+- `index.html` - the main page shell
+- `config.json` - site settings, profile content, assets, feature flags, labels, and theme
+- `config_sandbox.json` - alternate config for trying design changes
+- `sandbox.html` - preview page that loads the sandbox config
+- `script.js` - post loading, rendering, routing, filtering, and lightweight markdown rendering
+- `style.css` - the visual design
+- `posts.json` - the canonical post data
+- `assets/` - profile image, post media, favicons, link-preview images, and vendored OpenMoji SVGs
+- `feeds/` - generated RSS and JSON Feed files
+- `scripts/update-site.py` - applies config to static metadata and regenerates feeds
+- `.github/workflows/update-site.yml` - GitHub Action that runs the update script and commits page metadata/feed changes
+
+## Link Previews And Video Posters
+
+Link previews and video posters live directly in `posts.json`.
+
+For link previews, add `title`, `description`, `site`, and `image` to a `link` block. If you only provide `url`, NovaNet still renders a simple link card.
+
+For video previews, add `poster` to a `video` block and place the image somewhere under `assets/`.
+
+Your NovaNet website does not fetch Open Graph metadata or generate video posters by itself but the iOS app does when creating posts.
+
+## OpenMoji
+
+OpenMoji SVG assets are vendored in `assets/openmoji/`, so posts can use crisp local emoji art when `features.openmoji` is enabled.
+
+OpenMoji assets are licensed under CC BY-SA 4.0. Keep OpenMoji attribution enabled when using those assets.
+
+# NovaNet
+
+<img width="692" height="386" alt="NovaNet" src="https://github.com/user-attachments/assets/6cdeccd2-032a-4edb-93c6-a0027487d5de" />
+

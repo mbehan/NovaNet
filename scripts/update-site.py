@@ -1,0 +1,422 @@
+#!/usr/bin/env python3
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime, timezone
+from email.utils import format_datetime
+from html import escape
+from pathlib import Path
+from urllib.parse import urlencode, urljoin, urlparse
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+CURRENT_SITE = {"url": "https://example.com"}
+
+
+def main() -> None:
+    config = read_json(PROJECT_ROOT / "config.json")
+    posts = read_json(PROJECT_ROOT / "posts.json")
+
+    apply_config(config)
+    generate_feeds(config, posts)
+
+    print("Updated site metadata and feeds.")
+
+
+def apply_config(config: dict) -> None:
+    index_path = PROJECT_ROOT / "index.html"
+    html = index_path.read_text(encoding="utf-8")
+
+    site_title = config.get("site", {}).get("title") or "Personal Website"
+    site_description = config.get("site", {}).get("description") or ""
+    site_language = config.get("site", {}).get("language") or "en"
+    colors = config.get("theme", {}).get("colors", {})
+    theme_color = colors.get("backgroundDeep") or colors.get("background") or "#ffffff"
+    font_stylesheet = config.get("theme", {}).get("fontStylesheet") or "data:text/css,"
+    assets = config.get("assets", {})
+
+    html = re.sub(r'<html lang="[^"]*">', f'<html lang="{attr_escape(site_language)}">', html)
+    html = replace_tag_content(html, "title", text_escape(site_title))
+    html = replace_meta_content(html, "description", site_description)
+    html = replace_meta_content(html, "theme-color", theme_color)
+    html = replace_alternate_title(html, "application/rss+xml", f"{site_title} RSS")
+    html = replace_alternate_title(html, "application/feed+json", f"{site_title} JSON Feed")
+    html = replace_config_href(html, "font", font_stylesheet)
+
+    for key in ["favicon32", "favicon16", "appleTouchIcon", "shortcutIcon"]:
+        value = assets.get(key) or ""
+        html = replace_config_href(html, f'favicon="{key}"', value)
+
+    index_path.write_text(html, encoding="utf-8")
+
+
+def generate_feeds(config: dict, posts: list[dict]) -> None:
+    global CURRENT_SITE
+    feeds_dir = PROJECT_ROOT / "feeds"
+    feeds_dir.mkdir(exist_ok=True)
+
+    site = site_config(config)
+    CURRENT_SITE = site
+    rss = rss_feed_template(posts, site)
+    json_feed = json_feed_template(posts, site)
+
+    (feeds_dir / "rss.xml").write_text(rss, encoding="utf-8")
+    (feeds_dir / "feed.json").write_text(json.dumps(json_feed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def site_config(config: dict) -> dict:
+    site = config.get("site", {})
+    profile = config.get("profile", {})
+    return {
+        "title": site.get("title") or "Personal Website",
+        "author_name": profile.get("name") or profile.get("handle") or "Author",
+        "url": without_trailing_slash(site.get("url") or ""),
+        "description": site.get("description") or profile.get("bio") or "",
+        "language": site.get("language") or "en",
+    }
+
+
+def rss_feed_template(posts: list[dict], site: dict) -> str:
+    latest_date = posts[0].get("date") if posts else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    items = "\n".join(rss_item_template(post, site) for post in posts)
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>{xml_escape(site["title"])}</title>
+    <link>{xml_escape(site["url"])}</link>
+    <description>{xml_escape(site["description"])}</description>
+    <dc:creator>{xml_escape(site["author_name"])}</dc:creator>
+    <language>{xml_escape(site["language"])}</language>
+    <lastBuildDate>{xml_escape(rss_date(latest_date))}</lastBuildDate>
+    <atom:link href="{xml_escape(absolute_url("feeds/rss.xml", site))}" rel="self" type="application/rss+xml" />
+{items}
+  </channel>
+</rss>
+"""
+
+
+def rss_item_template(post: dict, site: dict) -> str:
+    url = post_url(post, site)
+    description = post_summary(post, site)
+    content = post_content_html(post, site)
+    return f"""    <item>
+      <link>{xml_escape(url)}</link>
+      <guid isPermaLink="true">{xml_escape(url)}</guid>
+      <pubDate>{xml_escape(rss_date(post.get("date", "")))}</pubDate>
+      <dc:creator>{xml_escape(site["author_name"])}</dc:creator>
+      <description>{xml_escape(description)}</description>
+      <content:encoded><![CDATA[{cdata_escape(content)}]]></content:encoded>
+    </item>"""
+
+
+def json_feed_template(posts: list[dict], site: dict) -> dict:
+    author = {"name": site["author_name"], "url": site["url"]}
+    return {
+        "version": "https://jsonfeed.org/version/1.1",
+        "title": site["title"],
+        "home_page_url": site["url"],
+        "feed_url": absolute_url("feeds/feed.json", site),
+        "description": site["description"],
+        "authors": [author],
+        "language": site["language"],
+        "items": [
+            {
+                "id": post_url(post, site),
+                "url": post_url(post, site),
+                "authors": [author],
+                "content_html": post_content_html(post, site),
+                "summary": post_summary(post, site),
+                "date_published": json_date(post.get("date", "")),
+            }
+            for post in posts
+        ],
+    }
+
+
+def post_content_html(post: dict, site: dict) -> str:
+    rendered_blocks = "\n".join(filter(None, (content_block_html(block, site) for block in normalized_content_blocks(post))))
+    return f"""<article>
+{rendered_blocks}
+</article>"""
+
+
+def content_block_html(block: dict, site: dict) -> str:
+    block_type = block.get("type")
+
+    if block_type == "paragraph":
+        return f'  <p>{paragraph_text_html(block.get("text", ""))}</p>'
+
+    if block_type == "quote":
+        return f'  <blockquote>{paragraph_text_html(block.get("text", ""))}</blockquote>'
+
+    if block_type == "image":
+        src = absolute_url(block.get("src", ""), site)
+        alt = block.get("alt", "")
+        return f'  <p><img src="{attr_escape(src)}" alt="{attr_escape(alt)}"></p>'
+
+    if block_type == "video":
+        src = absolute_url(block.get("src", ""), site)
+        label = block.get("alt") or "Video"
+        return f'  <p><a href="{attr_escape(src)}">{text_escape(label)}</a></p>'
+
+    if block_type == "link" and block.get("url"):
+        label = block.get("title") or block.get("url")
+        return f'  <p><a href="{attr_escape(block.get("url"))}">{text_escape(label)}</a></p>'
+
+    if block_type == "code":
+        language = block.get("language") or ""
+        return f'  <pre><code class="language-{attr_escape(language)}">{text_escape(block.get("code", ""))}</code></pre>'
+
+    return ""
+
+
+def paragraph_text_html(value: str) -> str:
+    return inline_markdown_html(str(value or "")).replace("\r\n", "\n").replace("\n", "<br>\n  ")
+
+
+def inline_markdown_html(value: str) -> str:
+    source = str(value or "")
+    html = []
+    text = []
+    index = 0
+
+    def flush_text() -> None:
+        if text:
+            html.append(text_escape("".join(text)))
+            text.clear()
+
+    while index < len(source):
+        character = source[index]
+
+        if character == "\\" and is_escapable_markdown_character(source[index + 1:index + 2]):
+            text.append(source[index + 1])
+            index += 2
+            continue
+
+        if character == "`":
+            code = parse_markdown_code_span(source, index)
+            if code:
+                flush_text()
+                html.append(f"<code>{text_escape(code['text'])}</code>")
+                index = code["end_index"]
+                continue
+
+        if character == "[":
+            link = parse_markdown_link(source, index)
+            if link:
+                flush_text()
+                html.append(markdown_link_html(link["label"], link["href"]))
+                index = link["end_index"]
+                continue
+
+        if character in ["*", "_"]:
+            emphasis = parse_markdown_emphasis(source, index, character)
+            if emphasis:
+                flush_text()
+                html.append(f"<em>{inline_markdown_html(emphasis['text'])}</em>")
+                index = emphasis["end_index"]
+                continue
+
+        text.append(character)
+        index += 1
+
+    flush_text()
+    return "".join(html)
+
+
+def parse_markdown_code_span(source: str, start_index: int) -> dict | None:
+    end_index = source.find("`", start_index + 1)
+    if end_index == -1:
+        return None
+    return {"text": source[start_index + 1:end_index], "end_index": end_index + 1}
+
+
+def parse_markdown_link(source: str, start_index: int) -> dict | None:
+    label_end = source.find("]", start_index + 1)
+    if label_end == -1 or source[label_end + 1:label_end + 2] != "(":
+        return None
+
+    href_end = source.find(")", label_end + 2)
+    if href_end == -1:
+        return None
+
+    label = source[start_index + 1:label_end]
+    href = source[label_end + 2:href_end].strip()
+    if not label or not is_safe_markdown_href(href):
+        return None
+
+    return {"label": label, "href": href, "end_index": href_end + 1}
+
+
+def parse_markdown_emphasis(source: str, start_index: int, marker: str) -> dict | None:
+    if not can_open_markdown_emphasis(source, start_index, marker):
+        return None
+
+    end_index = start_index + 1
+    while True:
+        end_index = source.find(marker, end_index)
+        if end_index == -1:
+            return None
+
+        text = source[start_index + 1:end_index]
+        if text.strip() and source[end_index - 1] != "\\" and can_close_markdown_emphasis(source, end_index, marker):
+            return {"text": text, "end_index": end_index + 1}
+
+        end_index += 1
+
+
+def can_open_markdown_emphasis(source: str, index: int, marker: str) -> bool:
+    previous = source[index - 1:index]
+    next_character = source[index + 1:index + 2]
+    if not next_character or next_character.isspace():
+        return False
+    return marker != "_" or not is_word_character(previous)
+
+
+def can_close_markdown_emphasis(source: str, index: int, marker: str) -> bool:
+    previous = source[index - 1:index]
+    next_character = source[index + 1:index + 2]
+    if not previous or previous.isspace():
+        return False
+    return marker != "_" or not is_word_character(next_character)
+
+
+def markdown_link_html(label: str, href: str) -> str:
+    target = ' target="_blank" rel="noopener noreferrer"' if re.match(r"^https?://", href, re.IGNORECASE) else ""
+    return f'<a href="{attr_escape(feed_href(href))}"{target}>{inline_markdown_html(label)}</a>'
+
+
+def feed_href(href: str) -> str:
+    if href.startswith("/"):
+        return absolute_url(href, CURRENT_SITE)
+    return href
+
+
+def is_safe_markdown_href(value: str) -> bool:
+    return bool(re.match(r"^(https?://|mailto:|/(?!/)|#)", value or "", re.IGNORECASE))
+
+
+def is_escapable_markdown_character(value: str) -> bool:
+    return value in ["*", "_", "`", "[", "]", "(", ")", "\\"]
+
+
+def is_word_character(value: str) -> bool:
+    return bool(re.match(r"[A-Za-z0-9]", value or ""))
+
+
+def normalized_content_blocks(post: dict) -> list[dict]:
+    blocks = post.get("content")
+    if not isinstance(blocks, list):
+        return []
+
+    normalized = []
+    for block in blocks:
+        if not isinstance(block, dict):
+            continue
+
+        block_type = block.get("type")
+        if block_type in ["paragraph", "quote"]:
+            normalized.append({"type": block_type, "text": str(block.get("text") or "")})
+        elif block_type == "code":
+            normalized.append({"type": "code", "language": block.get("language") or "swift", "code": block.get("code") or ""})
+        elif block_type == "image":
+            normalized.append({"type": "image", "src": block.get("src") or "", "alt": block.get("alt") or ""})
+        elif block_type == "video":
+            normalized.append({"type": "video", "src": block.get("src") or "", "alt": block.get("alt") or ""})
+        elif block_type == "link":
+            normalized.append({"type": "link", "url": block.get("url") or "", "title": block.get("title")})
+
+    return normalized
+
+
+def post_summary(post: dict, site: dict) -> str:
+    blocks = normalized_content_blocks(post)
+    first_text = next((block for block in blocks if block.get("type") in ["paragraph", "quote"]), None)
+    if first_text and first_text.get("text"):
+        return first_text["text"]
+
+    first_image = next((block for block in blocks if block.get("type") == "image"), None)
+    if first_image:
+        return first_image.get("alt") or "Photo post"
+
+    first_video = next((block for block in blocks if block.get("type") == "video"), None)
+    if first_video:
+        return first_video.get("alt") or "Video post"
+
+    return f'Post by {site["author_name"]}'
+
+
+def post_url(post: dict, site: dict) -> str:
+    return f'{site["url"]}/index.html?{urlencode({"post": post.get("id", "")})}'
+
+
+def absolute_url(value: str, site: dict) -> str:
+    if not value:
+        return site.get("url") or "."
+
+    parsed = urlparse(value)
+    if parsed.scheme:
+        return value
+
+    base = f'{site.get("url") or "https://example.com"}/'
+    return urljoin(base, value.lstrip("/"))
+
+
+def replace_tag_content(source: str, tag: str, value: str) -> str:
+    return re.sub(rf"<{re.escape(tag)}>[\s\S]*?</{re.escape(tag)}>", f"<{tag}>{value}</{tag}>", source)
+
+
+def replace_meta_content(source: str, name: str, value: str) -> str:
+    pattern = rf'(<meta name="{re.escape(name)}" content=")([^"]*)(">)'
+    return re.sub(pattern, lambda match: f"{match.group(1)}{attr_escape(value)}{match.group(3)}", source)
+
+
+def replace_alternate_title(source: str, feed_type: str, value: str) -> str:
+    pattern = rf'(<link rel="alternate" type="{re.escape(feed_type)}" title=")([^"]*)(" href="[^"]+">)'
+    return re.sub(pattern, lambda match: f"{match.group(1)}{attr_escape(value)}{match.group(3)}", source)
+
+
+def replace_config_href(source: str, key: str, value: str) -> str:
+    attribute = f"data-config-{key}"
+    pattern = rf'(<link [^>]*{re.escape(attribute)}[^>]* href=")([^"]*)("[^>]*>)'
+    return re.sub(pattern, lambda match: f"{match.group(1)}{attr_escape(value)}{match.group(3)}", source)
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def without_trailing_slash(value: str) -> str:
+    return str(value or "").rstrip("/")
+
+
+def rss_date(date_string: str) -> str:
+    date = datetime.fromisoformat(f"{date_string or datetime.now().strftime('%Y-%m-%d')}T12:00:00+00:00")
+    return format_datetime(date, usegmt=True)
+
+
+def json_date(date_string: str) -> str:
+    date = datetime.fromisoformat(f"{date_string or datetime.now().strftime('%Y-%m-%d')}T12:00:00+00:00")
+    return date.isoformat().replace("+00:00", "Z")
+
+
+def text_escape(value: str) -> str:
+    return escape(str(value or ""), quote=False)
+
+
+def attr_escape(value: str) -> str:
+    return escape(str(value or ""), quote=True).replace("'", "&#x27;")
+
+
+def xml_escape(value: str) -> str:
+    return escape(str(value or ""), quote=True).replace("'", "&apos;")
+
+
+def cdata_escape(value: str) -> str:
+    return str(value).replace("]]>", "]]]]><![CDATA[>")
+
+
+if __name__ == "__main__":
+    main()

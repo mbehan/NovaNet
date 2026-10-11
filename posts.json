@@ -1,0 +1,121 @@
+[
+  {
+    "id": "20260507181403052",
+    "emoji": "📸",
+    "date": "2026-05-07",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "Balbriggan beach shots from the weekend"
+      },
+      {
+        "type": "image",
+        "src": "assets/posts/20260507181403052-20260507181403052-1.jpeg",
+        "alt": "A cormorant drying its wings on the rocks"
+      },
+      {
+        "type": "image",
+        "src": "assets/posts/20260507181403052-20260507181403052-2.jpeg",
+        "alt": "Seagulls and a cormorant hanging out"
+      },
+      {
+        "type": "image",
+        "src": "assets/posts/20260507181403052-20260507181403052-3.jpeg",
+        "alt": "Seagulls swimming in the evening sun"
+      },
+      {
+        "type": "image",
+        "src": "assets/posts/20260507181403052-20260507181403052-4.jpeg",
+        "alt": "Seaweed covered rocks at low tide"
+      },
+      {
+        "type": "image",
+        "src": "assets/posts/20260507181403052-20260507181403052-5.jpeg",
+        "alt": "Rockabill in the distance"
+      }
+    ]
+  },
+  {
+    "id": "open-moji",
+    "emoji": "🔗",
+    "date": "2026-04-22",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "I used OpenMoji for all the emoji and icons here. Style is just what I wanted + Creative Commons license = can't go wrong."
+      },
+      {
+        "type": "link",
+        "url": "https://openmoji.org/",
+        "title": "OpenMoji",
+        "description": "Open source emojis for designers, developers and everyone else!",
+        "site": "OpenMoji",
+        "image": "assets/link-previews/b2cf46b521e76598.png"
+      }
+    ]
+  },
+  {
+    "id": "new-site",
+    "pinned": true,
+    "emoji": "🌐",
+    "date": "2026-04-22",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "This is a sample NovaNet website, check out the different kinds of posts below this pinned one."
+      }
+    ]
+  },
+  {
+    "id": "backlog",
+    "emoji": "👨🏼‍💻",
+    "date": "2026-04-12",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "Adding it to the backlog"
+      },
+      {
+        "type": "image",
+        "src": "assets/posts/chief-wiggum-invisible-typewriter.gif",
+        "alt": "Chief Wiggum typing it up on his invisible typewriter"
+      }
+    ]
+  },
+  {
+    "id": "longer-text-post-sample",
+    "emoji": "📝",
+    "date": "2026-03-18",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "This is a sample of a longer text post. You can click into it to read the rest."
+      },
+      {
+        "type": "paragraph",
+        "text": "This extra paragraph is here to make the post long enough to demonstrate how multi-paragraph posts work."
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use this format for longer format blogging or anything that needs a bit more room."
+      }
+    ]
+  },
+  {
+    "id": "balbriggan-harbour-waves",
+    "emoji": "🎬",
+    "date": "2026-01-23",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "The Irish Sea at Balbriggan harbour giving Atlantic coast vibes today"
+      },
+      {
+        "type": "video",
+        "src": "assets/posts/IMG_7596.MOV",
+        "poster": "assets/posts/video-posters/img-7596.jpg",
+        "alt": "Big waves at Balbriggan harbour"
+      }
+    ]
+  }
+]

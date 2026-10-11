@@ -1,0 +1,1505 @@
+const POSTS_PER_PAGE = 20;
+const defaultConfig = {
+  site: {
+    title: "Personal Website",
+    description: "",
+    language: "en"
+  },
+  profile: {
+    name: "",
+    handle: "@you",
+    kicker: "",
+    bio: "",
+    photoAlt: "Profile photo",
+    location: "",
+    links: []
+  },
+  assets: {
+    profilePhoto: "assets/profile.jpg"
+  },
+  features: {
+    openmoji: true,
+    postEmoji: true,
+    postHandle: true,
+    filterByEmoji: true,
+    postHoverRotation: true,
+    postHoverShadow: true
+  },
+  theme: {
+    colorScheme: "dark",
+    fontFamily: "system-ui, sans-serif",
+    colors: {
+      background: "#292a2b",
+      backgroundDeep: "#202122",
+      panel: "#343536",
+      profilePanel: "#343536",
+      text: "#f7f2e8",
+      muted: "#a9aaa8",
+      postText: "#17191b",
+      accent: "#f8d66d",
+      line: "rgba(255, 255, 255, 0.12)",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlBackgroundHover: "rgba(255, 255, 255, 0.12)",
+      controlText: "#f7f2e8",
+      mediaOverlayBackground: "rgba(23, 25, 27, 0.82)",
+      mediaOverlayText: "#f7f2e8",
+      shadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+      postShadow: "0 12px 0 rgba(0, 0, 0, 0.16), 0 26px 48px rgba(0, 0, 0, 0.18)",
+      postHoverShadow: "0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28)"
+    },
+    fontSizes: {
+      base: "20px",
+      baseMobile: "18px",
+      kicker: "0.78rem",
+      profileHeading: "clamp(2.2rem, 3.7vw, 3.2rem)",
+      profileHeadingMobile: "clamp(2.1rem, 11vw, 3.6rem)",
+      feedHeading: "clamp(2.2rem, 6vw, 4.5rem)",
+      profileBody: "1.15rem",
+      control: "1rem",
+      small: "0.95rem",
+      meta: "1rem",
+      badge: "0.82rem",
+      postBody: "clamp(1.3rem, 2.6vw, 1.75rem)",
+      postBodyLong: "clamp(1.02rem, 1.7vw, 1.22rem)",
+      postEmoji: "3.15rem",
+      postEmojiMobile: "2.55rem",
+      linkPreviewMeta: "0.92rem",
+      linkPreviewTitle: "1.05rem",
+      footer: "0.9rem"
+    },
+    radii: {
+      card: "24px",
+      profilePhoto: "26px",
+      emoji: "20px",
+      media: "18px",
+      linkPreview: "16px",
+      linkPreviewImage: "12px",
+      control: "999px"
+    },
+    postColors: []
+  },
+  labels: {
+    latestPosts: "latest posts",
+    backToFeed: "← Back to feed",
+    previousPost: "← Previous",
+    nextPost: "Next →",
+    pinned: "Pinned",
+    missingPost: "That post seems to have wandered off.",
+    emptyFilter: "Nothing in the feed matches that icon.",
+    loadError: "Posts could not be loaded."
+  }
+};
+
+let siteConfig = defaultConfig;
+let orderedPosts = [];
+let sessionColors = {};
+let postColorPalette = [];
+const configPath = document.currentScript?.dataset.configPath || "config.json";
+
+const postsElement = document.querySelector("#posts");
+const profileElement = document.querySelector("#profile");
+const footerElement = document.querySelector("#site-footer");
+const titleElement = document.querySelector("#feed-title");
+const searchParams = new URLSearchParams(window.location.search);
+const postId = searchParams.get("post");
+const detailColor = searchParams.get("color");
+const iconFilter = searchParams.get("icon") || searchParams.get("emoji");
+const filterReturnPage = currentFilterReturnPage();
+
+postsElement.addEventListener("click", handlePostClick);
+postsElement.addEventListener("keydown", handlePostKeydown);
+
+loadSiteData()
+  .then((data) => {
+    siteConfig = data.config;
+    applyConfig(siteConfig);
+    orderedPosts = orderPosts(data.posts);
+    postColorPalette = normalizedPostColorPalette(siteConfig);
+    sessionColors = getSessionPostColors();
+    render();
+  })
+  .catch((error) => {
+    console.error(error);
+    postsElement.innerHTML = `
+      <article class="post post-detail" style="background: #ffb3ba; --tilt: 0deg;">
+        ${emojiTemplate({ emoji: "🧐" })}
+        <div class="post-content">
+          <div class="handle">${escapeHtml(profileHandle())}</div>
+          <p class="post-body">${escapeHtml(labelText("loadError"))}</p>
+          <time class="date">${uiEmojiTemplate("🕒", "")} today</time>
+        </div>
+      </article>
+    `;
+  });
+
+async function loadSiteData() {
+  const [config, posts] = await Promise.all([
+    loadJson(configPath),
+    loadJson("posts.json", { required: true })
+  ]);
+
+  return {
+    config: mergeConfig(defaultConfig, config),
+    posts
+  };
+}
+
+async function loadJson(path, options = {}) {
+  const response = await fetch(path, { cache: "no-cache" });
+
+  if (!response.ok) {
+    if (options.required || response.status !== 404) {
+      throw new Error(`Could not load ${path}: ${response.status}`);
+    }
+
+    return {};
+  }
+
+  return response.json();
+}
+
+function mergeConfig(base, override) {
+  if (!override || typeof override !== "object" || Array.isArray(override)) {
+    return base;
+  }
+
+  const output = { ...base };
+
+  for (const [key, value] of Object.entries(override)) {
+    if (value && typeof value === "object" && !Array.isArray(value) && base[key] && typeof base[key] === "object" && !Array.isArray(base[key])) {
+      output[key] = mergeConfig(base[key], value);
+      continue;
+    }
+
+    output[key] = value;
+  }
+
+  return output;
+}
+
+function applyConfig(config) {
+  document.documentElement.lang = config.site.language || "en";
+  document.documentElement.style.colorScheme = config.theme.colorScheme || "dark";
+  document.title = config.site.title || document.title;
+  applyTheme(config.theme);
+  applyFeatureStyles(config.features);
+  renderProfile(config);
+  renderFooter(config);
+}
+
+function applyTheme(theme) {
+  const root = document.documentElement;
+  const colors = theme.colors || {};
+  const radii = theme.radii || {};
+  const fontSizes = theme.fontSizes || {};
+  const variables = {
+    "--bg": colors.background,
+    "--bg-deep": colors.backgroundDeep,
+    "--panel": colors.panel,
+    "--profile-panel": colors.profilePanel,
+    "--paper": colors.text,
+    "--ink": colors.postText,
+    "--accent": colors.accent,
+    "--muted": colors.muted,
+    "--line": colors.line,
+    "--control-bg": colors.controlBackground,
+    "--control-bg-hover": colors.controlBackgroundHover,
+    "--control-text": colors.controlText,
+    "--media-overlay-bg": colors.mediaOverlayBackground,
+    "--media-overlay-text": colors.mediaOverlayText,
+    "--shadow": colors.shadow,
+    "--post-shadow": colors.postShadow,
+    "--post-hover-shadow-config": colors.postHoverShadow,
+    "--radius": radii.card,
+    "--profile-photo-radius": radii.profilePhoto,
+    "--emoji-radius": radii.emoji,
+    "--media-radius": radii.media,
+    "--link-preview-radius": radii.linkPreview,
+    "--link-preview-image-radius": radii.linkPreviewImage,
+    "--control-radius": radii.control,
+    "--font-family": theme.fontFamily,
+    "--font-size-base": fontSizes.base,
+    "--font-size-base-mobile": fontSizes.baseMobile,
+    "--font-size-kicker": fontSizes.kicker,
+    "--font-size-profile-heading": fontSizes.profileHeading,
+    "--font-size-profile-heading-mobile": fontSizes.profileHeadingMobile,
+    "--font-size-feed-heading": fontSizes.feedHeading,
+    "--font-size-profile-body": fontSizes.profileBody,
+    "--font-size-control": fontSizes.control,
+    "--font-size-small": fontSizes.small,
+    "--font-size-meta": fontSizes.meta,
+    "--font-size-badge": fontSizes.badge,
+    "--font-size-post-body": fontSizes.postBody,
+    "--font-size-post-body-long": fontSizes.postBodyLong,
+    "--font-size-post-emoji": fontSizes.postEmoji,
+    "--font-size-post-emoji-mobile": fontSizes.postEmojiMobile,
+    "--font-size-link-preview-meta": fontSizes.linkPreviewMeta,
+    "--font-size-link-preview-title": fontSizes.linkPreviewTitle,
+    "--font-size-footer": fontSizes.footer
+  };
+
+  for (const [name, value] of Object.entries(variables)) {
+    if (value) {
+      root.style.setProperty(name, value);
+    }
+  }
+}
+
+function applyFeatureStyles(features) {
+  const root = document.documentElement;
+  root.style.setProperty("--post-hover-rotation", features.postHoverRotation === false ? "0deg" : "-0.8deg");
+  root.style.setProperty("--post-hover-shadow", features.postHoverShadow === false ? "var(--post-shadow)" : "var(--post-hover-shadow-config)");
+}
+
+function renderProfile(config) {
+  if (!profileElement) {
+    return;
+  }
+
+  const profile = config.profile;
+  const photo = config.assets.profilePhoto
+    ? `<img class="profile-photo" alt="${escapeHtml(profile.photoAlt || "")}" src="${escapeHtml(config.assets.profilePhoto)}">`
+    : "";
+  const kicker = profile.kicker ? `<p class="profile-kicker">${escapeHtml(profile.kicker)}</p>` : "";
+  const heading = profile.handle || profile.name
+    ? `<h1>${escapeHtml(profile.handle || profile.name)}</h1>`
+    : "";
+  const bio = profile.bio ? `<p>${inlineMarkdownHtml(profile.bio)}</p>` : "";
+  const details = profileDetailsTemplate(profile);
+
+  profileElement.innerHTML = `${photo}${kicker}${heading}${bio}${details}`;
+}
+
+function profileDetailsTemplate(profile) {
+  const rows = [];
+
+  if (profile.location) {
+    rows.push(`<div class="profile-link-row"><span>${uiEmojiTemplate("📍", "")} ${escapeHtml(profile.location)}</span></div>`);
+  }
+
+  const links = Array.isArray(profile.links) ? profile.links : [];
+  const linkMarkup = links
+    .filter((link) => link && link.url && link.label)
+    .map((link) => {
+      const icon = link.emoji ? `${uiEmojiTemplate(link.emoji, "")} ` : "";
+      return `<a href="${escapeHtml(link.url)}">${icon}${escapeHtml(link.label)}</a>`;
+    })
+    .join("");
+
+  if (linkMarkup) {
+    rows.push(`<div class="profile-link-row">${linkMarkup}</div>`);
+  }
+
+  return rows.length
+    ? `<div class="profile-links" aria-label="Profile details">${rows.join("")}</div>`
+    : "";
+}
+
+function renderFooter(config) {
+  if (!footerElement) {
+    return;
+  }
+
+  footerElement.innerHTML = config.features.openmoji
+    ? `All emojis designed by <a href="https://openmoji.org/">OpenMoji</a> - the open-source emoji and icon project. License: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.`
+    : "";
+}
+
+function render() {
+  if (postId) {
+    const post = orderedPosts.find((item) => item.id === postId);
+    renderSinglePost(post);
+    return;
+  }
+
+  renderFeed();
+}
+
+function renderFeed() {
+  const feedPosts = filteredPosts();
+  const pageCount = Math.max(1, Math.ceil(feedPosts.length / POSTS_PER_PAGE));
+  const currentPage = currentFeedPage(pageCount);
+  const pagePosts = feedPosts.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
+  const pinnedPosts = pagePosts.filter((post) => post.pinned);
+  const regularPosts = pagePosts.filter((post) => !post.pinned);
+  const feedColors = iconFilter ? {} : postColorsForFeed(feedPosts);
+  const filterMarkup = iconFilter ? feedFilterTemplate(feedPosts.length) : "";
+  const pinnedMarkup = pinnedPosts.map((post) => postTemplate(post, orderedPosts.indexOf(post), true, feedColors[post.id])).join("");
+  const latestHeading = regularPosts.length
+    ? `<div class="feed-heading"><p class="eyebrow">${escapeHtml(labelText("latestPosts"))}</p></div>`
+    : "";
+  const regularMarkup = regularPosts.map((post) => postTemplate(post, orderedPosts.indexOf(post), true, feedColors[post.id])).join("");
+  const emptyMarkup = iconFilter && !feedPosts.length ? emptyFilterTemplate() : "";
+  const paginationMarkup = paginationTemplate(currentPage, pageCount, feedPosts.length);
+
+  postsElement.innerHTML = `${filterMarkup}${pinnedMarkup}${latestHeading}${regularMarkup}${emptyMarkup}${paginationMarkup}`;
+}
+
+function renderSinglePost(post) {
+  if (titleElement) {
+    titleElement.textContent = siteConfig.site.title;
+  }
+
+  if (!post) {
+    postsElement.innerHTML = `
+      ${detailNavTemplate()}
+      <article class="post" style="background: #ffb3ba; --tilt: 0deg;">
+        ${emojiTemplate({ emoji: "🧐" })}
+        <div class="post-content">
+          <div class="handle">${escapeHtml(profileHandle())}</div>
+          <p class="post-body">${escapeHtml(labelText("missingPost"))}</p>
+          <time class="date">${uiEmojiTemplate("🕒", "")} today</time>
+        </div>
+      </article>
+    `;
+    return;
+  }
+
+  postsElement.innerHTML = `
+    ${detailNavTemplate(post)}
+    ${postTemplate(post, orderedPosts.indexOf(post), false)}
+  `;
+}
+
+function detailNavTemplate(post) {
+  if (!post) {
+    return `
+      <nav class="detail-nav" aria-label="Post navigation">
+        <div class="detail-nav-left">
+          <a class="detail-nav-link" href="${detailBackUrl()}">${escapeHtml(labelText("backToFeed"))}</a>
+        </div>
+      </nav>
+    `;
+  }
+
+  const index = orderedPosts.indexOf(post);
+  const previousPost = index > 0 ? orderedPosts[index - 1] : null;
+  const nextPost = index < orderedPosts.length - 1 ? orderedPosts[index + 1] : null;
+  const previousLink = previousPost
+    ? `<a class="detail-nav-link" href="${postUrl(previousPost, orderedPosts.indexOf(previousPost))}">${escapeHtml(labelText("previousPost"))}</a>`
+    : "";
+  const nextLink = nextPost
+    ? `<a class="detail-nav-link" href="${postUrl(nextPost, orderedPosts.indexOf(nextPost))}">${escapeHtml(labelText("nextPost"))}</a>`
+    : "";
+
+  return `
+    <nav class="detail-nav" aria-label="Post navigation">
+      <div class="detail-nav-left">
+        <a class="detail-nav-link" href="${detailBackUrl()}">${escapeHtml(labelText("backToFeed"))}</a>
+      </div>
+      <div class="detail-nav-right">
+        ${previousLink}
+        ${nextLink}
+      </div>
+    </nav>
+  `;
+}
+
+function postTemplate(post, index, isLink, colorOverride) {
+  const background = colorOverride || (!isLink && detailColor ? detailColor : getPostColor(post, index));
+  const tilt = ((index % 5) - 2) * 0.35;
+  const showPostEmoji = siteConfig.features.postEmoji !== false;
+  const showPostHandle = siteConfig.features.postHandle !== false;
+  const className = `${isLink ? "post post-link" : "post post-detail"}${showPostEmoji ? "" : " post-no-emoji"}${post.pinned ? " post-pinned" : ""}`;
+  const postEmoji = showPostEmoji
+    ? emojiTemplate(post, isLink && siteConfig.features.filterByEmoji !== false)
+    : "";
+  const postHandle = showPostHandle
+    ? `<div class="handle">${escapeHtml(profileHandle())}</div>`
+    : "";
+  const inner = `
+    ${postEmoji}
+    <div class="post-content">
+      <div class="post-meta">
+        ${postHandle}
+        ${pinnedTemplate(post)}
+      </div>
+      ${postBodyTemplate(post, isLink)}
+      <time class="date" datetime="${post.date}">${uiEmojiTemplate("🕒", "")} ${formatPostDate(post.date)}</time>
+    </div>
+  `;
+
+  if (isLink) {
+    return `
+      <article
+        class="${className}"
+        data-post-id="${post.id}"
+        data-post-color="${background}"
+        role="link"
+        tabindex="0"
+        aria-label="Open post by ${escapeHtml(profileHandle())}"
+        style="background: ${background}; --tilt: ${tilt}deg;"
+      >${inner}</article>
+    `;
+  }
+
+  return `<article class="${className}" style="background: ${background}; --tilt: ${tilt}deg;">${inner}</article>`;
+}
+
+function filteredPosts() {
+  if (!iconFilter) {
+    return orderedPosts;
+  }
+
+  return orderedPosts.filter((post) => postIconKey(post) === iconFilter);
+}
+
+function currentFeedPage(pageCount) {
+  const page = Number.parseInt(searchParams.get("page") || "1", 10);
+
+  if (!Number.isFinite(page)) {
+    return 1;
+  }
+
+  return Math.min(Math.max(page, 1), pageCount);
+}
+
+function currentFilterReturnPage() {
+  const page = Number.parseInt(searchParams.get("fromPage") || "", 10);
+
+  if (!Number.isFinite(page) || page <= 1) {
+    return 1;
+  }
+
+  return page;
+}
+
+function feedFilterTemplate(count) {
+  const filterIcon = iconFilter || "";
+  const filterLabel = emojiLabelForIcon(filterIcon) || "icon";
+  const icon = inlineIconHtml(filterIcon);
+  const label = `${count} ${count === 1 ? "post" : "posts"}`;
+  const clearUrl = feedPageUrl(filterReturnPage, { includeFilter: false });
+
+  return `
+    <nav class="feed-filter-nav" aria-label="Feed filter">
+      <a class="feed-filter-pill" href="${clearUrl}" aria-label="Clear ${escapeHtml(filterLabel)} filter">
+        <span>${icon} ${escapeHtml(label)}</span>
+        <span aria-hidden="true">x</span>
+      </a>
+    </nav>
+  `;
+}
+
+function emptyFilterTemplate() {
+  return `
+    <article class="post post-detail" style="background: #ffb3ba; --tilt: 0deg;">
+      ${emojiTemplate({ emoji: "🧐" })}
+      <div class="post-content">
+        <div class="handle">${escapeHtml(profileHandle())}</div>
+        <p class="post-body">${escapeHtml(labelText("emptyFilter"))}</p>
+        <time class="date">${uiEmojiTemplate("🕒", "")} today</time>
+      </div>
+    </article>
+  `;
+}
+
+function paginationTemplate(currentPage, pageCount, totalPosts) {
+  if (pageCount <= 1) {
+    return "";
+  }
+
+  const previousLink = currentPage > 1
+    ? `<a class="feed-pagination-link" href="${feedPageUrl(currentPage - 1)}">${escapeHtml(labelText("previousPost"))}</a>`
+    : `<span class="feed-pagination-link feed-pagination-link-disabled" aria-disabled="true">${escapeHtml(labelText("previousPost"))}</span>`;
+  const nextLink = currentPage < pageCount
+    ? `<a class="feed-pagination-link" href="${feedPageUrl(currentPage + 1)}">${escapeHtml(labelText("nextPost"))}</a>`
+    : `<span class="feed-pagination-link feed-pagination-link-disabled" aria-disabled="true">${escapeHtml(labelText("nextPost"))}</span>`;
+  const startPost = ((currentPage - 1) * POSTS_PER_PAGE) + 1;
+  const endPost = Math.min(currentPage * POSTS_PER_PAGE, totalPosts);
+
+  return `
+    <nav class="feed-pagination" aria-label="Feed pagination">
+      <div class="feed-pagination-count">
+        ${startPost}-${endPost} of ${totalPosts}
+      </div>
+      <div class="feed-pagination-links">
+        ${previousLink}
+        <span class="feed-pagination-page">Page ${currentPage} of ${pageCount}</span>
+        ${nextLink}
+      </div>
+    </nav>
+  `;
+}
+
+function pinnedTemplate(post) {
+  if (!post.pinned) {
+    return "";
+  }
+
+  return `<span class="pinned-label">${uiEmojiTemplate("📌", "")} ${escapeHtml(labelText("pinned"))}</span>`;
+}
+
+function postBodyTemplate(post, isPreview) {
+  const previewMode = isPreview ? feedPreviewMode(post) : "full";
+  const contentBlocks = normalizedContentBlocks(post, previewMode, { isPreview });
+  const previewImages = isPreview ? previewImagesForPost(post) : [];
+  const previewImageSources = new Set(previewImages.map((image) => image.src));
+  const hasMultipleParagraphs = countParagraphBlocks(post) > 1;
+  const bodyClass = !isPreview && hasMultipleParagraphs ? "post-body post-body-long" : "post-body";
+  let paragraphIndex = -1;
+  let codeIndex = -1;
+  let renderedImagePreview = false;
+  const contentMarkup = contentBlocks.map((block) => {
+    if (isTextBlock(block)) {
+      paragraphIndex += 1;
+    }
+
+    if (block.type === "code") {
+      codeIndex += 1;
+    }
+
+    if (isPreview && block.type === "image" && !previewImageSources.has(block.src)) {
+      return "";
+    }
+
+    if (isPreview && previewImages.length > 1 && block.type === "image") {
+      if (renderedImagePreview) {
+        return "";
+      }
+
+      renderedImagePreview = true;
+      return imagePreviewGalleryTemplate(previewImages);
+    }
+
+    return contentBlockTemplate(post, block, paragraphIndex, codeIndex, isPreview);
+  }).join("");
+  const imagePreview = isPreview && previewImages.length > 1 && !renderedImagePreview
+    ? imagePreviewGalleryTemplate(previewImages)
+    : "";
+  const contentImagePreview = isPreview
+    && previewImages.length === 1
+    && !contentBlocks.some((block) => block.type === "image")
+    ? imageBlockTemplate(previewImages[0], isPreview)
+    : "";
+  const more = isPreview && isContentClipped(post) ? `<span class="read-more">More inside</span>` : "";
+
+  return `<div class="${bodyClass}">${contentMarkup}${imagePreview}${contentImagePreview}${more}</div>`;
+}
+
+function contentBlockTemplate(post, block, paragraphIndex, codeIndex, isPreview) {
+  if (block.type === "code") {
+    return codeSnippetTemplate(post, block, codeIndex);
+  }
+
+  if (block.type === "image") {
+    return imageBlockTemplate(block, isPreview);
+  }
+
+  if (block.type === "video") {
+    return videoBlockTemplate(block, isPreview);
+  }
+
+  if (block.type === "link") {
+    return `<div class="link-previews">${linkTemplate(block, isPreview)}</div>`;
+  }
+
+  const paragraphClass = [
+    "post-paragraph",
+    paragraphIndex > 0 ? "post-paragraph-rest" : "",
+    block.type === "quote" ? "post-quote" : ""
+  ].filter(Boolean).join(" ");
+  return `<p class="${paragraphClass}">${paragraphTextHtml(block.text || "")}</p>`;
+}
+
+function paragraphTextHtml(value) {
+  return inlineMarkdownHtml(value).replace(/\r?\n/g, "<br>");
+}
+
+function inlineMarkdownHtml(value) {
+  const source = String(value || "");
+  let html = "";
+  let text = "";
+  let index = 0;
+
+  const flushText = () => {
+    if (!text) {
+      return;
+    }
+
+    html += inlineEmojiHtml(text);
+    text = "";
+  };
+
+  while (index < source.length) {
+    const character = source[index];
+
+    if (character === "\\" && isEscapableMarkdownCharacter(source[index + 1])) {
+      text += source[index + 1];
+      index += 2;
+      continue;
+    }
+
+    if (character === "`") {
+      const code = parseMarkdownCodeSpan(source, index);
+
+      if (code) {
+        flushText();
+        html += `<code>${escapeHtml(code.text)}</code>`;
+        index = code.endIndex;
+        continue;
+      }
+    }
+
+    if (character === "[") {
+      const link = parseMarkdownLink(source, index);
+
+      if (link) {
+        flushText();
+        html += markdownLinkHtml(link.label, link.href);
+        index = link.endIndex;
+        continue;
+      }
+    }
+
+    if (character === "*" || character === "_") {
+      const emphasis = parseMarkdownEmphasis(source, index, character);
+
+      if (emphasis) {
+        flushText();
+        html += `<em>${inlineMarkdownHtml(emphasis.text)}</em>`;
+        index = emphasis.endIndex;
+        continue;
+      }
+    }
+
+    text += character;
+    index += 1;
+  }
+
+  flushText();
+  return html;
+}
+
+function parseMarkdownCodeSpan(source, startIndex) {
+  const endIndex = source.indexOf("`", startIndex + 1);
+
+  if (endIndex === -1) {
+    return null;
+  }
+
+  return {
+    text: source.slice(startIndex + 1, endIndex),
+    endIndex: endIndex + 1
+  };
+}
+
+function parseMarkdownLink(source, startIndex) {
+  const labelEnd = source.indexOf("]", startIndex + 1);
+
+  if (labelEnd === -1 || source[labelEnd + 1] !== "(") {
+    return null;
+  }
+
+  const hrefEnd = source.indexOf(")", labelEnd + 2);
+
+  if (hrefEnd === -1) {
+    return null;
+  }
+
+  const label = source.slice(startIndex + 1, labelEnd);
+  const href = source.slice(labelEnd + 2, hrefEnd).trim();
+
+  if (!label || !isSafeMarkdownHref(href)) {
+    return null;
+  }
+
+  return {
+    label,
+    href,
+    endIndex: hrefEnd + 1
+  };
+}
+
+function parseMarkdownEmphasis(source, startIndex, marker) {
+  if (!canOpenMarkdownEmphasis(source, startIndex, marker)) {
+    return null;
+  }
+
+  let endIndex = startIndex + 1;
+
+  while ((endIndex = source.indexOf(marker, endIndex)) !== -1) {
+    const text = source.slice(startIndex + 1, endIndex);
+
+    if (text.trim() && source[endIndex - 1] !== "\\" && canCloseMarkdownEmphasis(source, endIndex, marker)) {
+      return {
+        text,
+        endIndex: endIndex + 1
+      };
+    }
+
+    endIndex += 1;
+  }
+
+  return null;
+}
+
+function canOpenMarkdownEmphasis(source, index, marker) {
+  const previous = source[index - 1] || "";
+  const next = source[index + 1] || "";
+
+  if (!next || /\s/.test(next)) {
+    return false;
+  }
+
+  return marker !== "_" || !isWordCharacter(previous);
+}
+
+function canCloseMarkdownEmphasis(source, index, marker) {
+  const previous = source[index - 1] || "";
+  const next = source[index + 1] || "";
+
+  if (!previous || /\s/.test(previous)) {
+    return false;
+  }
+
+  return marker !== "_" || !isWordCharacter(next);
+}
+
+function markdownLinkHtml(label, href) {
+  const target = /^https?:\/\//i.test(href) ? ` target="_blank" rel="noopener noreferrer"` : "";
+  return `<a href="${escapeHtml(href)}"${target}>${inlineMarkdownHtml(label)}</a>`;
+}
+
+function isSafeMarkdownHref(value) {
+  return /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(value || "");
+}
+
+function isEscapableMarkdownCharacter(value) {
+  return value === "*" || value === "_" || value === "`" || value === "[" || value === "]" || value === "(" || value === ")" || value === "\\";
+}
+
+function isWordCharacter(value) {
+  return /[A-Za-z0-9]/.test(value || "");
+}
+
+function codeSnippetTemplate(post, snippet, index) {
+  const language = snippet.language || "swift";
+  const label = escapeHtml(snippet.label || language);
+  const content = escapeHtml(snippet.code || "");
+
+  return `
+    <figure class="post-code" data-language="${escapeHtml(language)}">
+      <figcaption class="post-code-label">${label}</figcaption>
+      <pre><code class="language-${escapeHtml(language)}">${content}</code></pre>
+    </figure>
+  `;
+}
+
+function imageBlockTemplate(image, isPreview) {
+  const src = escapeHtml(image.src || "");
+  const alt = escapeHtml(image.alt || "");
+  const imageMarkup = `<img class="post-content-image" src="${src}" alt="${alt}" loading="lazy">`;
+
+  if (isPreview || !src) {
+    return imageMarkup;
+  }
+
+  return `<a class="post-content-image-link" href="${src}">${imageMarkup}</a>`;
+}
+
+function imagePreviewGalleryTemplate(images) {
+  const visibleImages = images.slice(0, 4);
+  const extraCount = images.length > 4 ? images.length - 3 : 0;
+  const imageMarkup = visibleImages.map((image, index) => {
+    const more = index === 3 && extraCount > 0
+      ? `
+        <span class="post-image-preview-more" aria-label="${extraCount} more image${extraCount === 1 ? "" : "s"}">
+          +${extraCount}
+        </span>
+      `
+      : "";
+
+    return `
+      <span class="post-image-preview-item">
+        <img src="${escapeHtml(image.src || "")}" alt="${escapeHtml(image.alt || "")}" loading="lazy">
+        ${more}
+      </span>
+    `;
+  }).join("");
+
+  return `<div class="post-image-preview-grid post-image-preview-count-${Math.min(images.length, 4)}">${imageMarkup}</div>`;
+}
+
+function videoBlockTemplate(video, isPreview) {
+  return `<div class="post-content-video">${videoTemplate(video, isPreview)}</div>`;
+}
+
+function normalizedContentBlocks(post, previewMode = "full", options = {}) {
+  const blocks = normalizeContentBlocks(post.content);
+
+  if (previewMode === "summary") {
+    return summaryBlocks(post, blocks, options);
+  }
+
+  if (previewMode === "first-paragraph") {
+    return firstParagraphPreviewBlocks(post, blocks, options);
+  }
+
+  if (options.isPreview && previewCodePolicy(post) === "none") {
+    return blocks.filter((block) => block.type !== "code");
+  }
+
+  return blocks;
+}
+
+function feedPreviewMode(post) {
+  const blocks = normalizeContentBlocks(post.content);
+  return feedPreviewModeForContent(blocks);
+}
+
+function feedPreviewModeForContent(blocks) {
+  const paragraphCount = blocks.filter(isTextBlock).length;
+  const nonParagraphBlocks = blocks.filter((block) => !isTextBlock(block));
+  const nonParagraphTypes = new Set(nonParagraphBlocks.map((block) => block.type));
+  const mediaTypes = new Set(["image", "video"]);
+  const hasOnlyOneMediaType = nonParagraphTypes.size === 1
+    && mediaTypes.has([...nonParagraphTypes][0]);
+
+  if (blocks.length === 1) {
+    return "full";
+  }
+
+  if (!nonParagraphBlocks.length) {
+    return paragraphCount > 1 ? "first-paragraph" : "full";
+  }
+
+  if (paragraphCount === 1 && hasOnlyOneMediaType) {
+    return "full";
+  }
+
+  if (paragraphCount > 1 && nonParagraphBlocks.length === 1 && hasOnlyOneMediaType) {
+    return "first-paragraph";
+  }
+
+  if (paragraphCount === 1 && blocks.length === 2 && nonParagraphTypes.size === 1 && nonParagraphTypes.has("code")) {
+    return "full";
+  }
+
+  if (paragraphCount === 1 && nonParagraphTypes.size === 1 && nonParagraphTypes.has("link")) {
+    return "full";
+  }
+
+  return "summary";
+}
+
+function summaryBlocks(post, blocks, options = {}) {
+  return firstParagraphPreviewBlocks(post, blocks, options);
+}
+
+function firstParagraphPreviewBlocks(post, blocks, options = {}) {
+  const firstParagraph = blocks.find(isTextBlock);
+  const previewBlocks = firstParagraph ? [firstParagraph] : [];
+  return withPreviewCodeBlock(post, blocks, previewBlocks, options);
+}
+
+function withPreviewCodeBlock(post, blocks, previewBlocks, options = {}) {
+  if (!options.isPreview || previewCodePolicy(post) !== "single") {
+    return previewBlocks;
+  }
+
+  const codeBlocks = blocks.filter((block) => block.type === "code");
+
+  if (codeBlocks.length !== 1 || previewBlocks.includes(codeBlocks[0])) {
+    return previewBlocks;
+  }
+
+  return [...previewBlocks, codeBlocks[0]];
+}
+
+function normalizeContentBlocks(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.flatMap((block) => {
+    if (!block || typeof block !== "object") {
+      return [];
+    }
+
+    if (isTextBlock(block)) {
+      return [{ type: block.type, text: String(block.text || "") }];
+    }
+
+    if (block.type === "code") {
+      return [{
+        type: "code",
+        language: block.language || "swift",
+        label: block.label,
+        code: block.code || ""
+      }];
+    }
+
+    if (block.type === "image") {
+      return [{
+        type: "image",
+        src: block.src || "",
+        alt: block.alt || ""
+      }];
+    }
+
+    if (block.type === "video") {
+      return [{
+        type: "video",
+        src: block.src || "",
+        alt: block.alt || "",
+        typeHint: block.typeHint || "",
+        poster: block.poster || ""
+      }];
+    }
+
+    if (block.type === "link") {
+      return [{
+        type: "link",
+        url: block.url || "",
+        title: block.title,
+        description: block.description,
+        site: block.site,
+        image: block.image
+      }];
+    }
+
+    return [];
+  });
+}
+
+function imagesForPost(post) {
+  return normalizeContentBlocks(post.content)
+    .filter((block) => block.type === "image" && block.src);
+}
+
+function previewImagesForPost(post) {
+  const images = imagesForPost(post);
+  const policy = previewImagePolicy(post);
+
+  if (policy === "none") {
+    return [];
+  }
+
+  if (policy === "all") {
+    return images;
+  }
+
+  return images.slice(0, 1);
+}
+
+function previewImagePolicy(post) {
+  const explicitPolicy = post && typeof post.previewImages === "string"
+    ? post.previewImages.toLowerCase()
+    : "";
+
+  if (["none", "first", "all"].includes(explicitPolicy)) {
+    return explicitPolicy;
+  }
+
+  const blocks = normalizeContentBlocks(post?.content);
+  const imageCount = blocks.filter((block) => block.type === "image").length;
+  const textCount = blocks.filter(isTextBlock).length;
+  const hasOnlyTextAndImages = blocks.every((block) => isTextBlock(block) || block.type === "image");
+
+  if (imageCount > 1 && hasOnlyTextAndImages && textCount <= 1) {
+    return "all";
+  }
+
+  return "first";
+}
+
+function previewCodePolicy(post) {
+  if (post && post.previewCode === false) {
+    return "none";
+  }
+
+  const explicitPolicy = post && typeof post.previewCode === "string"
+    ? post.previewCode.toLowerCase()
+    : "";
+
+  if (["none", "single"].includes(explicitPolicy)) {
+    return explicitPolicy;
+  }
+
+  return "single";
+}
+
+function countParagraphBlocks(post) {
+  return normalizeContentBlocks(post.content)
+    .filter(isTextBlock).length;
+}
+
+function isTextBlock(block) {
+  return block && (block.type === "paragraph" || block.type === "quote");
+}
+
+function isContentClipped(post) {
+  if (feedPreviewMode(post) !== "full") {
+    return true;
+  }
+
+  return previewCodePolicy(post) === "none"
+    && normalizeContentBlocks(post.content).some((block) => block.type === "code");
+}
+
+function videoTemplate(video, isPreview) {
+  const poster = video.poster || "";
+  const posterAttribute = poster ? ` poster="${escapeHtml(poster)}"` : "";
+
+  if (isPreview) {
+    if (!poster) {
+      return `<div class="video-placeholder">Video</div>`;
+    }
+
+    return `
+      <span class="video-preview">
+        <img src="${escapeHtml(poster)}" alt="${escapeHtml(video.alt || "Video preview")}" loading="lazy">
+        <span class="play-badge" aria-label="Play video"></span>
+      </span>
+    `;
+  }
+
+  return `
+    <video class="post-video" controls preload="metadata"${posterAttribute}>
+      <source src="${escapeHtml(video.src)}" type="${escapeHtml(video.typeHint || video.type || typeForVideo(video.src))}">
+    </video>
+  `;
+}
+
+function linkTemplate(link, isPreview) {
+  const preview = link;
+  const hasImage = Boolean(preview.image);
+  const className = `link-preview${hasImage ? "" : " link-preview-no-image"}`;
+  const image = preview.image
+    ? `<img class="link-preview-image" src="${escapeHtml(preview.image)}" alt="">`
+    : "";
+  const content = `
+    ${image}
+    <span class="link-preview-copy">
+      <span class="link-preview-site">${escapeHtml(preview.site || new URL(link.url).hostname)}</span>
+      <span class="link-preview-title">${escapeHtml(preview.title || link.url)}</span>
+      <span class="link-preview-description">${escapeHtml(preview.description || "")}</span>
+    </span>
+  `;
+
+  return `<a class="${className}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${content}</a>`;
+}
+
+function emojiTemplate(post, isFilterable = false) {
+  const iconKey = postIconKey(post);
+  const filename = useOpenMoji() ? openMojiFilename(iconKey) : "";
+  const label = emojiLabelForIcon(iconKey);
+  const escapedLabel = escapeHtml(label || "");
+  const iconMarkup = filename
+    ? `<img src="assets/openmoji/${filename}.svg" alt="">`
+    : escapeHtml(iconKey);
+
+  if (isFilterable) {
+    return `
+      <button
+        class="post-emoji emoji-filter-button"
+        type="button"
+        data-icon-filter="${escapeHtml(iconKey)}"
+        aria-label="Filter posts by ${escapedLabel || "this icon"}"
+      >${iconMarkup}</button>
+    `;
+  }
+
+  return `
+    <div class="post-emoji">
+      ${filename ? `<img src="assets/openmoji/${filename}.svg" alt="${escapedLabel}">` : escapeHtml(iconKey)}
+    </div>
+  `;
+}
+
+function postIconKey(post) {
+  return post.emoji || "";
+}
+
+function uiEmojiTemplate(emoji, alt) {
+  if (!useOpenMoji()) {
+    return `<span class="ui-emoji" aria-hidden="${alt ? "false" : "true"}">${escapeHtml(emoji)}</span>`;
+  }
+
+  const filename = openMojiFilename(emoji);
+  return `<img class="ui-emoji" src="assets/openmoji/${filename}.svg" alt="${alt}">`;
+}
+
+function openMojiFilename(value) {
+  if (!value) {
+    return "";
+  }
+
+  return openMojiFilenameFromValue(value);
+}
+
+function emojiLabelForIcon(value) {
+  return fallbackEmojiLabel(value);
+}
+
+function inlineEmojiHtml(value) {
+  if (!useOpenMoji()) {
+    return escapeHtml(value);
+  }
+
+  let emojiRun = "";
+  let html = "";
+
+  for (const segment of graphemeSegments(value)) {
+    if (!isEmojiSegment(segment)) {
+      html += flushInlineEmojiRun(emojiRun);
+      emojiRun = "";
+      html += escapeHtml(segment);
+      continue;
+    }
+
+    const filename = openMojiFilename(segment);
+
+    if (!filename) {
+      html += flushInlineEmojiRun(emojiRun);
+      emojiRun = "";
+      html += escapeHtml(segment);
+      continue;
+    }
+
+    const alt = escapeHtml(segment);
+    emojiRun += `<img class="inline-emoji" src="assets/openmoji/${filename}.svg" alt="${alt}">`;
+  }
+
+  return html + flushInlineEmojiRun(emojiRun);
+}
+
+function flushInlineEmojiRun(value) {
+  return value ? `<span class="inline-emoji-run">${value}</span>` : "";
+}
+
+function inlineIconHtml(value) {
+  if (!useOpenMoji()) {
+    return inlineEmojiHtml(value);
+  }
+
+  const filename = openMojiFilename(value);
+
+  if (filename) {
+    return `<img class="inline-emoji" src="assets/openmoji/${filename}.svg" alt="${escapeHtml(value)}">`;
+  }
+
+  return inlineEmojiHtml(value);
+}
+
+function graphemeSegments(value) {
+  if (typeof Intl !== "undefined" && Intl.Segmenter) {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    return [...segmenter.segment(String(value))].map((item) => item.segment);
+  }
+
+  return [...String(value)];
+}
+
+function isEmojiSegment(segment) {
+  return (
+    /\p{Extended_Pictographic}/u.test(segment) ||
+    /\p{Regional_Indicator}{2}/u.test(segment) ||
+    /^[0-9#*]\uFE0F?\u20E3$/u.test(segment)
+  );
+}
+
+function fallbackEmojiLabel(value) {
+  return /^[0-9A-F]+(?:-[0-9A-F]+)*$/i.test(value || "") ? "" : String(value || "");
+}
+
+function toOpenMojiHexcode(emoji) {
+  return [...emoji]
+    .map((character) => character.codePointAt(0).toString(16).toUpperCase())
+    .filter((codepoint) => codepoint !== "FE0F")
+    .join("-");
+}
+
+function openMojiFilenameFromValue(value) {
+  if (/^[0-9A-F]+(?:-[0-9A-F]+)*$/i.test(value || "")) {
+    return value.toUpperCase();
+  }
+
+  return isEmojiSegment(String(value || "")) ? toOpenMojiHexcode(value) : "";
+}
+
+function formatPostDate(dateString) {
+  const today = startOfDay(new Date());
+  const postDate = startOfDay(new Date(`${dateString}T12:00:00`));
+  const diffDays = Math.round((today - postDate) / 86400000);
+
+  if (diffDays === 0) {
+    return "today";
+  }
+
+  if (diffDays < 0) {
+    return formattedDate(postDate);
+  }
+
+  if (diffDays < 7) {
+    return `${diffDays} ${diffDays === 1 ? "day" : "days"} ago`;
+  }
+
+  return formattedDate(postDate);
+}
+
+function formattedDate(date) {
+  return date.toLocaleDateString(siteConfig.site.language || "en", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function profileHandle() {
+  return siteConfig.profile.handle || siteConfig.profile.name || "";
+}
+
+function labelText(key) {
+  return siteConfig.labels?.[key] || defaultConfig.labels[key] || "";
+}
+
+function useOpenMoji() {
+  return siteConfig.features?.openmoji !== false;
+}
+
+function startOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function orderPosts(items) {
+  return [...items].sort((left, right) => Number(Boolean(right.pinned)) - Number(Boolean(left.pinned)));
+}
+
+function getSessionPostColors() {
+  if (postColorPalette.length < 2) {
+    return {};
+  }
+
+  const stored = readSessionJson("post-colors");
+  const storageKey = JSON.stringify(postColorPalette);
+  const palette = stored?.key === storageKey && Array.isArray(stored?.palette) && stored.palette.length === postColorPalette.length
+    ? stored.palette
+    : shuffle([...postColorPalette]);
+  const colors = stored?.colors && typeof stored.colors === "object" ? stored.colors : {};
+
+  for (const [index, post] of orderedPosts.entries()) {
+    if (!colors[post.id]) {
+      colors[post.id] = palette[index % palette.length];
+    }
+  }
+
+  writeSessionJson("post-colors", { key: storageKey, palette, colors });
+  return colors;
+}
+
+function getPostColor(post, index) {
+  if (!postColorPalette.length) {
+    return "#f8d66d";
+  }
+
+  if (postColorPalette.length === 1) {
+    return postColorPalette[0];
+  }
+
+  if (!post) {
+    return postColorPalette[(index >= 0 ? index : 0) % postColorPalette.length];
+  }
+
+  return sessionColors[post.id] || postColorPalette[(index >= 0 ? index : 0) % postColorPalette.length];
+}
+
+function postColorsForFeed(feedPosts) {
+  const colors = {};
+  let previousColor = "";
+
+  for (const post of feedPosts) {
+    const index = orderedPosts.indexOf(post);
+    const baseColor = getPostColor(post, index);
+    const color = baseColor === previousColor
+      ? nextPostColor(baseColor, index)
+      : baseColor;
+
+    colors[post.id] = color;
+    previousColor = color;
+  }
+
+  return colors;
+}
+
+function nextPostColor(currentColor, index) {
+  if (postColorPalette.length < 2) {
+    return currentColor;
+  }
+
+  const startIndex = Math.max(index, 0) + 1;
+
+  for (let offset = 0; offset < postColorPalette.length; offset += 1) {
+    const color = postColorPalette[(startIndex + offset) % postColorPalette.length];
+
+    if (color !== currentColor) {
+      return color;
+    }
+  }
+
+  return currentColor;
+}
+
+function normalizedPostColorPalette(config) {
+  return Array.isArray(config.theme?.postColors)
+    ? config.theme.postColors.filter((color) => typeof color === "string" && color.trim()).map((color) => color.trim())
+    : [];
+}
+
+function shuffle(items) {
+  for (let index = items.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [items[index], items[swapIndex]] = [items[swapIndex], items[index]];
+  }
+
+  return items;
+}
+
+function typeForVideo(src) {
+  if (src.toLowerCase().endsWith(".webm")) {
+    return "video/webm";
+  }
+
+  if (src.toLowerCase().endsWith(".mov")) {
+    return "video/quicktime";
+  }
+
+  return "video/mp4";
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function handlePostClick(event) {
+  const filterButton = event.target.closest("[data-icon-filter]");
+
+  if (filterButton && siteConfig.features.filterByEmoji !== false) {
+    event.preventDefault();
+    event.stopPropagation();
+    filterFeedByIcon(filterButton.dataset.iconFilter);
+    return;
+  }
+
+  const postLink = event.target.closest(".post-link");
+
+  if (!postLink || event.target.closest("a, button, input, select, textarea, video, audio")) {
+    return;
+  }
+
+  openPost(postLink.dataset.postId, postLink.dataset.postColor);
+}
+
+function handlePostKeydown(event) {
+  const postLink = event.target.closest(".post-link");
+
+  if (!postLink || event.target.closest("a, button, input, select, textarea, video, audio")) {
+    return;
+  }
+
+  if (event.key !== "Enter" && event.key !== " ") {
+    return;
+  }
+
+  event.preventDefault();
+  openPost(postLink.dataset.postId, postLink.dataset.postColor);
+}
+
+function openPost(postId, colorOverride) {
+  if (!postId) {
+    return;
+  }
+
+  const post = orderedPosts.find((item) => item.id === postId);
+  const index = orderedPosts.indexOf(post);
+
+  window.location.href = postUrl(post || { id: postId }, index, colorOverride);
+}
+
+function filterFeedByIcon(icon) {
+  if (!icon) {
+    return;
+  }
+
+  const params = new URLSearchParams({ icon });
+  const page = Number.parseInt(searchParams.get("page") || "1", 10);
+
+  if (Number.isFinite(page) && page > 1) {
+    params.set("fromPage", String(page));
+  } else if (filterReturnPage > 1) {
+    params.set("fromPage", String(filterReturnPage));
+  }
+
+  window.location.href = `index.html?${params.toString()}`;
+}
+
+function feedPageUrl(page, options = {}) {
+  const includeFilter = options.includeFilter !== false;
+  const params = new URLSearchParams();
+
+  if (includeFilter && iconFilter) {
+    params.set("icon", iconFilter);
+  }
+
+  if (includeFilter && filterReturnPage > 1) {
+    params.set("fromPage", String(filterReturnPage));
+  }
+
+  if (page > 1) {
+    params.set("page", String(page));
+  }
+
+  const query = params.toString();
+  return query ? `index.html?${query}` : "index.html";
+}
+
+function detailBackUrl() {
+  const page = Number.parseInt(searchParams.get("page") || "1", 10);
+  return feedPageUrl(Number.isFinite(page) ? page : 1);
+}
+
+function postUrl(post, index, colorOverride) {
+  const params = new URLSearchParams({ post: post.id });
+  const color = colorOverride || getPostColor(post, index);
+  const page = Number.parseInt(searchParams.get("page") || "1", 10);
+
+  if (color) {
+    params.set("color", color);
+  }
+
+  if (iconFilter) {
+    params.set("icon", iconFilter);
+  }
+
+  if (filterReturnPage > 1) {
+    params.set("fromPage", String(filterReturnPage));
+  }
+
+  if (Number.isFinite(page) && page > 1) {
+    params.set("page", String(page));
+  }
+
+  return `index.html?${params.toString()}`;
+}
+
+function readSessionJson(key) {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(key) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionJson(key, value) {
+  try {
+    window.sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage failures and fall back to in-memory behavior.
+  }
+}

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>NovaNet</title>
+    <link>https://mbehan.com</link>
+    <description>The internet is yours</description>
+    <dc:creator>Your Name</dc:creator>
+    <language>en-IE</language>
+    <lastBuildDate>Thu, 07 May 2026 12:00:00 GMT</lastBuildDate>
+    <atom:link href="https://mbehan.com/feeds/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <link>https://mbehan.com/index.html?post=20260507181403052</link>
+      <guid isPermaLink="true">https://mbehan.com/index.html?post=20260507181403052</guid>
+      <pubDate>Thu, 07 May 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Your Name</dc:creator>
+      <description>Balbriggan beach shots from the weekend</description>
+      <content:encoded><![CDATA[<article>
+  <p>Balbriggan beach shots from the weekend</p>
+  <p><img src="https://mbehan.com/assets/posts/20260507181403052-20260507181403052-1.jpeg" alt="A cormorant drying its wings on the rocks"></p>
+  <p><img src="https://mbehan.com/assets/posts/20260507181403052-20260507181403052-2.jpeg" alt="Seagulls and a cormorant hanging out"></p>
+  <p><img src="https://mbehan.com/assets/posts/20260507181403052-20260507181403052-3.jpeg" alt="Seagulls swimming in the evening sun"></p>
+  <p><img src="https://mbehan.com/assets/posts/20260507181403052-20260507181403052-4.jpeg" alt="Seaweed covered rocks at low tide"></p>
+  <p><img src="https://mbehan.com/assets/posts/20260507181403052-20260507181403052-5.jpeg" alt="Rockabill in the distance"></p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://mbehan.com/index.html?post=open-moji</link>
+      <guid isPermaLink="true">https://mbehan.com/index.html?post=open-moji</guid>
+      <pubDate>Wed, 22 Apr 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Your Name</dc:creator>
+      <description>I used OpenMoji for all the emoji and icons here. Style is just what I wanted + Creative Commons license = can&#x27;t go wrong.</description>
+      <content:encoded><![CDATA[<article>
+  <p>I used OpenMoji for all the emoji and icons here. Style is just what I wanted + Creative Commons license = can't go wrong.</p>
+  <p><a href="https://openmoji.org/">OpenMoji</a></p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://mbehan.com/index.html?post=new-site</link>
+      <guid isPermaLink="true">https://mbehan.com/index.html?post=new-site</guid>
+      <pubDate>Wed, 22 Apr 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Your Name</dc:creator>
+      <description>This is a sample NovaNet website, check out the different kinds of posts below this pinned one.</description>
+      <content:encoded><![CDATA[<article>
+  <p>This is a sample NovaNet website, check out the different kinds of posts below this pinned one.</p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://mbehan.com/index.html?post=backlog</link>
+      <guid isPermaLink="true">https://mbehan.com/index.html?post=backlog</guid>
+      <pubDate>Sun, 12 Apr 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Your Name</dc:creator>
+      <description>Adding it to the backlog</description>
+      <content:encoded><![CDATA[<article>
+  <p>Adding it to the backlog</p>
+  <p><img src="https://mbehan.com/assets/posts/chief-wiggum-invisible-typewriter.gif" alt="Chief Wiggum typing it up on his invisible typewriter"></p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://mbehan.com/index.html?post=longer-text-post-sample</link>
+      <guid isPermaLink="true">https://mbehan.com/index.html?post=longer-text-post-sample</guid>
+      <pubDate>Wed, 18 Mar 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Your Name</dc:creator>
+      <description>This is a sample of a longer text post.</description>
+      <content:encoded><![CDATA[<article>
+  <p>This is a sample of a longer text post.</p>
+  <p>The feed shows the start of the post, and you can click into it to read the rest.</p>
+  <p>This extra paragraph is here to make the post long enough to demonstrate how multi-paragraph posts work.</p>
+  <p>You can use this format for notes, updates, tiny essays, or anything else that wants a bit more room.</p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://mbehan.com/index.html?post=balbriggan-harbour-waves</link>
+      <guid isPermaLink="true">https://mbehan.com/index.html?post=balbriggan-harbour-waves</guid>
+      <pubDate>Fri, 23 Jan 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Your Name</dc:creator>
+      <description>The Irish Sea at Balbriggan harbour giving Atlantic coast vibes today</description>
+      <content:encoded><![CDATA[<article>
+  <p>The Irish Sea at Balbriggan harbour giving Atlantic coast vibes today</p>
+  <p><a href="https://mbehan.com/assets/posts/IMG_7596.MOV">Big waves at Balbriggan harbour</a></p>
+</article>]]></content:encoded>
+    </item>
+  </channel>
+</rss>

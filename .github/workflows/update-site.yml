@@ -1,0 +1,41 @@
+name: Update site
+
+on:
+  push:
+    paths:
+      - "config.json"
+      - "posts.json"
+      - "scripts/update-site.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-site:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      - name: Update metadata and feeds
+        run: python3 scripts/update-site.py
+
+      - name: Commit generated site updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html feeds/rss.xml feeds/feed.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update site metadata and feeds"
+            git push
+          fi
