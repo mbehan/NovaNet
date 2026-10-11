@@ -173,8 +173,3 @@ Your NovaNet website does not fetch Open Graph metadata or generate video poster
 OpenMoji SVG assets are vendored in `assets/openmoji/`, so posts can use crisp local emoji art when `features.openmoji` is enabled.
 
 OpenMoji assets are licensed under CC BY-SA 4.0. Keep OpenMoji attribution enabled when using those assets.
-
-# NovaNet
-
-<img width="692" height="386" alt="NovaNet" src="https://github.com/user-attachments/assets/6cdeccd2-032a-4edb-93c6-a0027487d5de" />
-

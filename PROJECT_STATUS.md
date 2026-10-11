@@ -91,8 +91,6 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ## Known Issues And Technical Debt
 
-- The committed RSS and JSON feeds are slightly stale relative to current sample-post wording. Run the updater and commit the resulting feed changes.
-- The README ends with a duplicated `# NovaNet` heading and image.
 - The README does not yet document the supported `previewImages` and `previewCode` overrides.
 - App setup, GitHub authentication, and posting instructions remain an explicit README TODO.
 - `posts.json` must be kept in intended display order. Runtime code promotes pinned posts for presentation but otherwise relies on source order rather than sorting by date.
@@ -112,8 +110,6 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ### Documentation And Generated Output
 
-- Regenerate the currently stale feeds.
-- Remove the duplicated README ending.
 - Document feed-preview override fields.
 - Add the companion iOS app setup, authentication, and posting workflow when those details are ready.
 

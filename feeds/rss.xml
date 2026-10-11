@@ -60,12 +60,11 @@
       <guid isPermaLink="true">https://mbehan.com/index.html?post=longer-text-post-sample</guid>
       <pubDate>Wed, 18 Mar 2026 12:00:00 GMT</pubDate>
       <dc:creator>Your Name</dc:creator>
-      <description>This is a sample of a longer text post.</description>
+      <description>This is a sample of a longer text post. You can click into it to read the rest.</description>
       <content:encoded><![CDATA[<article>
-  <p>This is a sample of a longer text post.</p>
-  <p>The feed shows the start of the post, and you can click into it to read the rest.</p>
+  <p>This is a sample of a longer text post. You can click into it to read the rest.</p>
   <p>This extra paragraph is here to make the post long enough to demonstrate how multi-paragraph posts work.</p>
-  <p>You can use this format for notes, updates, tiny essays, or anything else that wants a bit more room.</p>
+  <p>You can use this format for longer format blogging or anything that needs a bit more room.</p>
 </article>]]></content:encoded>
     </item>
     <item>
