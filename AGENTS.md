@@ -32,6 +32,7 @@ Each post has:
 - A `date` in `YYYY-MM-DD` format.
 - A `content` array.
 - An optional Unicode `emoji`.
+- An optional `parentId` string matching another post's `id` to continue or reply to it.
 - Optional display fields such as `pinned`, `previewImages`, and `previewCode`.
 
 Supported content blocks are:
@@ -45,7 +46,7 @@ Supported content blocks are:
 
 Posts use one content-array format. Do not restore older parallel post shapes.
 
-The personal site in the mbehan.com repository also supports `parentId` for threads. Threading must be ported to NovaNet; until then, do not assume it is available here.
+Threads group before filtering and pagination and count as one feed item. Any pinned member pins the thread; any emoji match includes the whole thread. Detail pages show the full thread with the same card styling as the feed; `aria-current` identifies the selected member without a visual outline. Roots appear first, followed by replies grouped by depth. Missing parents leave posts as roots, while cyclic relationships remain standalone. Use only `parentId`, not legacy spellings. Feeds retain separate entries with links to related posts.
 
 ## Implementation Conventions
 

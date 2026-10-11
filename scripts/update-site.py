@@ -75,12 +75,14 @@ def site_config(config: dict) -> dict:
         "url": without_trailing_slash(site.get("url") or ""),
         "description": site.get("description") or profile.get("bio") or "",
         "language": site.get("language") or "en",
+        "thread_label": config.get("labels", {}).get("thread") or "Thread",
     }
 
 
 def rss_feed_template(posts: list[dict], site: dict) -> str:
     latest_date = posts[0].get("date") if posts else datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    items = "\n".join(rss_item_template(post, site) for post in posts)
+    threads = thread_index(posts)
+    items = "\n".join(rss_item_template(post, site, threads) for post in posts)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
@@ -97,10 +99,10 @@ def rss_feed_template(posts: list[dict], site: dict) -> str:
 """
 
 
-def rss_item_template(post: dict, site: dict) -> str:
+def rss_item_template(post: dict, site: dict, threads: dict) -> str:
     url = post_url(post, site)
     description = post_summary(post, site)
-    content = post_content_html(post, site)
+    content = post_content_html(post, site, threads)
     return f"""    <item>
       <link>{xml_escape(url)}</link>
       <guid isPermaLink="true">{xml_escape(url)}</guid>
@@ -113,6 +115,7 @@ def rss_item_template(post: dict, site: dict) -> str:
 
 def json_feed_template(posts: list[dict], site: dict) -> dict:
     author = {"name": site["author_name"], "url": site["url"]}
+    threads = thread_index(posts)
     return {
         "version": "https://jsonfeed.org/version/1.1",
         "title": site["title"],
@@ -126,7 +129,7 @@ def json_feed_template(posts: list[dict], site: dict) -> dict:
                 "id": post_url(post, site),
                 "url": post_url(post, site),
                 "authors": [author],
-                "content_html": post_content_html(post, site),
+                "content_html": post_content_html(post, site, threads),
                 "summary": post_summary(post, site),
                 "date_published": json_date(post.get("date", "")),
             }
@@ -135,10 +138,12 @@ def json_feed_template(posts: list[dict], site: dict) -> dict:
     }
 
 
-def post_content_html(post: dict, site: dict) -> str:
+def post_content_html(post: dict, site: dict, threads: dict | None = None) -> str:
     rendered_blocks = "\n".join(filter(None, (content_block_html(block, site) for block in normalized_content_blocks(post))))
+    thread_links = thread_links_html(post, site, threads or {})
+    content = "\n".join(filter(None, [rendered_blocks, thread_links]))
     return f"""<article>
-{rendered_blocks}
+{content}
 </article>"""
 
 
@@ -350,6 +355,53 @@ def post_summary(post: dict, site: dict) -> str:
 
 def post_url(post: dict, site: dict) -> str:
     return f'{site["url"]}/index.html?{urlencode({"post": post.get("id", "")})}'
+
+
+def thread_index(posts: list[dict]) -> dict:
+    posts_by_id = {post.get("id"): post for post in posts if post.get("id")}
+    roots = {post.get("id"): thread_root_id(post, posts_by_id) for post in posts if post.get("id")}
+    threads: dict[str, list[dict]] = {}
+
+    for post in posts:
+        post_id = post.get("id")
+        if not post_id:
+            continue
+
+        threads.setdefault(roots[post_id], []).append(post)
+
+    return {root_id: thread_posts for root_id, thread_posts in threads.items() if len(thread_posts) > 1}
+
+
+def thread_root_id(post: dict, posts_by_id: dict) -> str:
+    current = post
+    seen_ids = set()
+
+    while parent_post_id(current) and parent_post_id(current) in posts_by_id and current.get("id") not in seen_ids:
+        seen_ids.add(current.get("id"))
+        current = posts_by_id[parent_post_id(current)]
+
+    # Keep malformed cycles standalone, matching the browser renderer.
+    return post.get("id", "") if current.get("id") in seen_ids else current.get("id") or post.get("id") or ""
+
+
+def parent_post_id(post: dict) -> str:
+    parent_id = post.get("parentId")
+    return parent_id if isinstance(parent_id, str) else ""
+
+
+def thread_links_html(post: dict, site: dict, threads: dict) -> str:
+    post_id = post.get("id")
+    thread_posts = next((items for items in threads.values() if any(item.get("id") == post_id for item in items)), [])
+    related_posts = [item for item in thread_posts if item.get("id") != post_id]
+
+    if not related_posts:
+        return ""
+
+    links = ", ".join(
+        f'<a href="{attr_escape(post_url(related_post, site))}">{text_escape(post_summary(related_post, site))}</a>'
+        for related_post in related_posts
+    )
+    return f'  <p>{text_escape(site.get("thread_label") or "Thread")}: {links}</p>'
 
 
 def absolute_url(value: str, site: dict) -> str:

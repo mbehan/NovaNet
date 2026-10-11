@@ -111,6 +111,9 @@
     "previousPost": "← Previous",
     "nextPost": "Next →",
     "pinned": "Pinned",
+    "thread": "Thread",
+    "threadReplies": "Thread replies",
+    "threadReply": "Thread reply",
     "missingPost": "That post seems to have wandered off.",
     "emptyFilter": "Nothing in the feed matches that icon.",
     "loadError": "Posts could not be loaded."

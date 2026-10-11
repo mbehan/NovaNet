@@ -56,6 +56,17 @@
 </article>]]></content:encoded>
     </item>
     <item>
+      <link>https://mbehan.com/index.html?post=longer-text-post-follow-up</link>
+      <guid isPermaLink="true">https://mbehan.com/index.html?post=longer-text-post-follow-up</guid>
+      <pubDate>Thu, 19 Mar 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Your Name</dc:creator>
+      <description>One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</description>
+      <content:encoded><![CDATA[<article>
+  <p>One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</p>
+  <p>Thread: <a href="https://mbehan.com/index.html?post=longer-text-post-sample">This is a sample of a longer text post. You can click into it to read the rest.</a></p>
+</article>]]></content:encoded>
+    </item>
+    <item>
       <link>https://mbehan.com/index.html?post=longer-text-post-sample</link>
       <guid isPermaLink="true">https://mbehan.com/index.html?post=longer-text-post-sample</guid>
       <pubDate>Wed, 18 Mar 2026 12:00:00 GMT</pubDate>
@@ -65,6 +76,7 @@
   <p>This is a sample of a longer text post. You can click into it to read the rest.</p>
   <p>This extra paragraph is here to make the post long enough to demonstrate how multi-paragraph posts work.</p>
   <p>You can use this format for longer format blogging or anything that needs a bit more room.</p>
+  <p>Thread: <a href="https://mbehan.com/index.html?post=longer-text-post-follow-up">One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</a></p>
 </article>]]></content:encoded>
     </item>
     <item>

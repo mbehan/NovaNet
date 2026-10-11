@@ -294,6 +294,94 @@ a {
   transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
 }
 
+.post.post-thread-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.post-thread-parent-main {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.post-thread-parent-link {
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.post-thread-parent-link:focus-visible,
+.post-thread-child-link:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.post-thread-card.post-no-emoji .post-thread-parent-main {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.post-thread-children {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0;
+  padding-top: 0.9rem;
+  border-top: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.post-thread-child {
+  display: grid;
+  grid-template-columns: 2.85rem minmax(0, 1fr);
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: calc(var(--radius) * 0.75);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.08);
+  transition: none;
+}
+
+.post-thread-child-link {
+  cursor: pointer;
+}
+
+.post-thread-child .post-emoji {
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: calc(var(--emoji-radius) * 0.6);
+}
+
+.post-thread-reply-icon {
+  color: inherit;
+  font-family: var(--font-family);
+  font-size: 1.55rem;
+  font-weight: 900;
+}
+
+.post-thread-reply-icon img {
+  width: 70%;
+  height: 70%;
+}
+
+.post-thread-child .post-body {
+  font-size: calc(var(--font-size-post-body) * 0.8);
+  line-height: 1.2;
+}
+
+.post-thread-child .post-body-long .post-paragraph-rest {
+  font-size: calc(var(--font-size-post-body-long) * 0.9);
+}
+
+.post-thread-child .handle,
+.post-thread-child .date {
+  font-size: calc(var(--font-size-meta) * 0.88);
+}
+
 .post.post-no-emoji {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -322,6 +410,14 @@ a {
 
 .post-link:active {
   transform: rotate(var(--post-hover-rotation)) scale(0.99);
+}
+
+.post-link:has(.post-thread-child:hover),
+.post-link:has(.post-thread-child:active),
+.post-link:has(.post-thread-child:focus-within) {
+  filter: none;
+  box-shadow: var(--post-shadow);
+  transform: none;
 }
 
 .post-detail {
@@ -940,6 +1036,26 @@ a {
     grid-template-columns: 4.1rem minmax(0, 1fr);
     gap: 0.8rem;
     border-radius: var(--radius);
+  }
+
+  .post-thread-child {
+    grid-template-columns: 2.55rem minmax(0, 1fr);
+    gap: 0.65rem;
+    padding: 0.75rem;
+  }
+
+  .post-thread-parent-main {
+    grid-template-columns: 4.1rem minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+
+  .post-thread-child .post-emoji {
+    width: 2.55rem;
+    height: 2.55rem;
+  }
+
+  .post-thread-reply-icon {
+    font-size: 1.4rem;
   }
 
   .post-emoji {

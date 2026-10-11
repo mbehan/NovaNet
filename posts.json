@@ -83,6 +83,18 @@
     ]
   },
   {
+    "id": "longer-text-post-follow-up",
+    "parentId": "longer-text-post-sample",
+    "emoji": "💬",
+    "date": "2026-03-19",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post."
+      }
+    ]
+  },
+  {
     "id": "longer-text-post-sample",
     "emoji": "📝",
     "date": "2026-03-18",

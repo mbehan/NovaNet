@@ -38,7 +38,7 @@ Start with `config.json`. That is where most of the personality lives:
 - Type sizes and border radii.
 - Customise interface text.
 
-If you want to safely try a different style, edit `config_sandbox.json` and open `sandbox.html`. Same site, different outfit (currently only the feed will show the sandbox config).
+If you want to safely try a different style, edit `config_sandbox.json` and open `sandbox.html`. Same site, different outfit, including when you open a post.
 
 If you want to go further, edit `index.html`, `style.css`, and `script.js`. As long as the site still understands `posts.json`, it can stay compatible with the app-based posting flow.
 
@@ -106,6 +106,33 @@ Supported content blocks:
 - `link` with `url`, optional `title`, optional `description`, optional `site`, and optional `image`
 
 If you are editing directly in GitHub, commit the change and let the included Action update the page metadata and feeds. If you are editing locally or not using Actions, the next section has the extra step.
+
+## Threaded Posts
+
+Add `parentId` when a post continues or replies to another post:
+
+```json
+{
+  "id": "follow-up",
+  "parentId": "hello-world",
+  "emoji": "💬",
+  "date": "2026-05-15",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "One more thought."
+    }
+  ]
+}
+```
+
+NovaNet groups the parent and its replies into one feed card. Opening any member shows the whole thread in full, using the same card styling as the feed. Replies can also point to another reply; the root appears first, followed by replies grouped by depth.
+
+A thread counts as one of the 20 feed items on a page. Pinning any member pins the whole thread, and an emoji filter includes the whole thread when any member matches. Threads take the position of their first member in `posts.json`, with pinned threads shown first.
+
+For the iOS app and other posting tools, `parentId` is an optional, case-sensitive string matching an existing post's stable `id`. Keep every member as its own object in the same `posts.json` array, with its own `date` and `content`. Preserve IDs and source order, and avoid self-references or cycles. An unavailable parent leaves the post as a root; cyclic relationships display as standalone posts.
+
+RSS and JSON Feed keep each member as a separate entry, with links to the other posts in its thread. Run the updater after editing posts, as usual.
 
 ## Local Editing
 

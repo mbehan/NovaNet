@@ -23,6 +23,7 @@ NovaNet currently provides:
 
 - A responsive profile and post-feed layout using plain HTML, CSS, and vanilla JavaScript.
 - Feed and individual post views with previous/next navigation and return-page preservation.
+- Threaded posts using `parentId`, grouped feed/detail cards, related reply colours, keyboard navigation, and related-post links in feeds.
 - One canonical content-array post format in `posts.json`.
 - Paragraph, quote, code, image, video, and enriched link blocks.
 - Lightweight inline Markdown for links, emphasis, and inline code, with escaped output and restricted link protocols.
@@ -35,7 +36,9 @@ NovaNet currently provides:
 - Untitled RSS and JSON Feed entries generated from `posts.json`.
 - A standard-library Python updater and a GitHub Action that keeps static metadata and feeds in sync.
 
-The NovaNet sample currently has six posts. Its JSON parses, the updater parses as Python, and all local media referenced by those posts exists. There is no formal automated test suite.
+The NovaNet sample currently has seven posts, including a sample thread. Its JSON parses, the updater parses as Python, and all local media referenced by those posts exists. There is no formal automated test suite.
+
+Chrome smoke checks passed for main and sandbox feed/detail views, reply click and keyboard navigation, related colours, hidden emoji/handles, filtering, grouped pagination, pinned replies, media, and mobile layouts. Ad hoc checks confirmed browser/feed agreement for missing and cyclic parent relationships, escaped related links, and regenerated feed output. Detail cards use the same styling as feed cards, with keyboard focus indicators and an accessible current-post marker.
 
 ## Important Historical Decisions
 
@@ -104,8 +107,6 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ### Product Convergence
 
-- Port threaded posts from the mbehan.com implementation to NovaNet, including `parentId`, grouped feed/detail rendering, related colours, child-card interaction/accessibility, styles, and related-post links in RSS/JSON Feed.
-- Validate the threading implementation against NovaNet feature combinations such as hidden post emoji/handles, filtering, pagination, pinned posts, and the sandbox theme.
 - After shared features converge, reduce mbehan.com to deployment data and assets over the NovaNet implementation. Avoid further shared feature work in the mbehan.com repository.
 
 ### Documentation And Generated Output

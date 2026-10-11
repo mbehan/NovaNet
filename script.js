@@ -84,6 +84,9 @@ const defaultConfig = {
     previousPost: "← Previous",
     nextPost: "Next →",
     pinned: "Pinned",
+    thread: "Thread",
+    threadReplies: "Thread replies",
+    threadReply: "Thread reply",
     missingPost: "That post seems to have wandered off.",
     emptyFilter: "Nothing in the feed matches that icon.",
     loadError: "Posts could not be loaded."
@@ -92,9 +95,13 @@ const defaultConfig = {
 
 let siteConfig = defaultConfig;
 let orderedPosts = [];
+let postsById = new Map();
+let threadsById = new Map();
+let feedPosts = [];
 let sessionColors = {};
 let postColorPalette = [];
 const configPath = document.currentScript?.dataset.configPath || "config.json";
+const pagePath = window.location.pathname.endsWith("/sandbox.html") ? "sandbox.html" : "index.html";
 
 const postsElement = document.querySelector("#posts");
 const profileElement = document.querySelector("#profile");
@@ -114,6 +121,7 @@ loadSiteData()
     siteConfig = data.config;
     applyConfig(siteConfig);
     orderedPosts = orderPosts(data.posts);
+    buildThreads();
     postColorPalette = normalizedPostColorPalette(siteConfig);
     sessionColors = getSessionPostColors();
     render();
@@ -320,15 +328,15 @@ function renderFeed() {
   const pageCount = Math.max(1, Math.ceil(feedPosts.length / POSTS_PER_PAGE));
   const currentPage = currentFeedPage(pageCount);
   const pagePosts = feedPosts.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
-  const pinnedPosts = pagePosts.filter((post) => post.pinned);
-  const regularPosts = pagePosts.filter((post) => !post.pinned);
+  const pinnedPosts = pagePosts.filter((post) => threadPostsForPost(post).some((item) => item.pinned));
+  const regularPosts = pagePosts.filter((post) => !threadPostsForPost(post).some((item) => item.pinned));
   const feedColors = iconFilter ? {} : postColorsForFeed(feedPosts);
   const filterMarkup = iconFilter ? feedFilterTemplate(feedPosts.length) : "";
-  const pinnedMarkup = pinnedPosts.map((post) => postTemplate(post, orderedPosts.indexOf(post), true, feedColors[post.id])).join("");
+  const pinnedMarkup = feedUnitTemplates(pinnedPosts, true, feedColors);
   const latestHeading = regularPosts.length
     ? `<div class="feed-heading"><p class="eyebrow">${escapeHtml(labelText("latestPosts"))}</p></div>`
     : "";
-  const regularMarkup = regularPosts.map((post) => postTemplate(post, orderedPosts.indexOf(post), true, feedColors[post.id])).join("");
+  const regularMarkup = feedUnitTemplates(regularPosts, true, feedColors);
   const emptyMarkup = iconFilter && !feedPosts.length ? emptyFilterTemplate() : "";
   const paginationMarkup = paginationTemplate(currentPage, pageCount, feedPosts.length);
 
@@ -355,9 +363,11 @@ function renderSinglePost(post) {
     return;
   }
 
+  const rootPost = postsById.get(threadRootId(post)) || post;
+  const color = detailColor || getPostColor(rootPost, orderedPosts.indexOf(rootPost));
   postsElement.innerHTML = `
     ${detailNavTemplate(post)}
-    ${postTemplate(post, orderedPosts.indexOf(post), false)}
+    ${threadTemplate(threadPostsForPost(post), false, color, post.id)}
   `;
 }
 
@@ -395,20 +405,108 @@ function detailNavTemplate(post) {
   `;
 }
 
-function postTemplate(post, index, isLink, colorOverride) {
-  const background = colorOverride || (!isLink && detailColor ? detailColor : getPostColor(post, index));
-  const tilt = ((index % 5) - 2) * 0.35;
+function feedUnitTemplates(posts, isLink, feedColors) {
+  return posts.map((post) => {
+    const threadId = threadRootId(post);
+    const threadPosts = threadPostsForPost(post);
+    if (threadPosts.length > 1) {
+      const color = feedColors[threadId] || feedColors[post.id] || getPostColor(post, orderedPosts.indexOf(post));
+      return threadTemplate(threadPosts, isLink, color);
+    }
+
+    return postTemplate(post, orderedPosts.indexOf(post), isLink, feedColors[post.id]);
+  }).join("");
+}
+
+function threadTemplate(posts, isLink, color, selectedPostId = "") {
+  if (posts.length <= 1) {
+    const post = posts[0];
+    return post ? postTemplate(post, orderedPosts.indexOf(post), isLink, color, { selectedPostId }) : "";
+  }
+
+  const rootPost = posts.find((post) => post.id === threadRootId(posts[0])) || posts[0];
+  const childPosts = posts.filter((post) => post.id !== rootPost.id);
+  const rootIndex = orderedPosts.indexOf(rootPost);
+  const background = color || getPostColor(rootPost, rootIndex);
+  const childColor = relatedPostColor(background);
+  const tilt = ((rootIndex % 5) - 2) * 0.35;
   const showPostEmoji = siteConfig.features.postEmoji !== false;
   const showPostHandle = siteConfig.features.postHandle !== false;
-  const className = `${isLink ? "post post-link" : "post post-detail"}${showPostEmoji ? "" : " post-no-emoji"}${post.pinned ? " post-pinned" : ""}`;
+  const className = [
+    "post",
+    "post-thread-card",
+    isLink ? "post-link" : "post-detail",
+    showPostEmoji ? "" : "post-no-emoji",
+    posts.some((post) => post.pinned) ? "post-pinned" : ""
+  ].filter(Boolean).join(" ");
   const postEmoji = showPostEmoji
-    ? emojiTemplate(post, isLink && siteConfig.features.filterByEmoji !== false)
+    ? emojiTemplate(rootPost, isLink && siteConfig.features.filterByEmoji !== false)
     : "";
   const postHandle = showPostHandle
     ? `<div class="handle">${escapeHtml(profileHandle())}</div>`
     : "";
-  const inner = `
-    ${postEmoji}
+  const parentLinkAttributes = isLink
+    ? `data-post-id="${escapeHtml(rootPost.id)}" data-post-color="${escapeHtml(background)}" role="link" tabindex="0" aria-label="Open thread by ${escapeHtml(profileHandle())}"`
+    : selectedPostId === rootPost.id ? 'aria-current="true"' : "";
+  const parentMarkup = `
+    <div class="post-thread-parent-main${isLink ? " post-thread-parent-link" : ""}" ${parentLinkAttributes}>
+      ${postEmoji}
+      <div class="post-content">
+        <div class="post-meta">
+          ${postHandle}
+          ${pinnedTemplate(rootPost)}
+        </div>
+        ${postBodyTemplate(rootPost, isLink)}
+        <time class="date" datetime="${rootPost.date}">${uiEmojiTemplate("🕒", "")} ${formatPostDate(rootPost.date)}</time>
+      </div>
+    </div>
+  `;
+  const childrenMarkup = `
+    <div class="post-thread-children" role="group" aria-label="${escapeHtml(labelText("threadReplies"))}">
+      ${childPosts.map((post) => postTemplate(post, orderedPosts.indexOf(post), isLink, childColor, {
+        embeddedChild: true,
+        threadColor: background,
+        selectedPostId
+      })).join("")}
+    </div>
+  `;
+
+  if (isLink) {
+    return `
+      <article
+        class="${className}"
+        data-post-id="${escapeHtml(rootPost.id)}"
+        data-post-color="${escapeHtml(background)}"
+        style="background: ${background}; --tilt: ${tilt}deg;"
+      >${parentMarkup}${childrenMarkup}</article>
+    `;
+  }
+
+  return `<article class="${className}" style="background: ${background}; --tilt: ${tilt}deg;">${parentMarkup}${childrenMarkup}</article>`;
+}
+
+function postTemplate(post, index, isLink, colorOverride, options = {}) {
+  const background = colorOverride || (!isLink && detailColor ? detailColor : getPostColor(post, index));
+  const tilt = ((index % 5) - 2) * 0.35;
+  const showPostEmoji = siteConfig.features.postEmoji !== false;
+  const showPostHandle = siteConfig.features.postHandle !== false;
+  const className = [
+    "post",
+    isLink && !options.embeddedChild ? "post-link" : "post-detail",
+    showPostEmoji ? "" : "post-no-emoji",
+    post.pinned ? "post-pinned" : "",
+    options.embeddedChild ? "post-thread-child" : "",
+    options.embeddedChild && isLink ? "post-thread-child-link" : ""
+  ].filter(Boolean).join(" ");
+  const postEmoji = showPostEmoji
+    ? options.embeddedChild
+      ? threadReplyIconTemplate()
+      : emojiTemplate(post, isLink && siteConfig.features.filterByEmoji !== false)
+    : "";
+  const postHandle = showPostHandle
+    ? `<div class="handle">${escapeHtml(profileHandle())}</div>`
+    : "";
+  const contentMarkup = `
     <div class="post-content">
       <div class="post-meta">
         ${postHandle}
@@ -418,13 +516,32 @@ function postTemplate(post, index, isLink, colorOverride) {
       <time class="date" datetime="${post.date}">${uiEmojiTemplate("🕒", "")} ${formatPostDate(post.date)}</time>
     </div>
   `;
+  const inner = `
+    ${postEmoji}
+    ${contentMarkup}
+  `;
 
   if (isLink) {
+    if (options.embeddedChild) {
+      return `
+        <article
+          class="${className}"
+          data-thread-child-post-id="${escapeHtml(post.id)}"
+          data-post-color="${escapeHtml(background)}"
+          data-thread-color="${escapeHtml(options.threadColor || background)}"
+          role="link"
+          tabindex="0"
+          aria-label="Open thread reply by ${escapeHtml(profileHandle())}"
+          style="background: ${background}; --tilt: ${tilt}deg;"
+        >${inner}</article>
+      `;
+    }
+
     return `
       <article
         class="${className}"
-        data-post-id="${post.id}"
-        data-post-color="${background}"
+        data-post-id="${escapeHtml(post.id)}"
+        data-post-color="${escapeHtml(background)}"
         role="link"
         tabindex="0"
         aria-label="Open post by ${escapeHtml(profileHandle())}"
@@ -433,15 +550,91 @@ function postTemplate(post, index, isLink, colorOverride) {
     `;
   }
 
-  return `<article class="${className}" style="background: ${background}; --tilt: ${tilt}deg;">${inner}</article>`;
+  const currentAttribute = options.selectedPostId === post.id ? ' aria-current="true"' : "";
+  return `<article class="${className}"${currentAttribute} style="background: ${background}; --tilt: ${tilt}deg;">${inner}</article>`;
 }
 
 function filteredPosts() {
   if (!iconFilter) {
-    return orderedPosts;
+    return feedPosts;
   }
 
-  return orderedPosts.filter((post) => postIconKey(post) === iconFilter);
+  return feedPosts.filter((post) => threadPostsForPost(post).some((item) => postIconKey(item) === iconFilter));
+}
+
+// Group before filtering and pagination so replies stay with their parent.
+function buildThreads() {
+  postsById = new Map(orderedPosts.map((post) => [post.id, post]));
+  threadsById = new Map();
+
+  for (const post of orderedPosts) {
+    const rootId = threadRootId(post);
+    if (!threadsById.has(rootId)) {
+      threadsById.set(rootId, []);
+    }
+    threadsById.get(rootId).push(post);
+  }
+
+  for (const posts of threadsById.values()) {
+    posts.sort(threadPostSort);
+  }
+
+  feedPosts = [...threadsById.values()].map((posts) => posts[0]);
+  feedPosts.sort((left, right) => Number(threadPostsForPost(right).some((post) => post.pinned)) - Number(threadPostsForPost(left).some((post) => post.pinned)));
+}
+
+function threadPostsForPost(post) {
+  if (!post) {
+    return [];
+  }
+
+  const rootId = threadRootId(post);
+  return threadsById.get(rootId) || [post];
+}
+
+function threadRootId(post) {
+  if (!post) {
+    return "";
+  }
+
+  let current = post;
+  const seenIds = new Set();
+
+  while (current && parentPostId(current) && postsById.has(parentPostId(current)) && !seenIds.has(current.id)) {
+    seenIds.add(current.id);
+    current = postsById.get(parentPostId(current));
+  }
+
+  // Broken cyclic relationships remain standalone posts.
+  return seenIds.has(current?.id) ? post.id : current?.id || post.id;
+}
+
+function parentPostId(post) {
+  return typeof post?.parentId === "string" ? post.parentId : "";
+}
+
+function threadDepth(post) {
+  let depth = 0;
+  let current = post;
+  const seenIds = new Set();
+
+  while (current && parentPostId(current) && postsById.has(parentPostId(current)) && !seenIds.has(current.id)) {
+    seenIds.add(current.id);
+    current = postsById.get(parentPostId(current));
+    depth += 1;
+  }
+
+  return depth;
+}
+
+function threadPostSort(left, right) {
+  const depthDifference = threadDepth(left) - threadDepth(right);
+
+  if (depthDifference !== 0) {
+    return depthDifference;
+  }
+
+  return orderedPosts.indexOf(left) - orderedPosts.indexOf(right);
 }
 
 function currentFeedPage(pageCount) {
@@ -468,7 +661,7 @@ function feedFilterTemplate(count) {
   const filterIcon = iconFilter || "";
   const filterLabel = emojiLabelForIcon(filterIcon) || "icon";
   const icon = inlineIconHtml(filterIcon);
-  const label = `${count} ${count === 1 ? "post" : "posts"}`;
+  const label = `${count} ${count === 1 ? "feed item" : "feed items"}`;
   const clearUrl = feedPageUrl(filterReturnPage, { includeFilter: false });
 
   return `
@@ -1108,6 +1301,20 @@ function emojiTemplate(post, isFilterable = false) {
   `;
 }
 
+function threadReplyIconTemplate() {
+  const icon = "🧵";
+  const filename = useOpenMoji() ? openMojiFilename(icon) : "";
+  const iconMarkup = filename
+    ? `<img src="assets/openmoji/${filename}.svg" alt="">`
+    : escapeHtml(icon);
+
+  return `
+    <div class="post-emoji post-thread-reply-icon" role="img" aria-label="${escapeHtml(labelText("threadReply"))}">
+      ${iconMarkup}
+    </div>
+  `;
+}
+
 function postIconKey(post) {
   return post.emoji || "";
 }
@@ -1290,6 +1497,11 @@ function getSessionPostColors() {
 }
 
 function getPostColor(post, index) {
+  if (post && postsById.has(threadRootId(post))) {
+    post = postsById.get(threadRootId(post));
+    index = orderedPosts.indexOf(post);
+  }
+
   if (!postColorPalette.length) {
     return "#f8d66d";
   }
@@ -1321,6 +1533,35 @@ function postColorsForFeed(feedPosts) {
   }
 
   return colors;
+}
+
+function relatedPostColor(color) {
+  const hex = normalizeHexColor(color);
+
+  if (!hex) {
+    return "rgba(255, 255, 255, 0.42)";
+  }
+
+  const channels = [
+    Number.parseInt(hex.slice(0, 2), 16),
+    Number.parseInt(hex.slice(2, 4), 16),
+    Number.parseInt(hex.slice(4, 6), 16)
+  ];
+  const mixed = channels.map((channel) => Math.round(channel * 0.86 + 255 * 0.14));
+  return `rgb(${mixed.join(", ")})`;
+}
+
+function normalizeHexColor(value) {
+  const match = String(value || "").trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+
+  if (!match) {
+    return "";
+  }
+
+  const hex = match[1];
+  return hex.length === 3
+    ? hex.split("").map((character) => character + character).join("").toLowerCase()
+    : hex.toLowerCase();
 }
 
 function nextPostColor(currentColor, index) {
@@ -1387,7 +1628,14 @@ function handlePostClick(event) {
     return;
   }
 
-  const postLink = event.target.closest(".post-link");
+  const childPostLink = event.target.closest("[data-thread-child-post-id]");
+
+  if (childPostLink && !event.target.closest("a, button, input, select, textarea, video, audio")) {
+    openPost(childPostLink.dataset.threadChildPostId, childPostLink.dataset.threadColor);
+    return;
+  }
+
+  const postLink = event.target.closest("[data-post-id]");
 
   if (!postLink || event.target.closest("a, button, input, select, textarea, video, audio")) {
     return;
@@ -1397,7 +1645,19 @@ function handlePostClick(event) {
 }
 
 function handlePostKeydown(event) {
-  const postLink = event.target.closest(".post-link");
+  const childPostLink = event.target.closest("[data-thread-child-post-id]");
+
+  if (childPostLink && !event.target.closest("a, button, input, select, textarea, video, audio")) {
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
+
+    event.preventDefault();
+    openPost(childPostLink.dataset.threadChildPostId, childPostLink.dataset.threadColor);
+    return;
+  }
+
+  const postLink = event.target.closest("[data-post-id]");
 
   if (!postLink || event.target.closest("a, button, input, select, textarea, video, audio")) {
     return;
@@ -1436,7 +1696,7 @@ function filterFeedByIcon(icon) {
     params.set("fromPage", String(filterReturnPage));
   }
 
-  window.location.href = `index.html?${params.toString()}`;
+  window.location.href = `${pagePath}?${params.toString()}`;
 }
 
 function feedPageUrl(page, options = {}) {
@@ -1456,7 +1716,7 @@ function feedPageUrl(page, options = {}) {
   }
 
   const query = params.toString();
-  return query ? `index.html?${query}` : "index.html";
+  return query ? `${pagePath}?${query}` : pagePath;
 }
 
 function detailBackUrl() {
@@ -1466,7 +1726,9 @@ function detailBackUrl() {
 
 function postUrl(post, index, colorOverride) {
   const params = new URLSearchParams({ post: post.id });
-  const color = colorOverride || getPostColor(post, index);
+  const currentPost = postsById.get(postId);
+  const sameThread = currentPost && threadRootId(currentPost) === threadRootId(post);
+  const color = colorOverride || (sameThread && detailColor) || getPostColor(post, index);
   const page = Number.parseInt(searchParams.get("page") || "1", 10);
 
   if (color) {
@@ -1485,7 +1747,7 @@ function postUrl(post, index, colorOverride) {
     params.set("page", String(page));
   }
 
-  return `index.html?${params.toString()}`;
+  return `${pagePath}?${params.toString()}`;
 }
 
 function readSessionJson(key) {
