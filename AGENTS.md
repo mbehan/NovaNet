@@ -4,7 +4,7 @@
 
 NovaNet is a configurable static website for publishing a personal short-post feed on a site the user controls. The `main` branch of the NovaNet repository is the product and the source of truth for all shared development.
 
-The older mbehan.com repository currently contains the personal deployment and some features not yet ported to NovaNet. Do not implement shared product features only in that repository. The intended end state is for mbehan.com to contain only its own configuration, posts, and assets over the NovaNet implementation.
+The mbehan.com repository is a personal deployment based on NovaNet v0.2.0, with its configuration, posts, feeds, and media in `site/`. Its `main` retains NovaNet ancestry; the previous implementation is archived separately. Do not implement shared product features only in that repository. Shared fixes belong in NovaNet first and are adopted through upstream updates.
 
 Treat the current code as authoritative. Historical workflows described in Git history or old conversations may have been deliberately removed.
 
