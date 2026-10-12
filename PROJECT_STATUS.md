@@ -120,6 +120,11 @@ The following existed in earlier versions and should not be treated as unfinishe
 - Convert any retained mbehan.com Swift highlighting to code-block tokens during deployment convergence, or keep its snippets as plain code.
 - After shared features converge, reduce mbehan.com to deployment data and assets over the NovaNet implementation. Avoid further shared feature work in the mbehan.com repository.
 
+### Updates For NovaNet-Powered Sites
+
+- Work out and document an approachable way for people running their own NovaNet websites to adopt shared updates when they choose, while retaining their configuration, posts, assets, and customisations.
+- Consider how site owners identify the NovaNet version they are using, review available updates, and handle any config or post-data changes. Keep this compatible with static hosting and the beginner deployment path.
+
 ### Documentation And Generated Output
 
 - Add the companion iOS app setup, authentication, and posting workflow when those details are ready.
@@ -133,5 +138,5 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ## Unresolved Questions
 
-- Which NovaNet version or release point should the personal deployment track once branch convergence is complete?
-- How should the mbehan.com repository consume or overlay deployment-specific config, posts, and assets on future NovaNet releases?
+- How should independently maintained NovaNet websites incorporate shared updates without overwriting their own configuration, posts, assets, or customisations?
+- How should NovaNet identify versions and explain compatibility or migration steps so site owners can choose when to update?
