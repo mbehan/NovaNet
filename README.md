@@ -250,7 +250,7 @@ To refresh the examples' metadata and feeds, use `python3 scripts/update-site.py
 
 Use GitHub's **Sync fork > Update branch** to adopt changes from NovaNet's `main`, after checking [CHANGELOG.md](CHANGELOG.md). Shared development happens on branches; `main` is the branch for completed releases. Syncing preserves your site-owned files because NovaNet maintains its examples under `demo/` instead.
 
-Check release notes for required data or HTML migrations and any need to regenerate feeds. A sync brings in code; additional steps must be completed before publishing if the release requires them. See [UPDATING.md](UPDATING.md), especially the one-time migration from `v0.1.0`. Choosing a specific tag is also supported.
+Check release notes for required data or HTML migrations and any need to regenerate feeds. A sync brings in code; additional steps must be completed before publishing if the release requires them. See [UPDATING.md](UPDATING.md). Choosing a specific tag is also supported.
 
 ## Project Structure
 

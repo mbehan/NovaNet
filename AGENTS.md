@@ -19,7 +19,7 @@ Treat the current code as authoritative. Historical workflows described in Git h
 - `scripts/update-site.py` applies config values to static page metadata and regenerates RSS and JSON Feed output in `feeds/`.
 - `.github/workflows/update-site.yml` runs the updater after relevant changes and commits generated metadata/feed updates. It refreshes demo output and also a personal root site when its three source files exist. This is an optional maintenance convenience, not a hosting or client dependency.
 
-A fresh fork shows the welcome page at the root, with links to setup and the demos. Root config, posts, personal HTML, feeds, and personal assets are site-owned and committed in the owner's repository, not ignored by Git. Clients must recognise the welcome marker and offer explicit setup; it is not a personal renderer shell. See [UPDATING.md](UPDATING.md) for ownership, setup migration, and update contracts.
+A fresh fork shows the welcome page at the root, with links to setup and the demos. Root config, posts, personal HTML, feeds, and personal assets are site-owned and committed in the owner's repository, not ignored by Git. Clients must recognise the welcome marker and offer explicit setup; it is not a personal renderer shell. See [UPDATING.md](UPDATING.md) for ownership, setup, and update contracts.
 
 The production site has no application server, database, framework, npm dependency, or required JavaScript build step. It must remain deployable as static files.
 
@@ -76,7 +76,7 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 
 Before `1.0.0`, use patch releases for compatible fixes and documentation clarifications, and minor releases for features or contract changes. After `1.0.0`, breaking contracts require a major release. Document required HTML changes, data migrations, and output regeneration explicitly in `CHANGELOG.md`. Client apps use their own versions and declare the NovaNet releases they support.
 
-GitHub Sync fork is the recommended update path and follows `main`. Develop shared changes on branches, then merge completed, validated releases to `main` with aligned version files and an annotated tag. Preserve merge ancestry when integrating updates into sites. Do not publish intermediate product commits to `main`. Git is required for this update workflow, not for ordinary client file editing or static hosting. Before releasing, exercise the merge on a personalised descendant repository, preserving custom HTML and site data. The v0.1.0-to-v0.2.0 layout change requires the one-time reviewed migration in UPDATING.md.
+GitHub Sync fork is the recommended update path and follows `main`. Develop shared changes on branches, then merge completed, validated releases to `main` with aligned version files and an annotated tag. Preserve merge ancestry when integrating updates into sites. Do not publish intermediate product commits to `main`. Git is required for this update workflow, not for ordinary client file editing or static hosting. Before releasing, exercise the merge on a personalised descendant repository, preserving custom HTML and site data.
 
 ### Local Checks
 

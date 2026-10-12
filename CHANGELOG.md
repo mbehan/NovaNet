@@ -14,7 +14,7 @@ NovaNet and its client application specification share a release version. Each `
 - Add `--site-dir` to the temporary updater and adapt the optional Action for demo-only and initialised-site repositories.
 - Keep all existing media during the move; unused-media pruning and the licence decision remain deferred.
 
-**Migration:** 0.1.0 sites must follow the [one-time layout migration](UPDATING.md#one-time-migration-from-010) before ordinary Sync fork updates. Restore personal root HTML, data, feeds and assets after the upstream moves, and regenerate metadata and both feeds. The old sandbox files are no longer part of NovaNet; keep a copy of any customisations before discarding them. Existing personal HTML bindings and post/config schemas do not require changes; demo copies need root-relative script/style links during setup. Hosting still requires only static files.
+**Setup:** This layout is the starting point for new NovaNet sites. Follow the [setup guide](README.md#get-started-quickly) to add personal files and prepare metadata and feeds. Hosting still requires only static files.
 
 ## 0.1.0 — 12 October 2026
 

@@ -61,25 +61,9 @@ NovaNet should preserve this contract across compatible releases. Optional examp
 
 Owners apply required shell changes to their own HTML. Clients must not replace a customised page with the latest example when opening or saving a site. Product upgrades are separate from ordinary file editing.
 
-## One-Time Migration From 0.1.0
+## Bringing An Existing Site To NovaNet
 
-Version 0.1.0 tracked starter data at the root. Version 0.2.0 moves that data and non-shared media into `demo/`. Git may follow those moves and move personal edits into the demo, report modify/delete conflicts, or remove unchanged root files. Use a reviewed local migration for this first transition, before adopting the normal Sync fork path.
-
-1. Commit all personal work and create a backup branch (`git branch site-before-0.2.0`). Keep a separate copy of the complete site files too, including any untracked media.
-2. Fetch the published `v0.2.0` tag, create an update branch, and merge it with `--no-ff --no-commit` as above. A conflict is a point to review, not a reason to discard personal commits.
-3. Restore the personal root files from the backup, keeping your original paths and HTML. For the standard 0.1.0 layout:
-
-   ```sh
-   git restore --source=site-before-0.2.0 --staged --worktree -- index.html config.json posts.json feeds assets
-   git restore --source=v0.2.0 --staged --worktree -- assets/openmoji demo
-   ```
-
-   The first command restores your assets; the second puts shared icons and examples at their release versions. Restore any other personal files affected by the move. The old `sandbox.html` and `config_sandbox.json` preview files are no longer part of NovaNet; retain copies of any customisations before discarding them. Check that the demo contains the release's examples rather than personal data. Existing media paths outside `assets/openmoji/` can stay as they are; moving everything into `assets/site/` is optional.
-4. Keep the updated shared code, docs, helper and workflow. Your root HTML already links `script.js` and `style.css` correctly, so it does not need the demo's `../` paths. No post-data or config-key migration is required by this release.
-5. Run `python3 scripts/update-site.py` (or equivalent client generation) to refresh root metadata and both feeds. Verify IDs, source order, thread relationships, config values, custom HTML, and local asset references against your backup.
-6. Preview and commit the merge and completed output. Retain the backup until the deployed site is checked.
-
-For a site with unrelated history, such as the older mbehan.com deployment, the preferred initial migration is a new branch based on a NovaNet release, followed by an import of personal data. Retain the old site history separately; replacing a deployment branch is a separate, explicit step.
+For a site with unrelated history, such as the older mbehan.com deployment, start a new branch based on a NovaNet release and follow the [setup guide](README.md#get-started-quickly), importing compatible config, posts, and personal assets. Prepare metadata and feeds, then preview the completed site. Retain the old site history separately; replacing a deployment branch is a separate, explicit step.
 
 ## Preparing NovaNet Releases
 
