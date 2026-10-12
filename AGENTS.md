@@ -69,6 +69,7 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 - Preserve HTML escaping and the allowlist for Markdown link protocols. Post text supports only the project's lightweight inline Markdown, not arbitrary HTML.
 - If the post schema changes, update the browser renderer, feed generator, README examples, and external-tooling contract together.
 - OpenMoji files are vendored so browsers do not need to fetch icons at runtime. Keep visible OpenMoji attribution whenever `features.openmoji` is enabled.
+- The initial globe favicons also use OpenMoji artwork. Keep their accompanying licence credit when retaining those files, even if `features.openmoji` is disabled; that flag only controls in-page emoji rendering.
 - Preserve the existing approachable code comments and structure. This project is intended to be understandable and customisable by people without a full development environment.
 - Preserve the README's light, concise voice and its existing Irish/British spelling style.
 

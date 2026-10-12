@@ -1,14 +1,14 @@
 {
   "site": {
     "title": "Your site name",
-    "description": "Your little home on the internet.",
+    "description": "Your home on the internet.",
     "url": "https://example.com",
     "language": "en-IE"
   },
   "profile": {
     "name": "Your name here",
     "handle": "",
-    "bio": "A little about you goes here.",
+    "bio": "A little about you can go here.",
     "photoAlt": "Placeholder silhouette for your profile photo",
     "location": "Your location",
     "links": [

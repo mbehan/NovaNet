@@ -3,7 +3,7 @@
   "title": "Your site name",
   "home_page_url": "https://example.com",
   "feed_url": "https://example.com/feeds/feed.json",
-  "description": "Your little home on the internet.",
+  "description": "Your home on the internet.",
   "authors": [
     {
       "name": "Your name here",

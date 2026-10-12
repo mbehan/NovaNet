@@ -1,12 +1,10 @@
 # NovaNet
 
-A little home on the internet. Yours to make your own.
+NovaNet gives you the easy posting feel of social media on a website you own. Share short posts, blogs, photos, videos, links, and code. Friends can visit your domain or follow along through RSS.
 
-NovaNet gives you the easy posting feel of social media on a website you own. Share short posts, longer thoughts, photos, videos, links, and code. Friends can visit your domain or follow along through RSS. No algorithm, no engagement machine.
+The intended way to post is through the **companion iOS app** but if you're interested you can do everything manually however you want - it is *your* site after all.
 
-The intended way to post is through the **companion iOS app**. It will take care of the files behind the scenes, leaving you to write and share. We're still developing that workflow; app setup and posting instructions will follow.
-
-The website itself is plain HTML, CSS, JavaScript, and JSON. It runs on any static host, with no database, server app, or build step.
+The website itself is plain HTML, CSS and JavaScript and you can host it anywhere.
 
 ## Get Started Quickly
 
@@ -53,10 +51,10 @@ Read [CHANGELOG.md](CHANGELOG.md), then use GitHub's **Sync fork → Update bran
 
 ## Versioning
 
-This checkout prepares **0.2.0**, which is not yet tagged. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together.
+The current release is **0.2.0**, tagged as `v0.2.0`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together.
 
 Before `1.0.0`, patches are compatible fixes and documentation changes; minor releases add features and may break contracts. After `1.0.0`, breaking changes require a major release. Release notes explain required changes, and released tags stay fixed. Keep `site/VERSION` unchanged when posting or editing your config.
 
 ## Credits
 
-The local emoji artwork comes from [OpenMoji](https://openmoji.org/), licensed under CC BY-SA 4.0. Keep its footer attribution when using it.
+The local emoji artwork and default globe favicons come from [OpenMoji](https://openmoji.org/), licensed under CC BY-SA 4.0.

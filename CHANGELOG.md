@@ -2,13 +2,14 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
-## 0.2.0 — Unreleased
+## 0.2.0 — 12 October 2026
 
 - Put the complete deployable website in `site/`: page, shared renderer/styles, version, icons, initial config, empty posts/feeds, and profile/favicon assets. Forks personalise that folder and deploy its contents, without copying starter files or editing paths.
 - Keep a friendly static welcome page at the repository root, linking to the site, both demos, and setup guidance when someone opens or hosts the whole repository.
 - Keep initial personal files fixed upstream after release so ordinary shared updates preserve each fork's settings, posts, HTML, generated output, and media. Shared rendering and styling remain in JavaScript and CSS.
 - Keep examples outside deployment in `demo/`. Replace the sandbox with an alternate demo using the same sample posts and shared code in `site/`.
 - Refresh sample copy to explain all six content blocks in a light, generic voice. Both demos use a generated fictional portrait; the initial site has obvious placeholder text and a simple silhouette ready to replace.
+- Replace the personal favicons in the site and both demos with OpenMoji's globe with meridians, including PNG, ICO, and Apple touch sizes with licence credits.
 - Focus the README on the intended companion iOS app workflow. Optional hand-editing and script instructions live in `MANUAL_EDITING.md`.
 - Document Sync fork as the normal update path, tagged merges as an alternative, and `main` as the branch for completed releases. Required HTML contract changes need breaking releases and explicit instructions.
 - Resolve shared OpenMoji assets relative to the renderer so demos and subpath pages use the same icons.

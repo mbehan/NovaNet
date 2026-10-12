@@ -1,10 +1,10 @@
 # Working With NovaNet Files
 
-The companion iOS app is the intended posting workflow. If you prefer editing files yourself, this guide covers setup, posting, previewing, and refreshing metadata and feeds with the current helper script.
+The companion iOS app is the intended posting workflow. If you prefer editing files yourself, this guide covers setup, posting, previewing, and refreshing metadata and feeds with the provided helper script.
 
 ## Setup
 
-Start with a fork of NovaNet and clone it to your computer. Work from the repository folder with Python 3; no extra packages are needed. On Windows, use `py` in place of `python3`.
+Start with a fork of NovaNet and clone it. Work from the repository folder with Python 3; no extra packages are needed. On Windows, use `py` in place of `python3`.
 
 1. Edit `site/config.json`: set your profile, asset paths, and `site.url`. Use your final public address, including a subpath if present, rather than the temporary preview address.
 2. Refresh the page's metadata and both feeds:
@@ -15,7 +15,7 @@ Start with a fork of NovaNet and clone it to your computer. Work from the reposi
 
 3. [Preview](#previewing), then commit and push the completed files and [publish](#publishing).
 
-`site/` already contains a working shell, shared code, an empty feed, and profile/favicon assets. It is the complete website; no files need copying from elsewhere in the repository.
+`site/` already contains a working shell, shared code, an empty feed, and profile/favicon assets. It is the complete website; no other files  are needed.
 
 If you'd like sample posts, copy `demo/posts.json` over `site/posts.json` and copy all of `demo/assets/site/` into `site/assets/site/` too. Run the updater again.
 
@@ -57,15 +57,13 @@ After creating, editing, or deleting posts, or changing config, run:
 python3 scripts/update-site.py
 ```
 
-This updates static page metadata, fonts, favicons, and both feeds. Save and publish those files alongside your JSON and media. A browser refresh alone doesn't update them.
-
-The included maintenance Action refreshes only demo output. Personal site output is prepared by your posting client or this local helper before publishing; the publishing workflow does not run a generator.
+This updates static page metadata, fonts, favicons, and both feeds. Save and publish those files alongside your JSON and media.
 
 ## Publishing
 
-Publish the **contents of `site/`** as your website root. On a host with a publish-directory setting, choose `site`; leave the build command empty. For an upload-based host, upload that folder's contents. Guides, scripts, and demos stay outside the deployed files.
+Publish the **contents of `site/`** as your website root. On a host with a publish-directory setting, choose `site`; leave the build command empty. For an upload-based host, upload that folder's contents.
 
-For GitHub Pages:
+To publish with GitHub Pages:
 
 1. In your fork, open **Settings → Pages** and select **GitHub Actions** as the source.
 2. Enable Actions in your fork if needed.

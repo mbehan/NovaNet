@@ -4,7 +4,7 @@
 
 NovaNet is a configurable static blog and short-post feed. Its goal is to offer the quick posting experience associated with social media while publishing to a website the user owns, without an algorithm, platform lock-in, database, or application server.
 
-The first versioned release is **0.1.0**, preserved by its annotated tag. This checkout prepares **0.2.0** with a self-contained deployable `site/` and separate demos. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
+The current release is **0.2.0**, preserved by its annotated `v0.2.0` tag, with a self-contained deployable `site/` and separate demos. The first versioned release remains available as `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
 
 The intended beginner workflow is to fork the repository, configure it, publish it with GitHub Pages, and post through the companion iOS app. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
 
@@ -133,7 +133,7 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 - The preferred workflow is documented in [UPDATING.md](UPDATING.md): fork, personalise `site/`, and use Sync fork for completed releases on `main`. Tagged local merges remain available. Clients and static hosting do not require Git.
 - Site-owned HTML keeps metadata and customisations out of upstream merges. Required shell-contract changes need breaking releases and explicit migration instructions. There are no existing NovaNet consumers requiring a 0.1.0 migration; the 0.2.0 layout is the starting point for initial adoption.
-- Tag 0.2.0 once the prepared release is ready, then recreate mbehan.com from that release with its personal data, preserving its previous history separately. The deployment repository has not yet been changed.
+- Recreate mbehan.com from the tagged 0.2.0 release with its personal data, preserving its previous history separately. The deployment repository has not yet been changed.
 
 ### Documentation And Generated Output
 
