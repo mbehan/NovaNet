@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+"""Apply config.json to the page header and rebuild both feeds from posts.json.
+
+Run from any directory with Python 3. No extra packages are needed.
+"""
 
 from __future__ import annotations
 
@@ -12,7 +16,10 @@ from urllib.parse import urlencode, urljoin, urlparse
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CURRENT_SITE = {"url": "https://example.com"}
+CODE_TOKEN_TYPES = {
+    "keyword", "call", "property", "type", "string", "number",
+    "comment", "dotAccess", "preprocessing",
+}
 
 
 def main() -> None:
@@ -25,7 +32,9 @@ def main() -> None:
     print("Updated site metadata and feeds.")
 
 
+# Page metadata and generated feeds
 def apply_config(config: dict) -> None:
+    """Update marked settings in index.html, leaving the rest of the page alone."""
     index_path = PROJECT_ROOT / "index.html"
     html = index_path.read_text(encoding="utf-8")
 
@@ -53,12 +62,10 @@ def apply_config(config: dict) -> None:
 
 
 def generate_feeds(config: dict, posts: list[dict]) -> None:
-    global CURRENT_SITE
     feeds_dir = PROJECT_ROOT / "feeds"
     feeds_dir.mkdir(exist_ok=True)
 
     site = site_config(config)
-    CURRENT_SITE = site
     rss = rss_feed_template(posts, site)
     json_feed = json_feed_template(posts, site)
 
@@ -138,6 +145,7 @@ def json_feed_template(posts: list[dict], site: dict) -> dict:
     }
 
 
+# Content rendering: keep Markdown and token rules in step with script.js.
 def post_content_html(post: dict, site: dict, threads: dict | None = None) -> str:
     rendered_blocks = "\n".join(filter(None, (content_block_html(block, site) for block in normalized_content_blocks(post))))
     thread_links = thread_links_html(post, site, threads or {})
@@ -151,10 +159,10 @@ def content_block_html(block: dict, site: dict) -> str:
     block_type = block.get("type")
 
     if block_type == "paragraph":
-        return f'  <p>{paragraph_text_html(block.get("text", ""))}</p>'
+        return f'  <p>{paragraph_text_html(block.get("text", ""), site)}</p>'
 
     if block_type == "quote":
-        return f'  <blockquote>{paragraph_text_html(block.get("text", ""))}</blockquote>'
+        return f'  <blockquote>{paragraph_text_html(block.get("text", ""), site)}</blockquote>'
 
     if block_type == "image":
         src = absolute_url(block.get("src", ""), site)
@@ -181,7 +189,6 @@ def code_content_html(block: dict) -> str:
     """Display externally prepared tokens only when they match the plain code."""
     code = str(block.get("code") or "")
     tokens = block.get("tokens")
-    token_types = {"keyword", "call", "property", "type", "string", "number", "comment", "dotAccess", "preprocessing"}
 
     if not isinstance(tokens, list) or not tokens:
         return text_escape(code)
@@ -189,7 +196,7 @@ def code_content_html(block: dict) -> str:
     for token in tokens:
         if not isinstance(token, dict) or not isinstance(token.get("text"), str):
             return text_escape(code)
-        if "type" in token and (not isinstance(token["type"], str) or token["type"] not in token_types):
+        if "type" in token and (not isinstance(token["type"], str) or token["type"] not in CODE_TOKEN_TYPES):
             return text_escape(code)
 
     if "".join(token["text"] for token in tokens) != code:
@@ -202,11 +209,11 @@ def code_content_html(block: dict) -> str:
     )
 
 
-def paragraph_text_html(value: str) -> str:
-    return inline_markdown_html(str(value or "")).replace("\r\n", "\n").replace("\n", "<br>\n  ")
+def paragraph_text_html(value: str, site: dict) -> str:
+    return inline_markdown_html(str(value or ""), site).replace("\r\n", "\n").replace("\n", "<br>\n  ")
 
 
-def inline_markdown_html(value: str) -> str:
+def inline_markdown_html(value: str, site: dict) -> str:
     source = str(value or "")
     html = []
     text = []
@@ -237,7 +244,7 @@ def inline_markdown_html(value: str) -> str:
             link = parse_markdown_link(source, index)
             if link:
                 flush_text()
-                html.append(markdown_link_html(link["label"], link["href"]))
+                html.append(markdown_link_html(link["label"], link["href"], site))
                 index = link["end_index"]
                 continue
 
@@ -245,7 +252,7 @@ def inline_markdown_html(value: str) -> str:
             emphasis = parse_markdown_emphasis(source, index, character)
             if emphasis:
                 flush_text()
-                html.append(f"<em>{inline_markdown_html(emphasis['text'])}</em>")
+                html.append(f"<em>{inline_markdown_html(emphasis['text'], site)}</em>")
                 index = emphasis["end_index"]
                 continue
 
@@ -313,14 +320,15 @@ def can_close_markdown_emphasis(source: str, index: int, marker: str) -> bool:
     return marker != "_" or not is_word_character(next_character)
 
 
-def markdown_link_html(label: str, href: str) -> str:
+def markdown_link_html(label: str, href: str, site: dict) -> str:
     target = ' target="_blank" rel="noopener noreferrer"' if re.match(r"^https?://", href, re.IGNORECASE) else ""
-    return f'<a href="{attr_escape(feed_href(href))}"{target}>{inline_markdown_html(label)}</a>'
+    return f'<a href="{attr_escape(feed_href(href, site))}"{target}>{inline_markdown_html(label, site)}</a>'
 
 
-def feed_href(href: str) -> str:
+def feed_href(href: str, site: dict) -> str:
+    # Readers open feeds away from the website, so local links need its full URL.
     if href.startswith("/"):
-        return absolute_url(href, CURRENT_SITE)
+        return absolute_url(href, site)
     return href
 
 
@@ -350,7 +358,12 @@ def normalized_content_blocks(post: dict) -> list[dict]:
         if block_type in ["paragraph", "quote"]:
             normalized.append({"type": block_type, "text": str(block.get("text") or "")})
         elif block_type == "code":
-            normalized.append({"type": "code", "language": block.get("language") or "swift", "code": block.get("code") or "", "tokens": block.get("tokens")})
+            normalized.append({
+                "type": "code",
+                "language": block.get("language") or "swift",
+                "code": block.get("code") or "",
+                "tokens": block.get("tokens"),
+            })
         elif block_type == "image":
             normalized.append({"type": "image", "src": block.get("src") or "", "alt": block.get("alt") or ""})
         elif block_type == "video":
@@ -382,6 +395,7 @@ def post_url(post: dict, site: dict) -> str:
     return f'{site["url"]}/index.html?{urlencode({"post": post.get("id", "")})}'
 
 
+# Related links keep feed entries separate while making the rest of a thread easy to find.
 def thread_index(posts: list[dict]) -> dict:
     posts_by_id = {post.get("id"): post for post in posts if post.get("id")}
     roots = {post.get("id"): thread_root_id(post, posts_by_id) for post in posts if post.get("id")}
@@ -429,6 +443,7 @@ def thread_links_html(post: dict, site: dict, threads: dict) -> str:
     return f'  <p>{text_escape(site.get("thread_label") or "Thread")}: {links}</p>'
 
 
+# URL, metadata, and escaping helpers
 def absolute_url(value: str, site: dict) -> str:
     if not value:
         return site.get("url") or "."
@@ -469,14 +484,17 @@ def without_trailing_slash(value: str) -> str:
     return str(value or "").rstrip("/")
 
 
+def post_datetime(date_string: str) -> datetime:
+    # Posts have a calendar date, not a posting time. Both feeds use noon UTC.
+    return datetime.fromisoformat(f"{date_string or datetime.now().strftime('%Y-%m-%d')}T12:00:00+00:00")
+
+
 def rss_date(date_string: str) -> str:
-    date = datetime.fromisoformat(f"{date_string or datetime.now().strftime('%Y-%m-%d')}T12:00:00+00:00")
-    return format_datetime(date, usegmt=True)
+    return format_datetime(post_datetime(date_string), usegmt=True)
 
 
 def json_date(date_string: str) -> str:
-    date = datetime.fromisoformat(f"{date_string or datetime.now().strftime('%Y-%m-%d')}T12:00:00+00:00")
-    return date.isoformat().replace("+00:00", "Z")
+    return post_datetime(date_string).isoformat().replace("+00:00", "Z")
 
 
 def text_escape(value: str) -> str:
@@ -484,11 +502,11 @@ def text_escape(value: str) -> str:
 
 
 def attr_escape(value: str) -> str:
-    return escape(str(value or ""), quote=True).replace("'", "&#x27;")
+    return escape(str(value or ""), quote=True)
 
 
 def xml_escape(value: str) -> str:
-    return escape(str(value or ""), quote=True).replace("'", "&apos;")
+    return escape(str(value or ""), quote=True)
 
 
 def cdata_escape(value: str) -> str:

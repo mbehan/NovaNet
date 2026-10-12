@@ -6,7 +6,7 @@
   "description": "The internet is yours",
   "authors": [
     {
-      "name": "Your Name",
+      "name": "Michael",
       "url": "https://mbehan.com"
     }
   ],
@@ -17,7 +17,7 @@
       "url": "https://mbehan.com/index.html?post=20260507181403052",
       "authors": [
         {
-          "name": "Your Name",
+          "name": "Michael",
           "url": "https://mbehan.com"
         }
       ],
@@ -30,7 +30,7 @@
       "url": "https://mbehan.com/index.html?post=open-moji",
       "authors": [
         {
-          "name": "Your Name",
+          "name": "Michael",
           "url": "https://mbehan.com"
         }
       ],
@@ -43,7 +43,7 @@
       "url": "https://mbehan.com/index.html?post=new-site",
       "authors": [
         {
-          "name": "Your Name",
+          "name": "Michael",
           "url": "https://mbehan.com"
         }
       ],
@@ -56,7 +56,7 @@
       "url": "https://mbehan.com/index.html?post=backlog",
       "authors": [
         {
-          "name": "Your Name",
+          "name": "Michael",
           "url": "https://mbehan.com"
         }
       ],
@@ -69,24 +69,37 @@
       "url": "https://mbehan.com/index.html?post=longer-text-post-follow-up",
       "authors": [
         {
-          "name": "Your Name",
+          "name": "Michael",
           "url": "https://mbehan.com"
         }
       ],
-      "content_html": "<article>\n  <p>One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</p>\n  <p>Thread: <a href=\"https://mbehan.com/index.html?post=longer-text-post-sample\">This is a sample of a longer text post. You can click into it to read the rest.</a></p>\n</article>",
+      "content_html": "<article>\n  <p>One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</p>\n  <p>Thread: <a href=\"https://mbehan.com/index.html?post=thread-post-sample\">A short post can start a thread. I've added a follow-up below to keep related updates together.</a></p>\n</article>",
       "summary": "One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.",
       "date_published": "2026-03-19T12:00:00Z"
+    },
+    {
+      "id": "https://mbehan.com/index.html?post=thread-post-sample",
+      "url": "https://mbehan.com/index.html?post=thread-post-sample",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://mbehan.com"
+        }
+      ],
+      "content_html": "<article>\n  <p>A short post can start a thread. I've added a follow-up below to keep related updates together.</p>\n  <p>Thread: <a href=\"https://mbehan.com/index.html?post=longer-text-post-follow-up\">One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</a></p>\n</article>",
+      "summary": "A short post can start a thread. I've added a follow-up below to keep related updates together.",
+      "date_published": "2026-03-18T12:00:00Z"
     },
     {
       "id": "https://mbehan.com/index.html?post=longer-text-post-sample",
       "url": "https://mbehan.com/index.html?post=longer-text-post-sample",
       "authors": [
         {
-          "name": "Your Name",
+          "name": "Michael",
           "url": "https://mbehan.com"
         }
       ],
-      "content_html": "<article>\n  <p>This is a sample of a longer text post. You can click into it to read the rest.</p>\n  <p>This extra paragraph is here to make the post long enough to demonstrate how multi-paragraph posts work.</p>\n  <p>You can use this format for longer format blogging or anything that needs a bit more room.</p>\n  <p>Thread: <a href=\"https://mbehan.com/index.html?post=longer-text-post-follow-up\">One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</a></p>\n</article>",
+      "content_html": "<article>\n  <p>This is a sample of a longer text post. You can click into it to read the rest.</p>\n  <p>This extra paragraph is here to make the post long enough to demonstrate how multi-paragraph posts work.</p>\n  <p>You can use this format for longer format blogging or anything that needs a bit more room.</p>\n</article>",
       "summary": "This is a sample of a longer text post. You can click into it to read the rest.",
       "date_published": "2026-03-18T12:00:00Z"
     },
@@ -95,7 +108,7 @@
       "url": "https://mbehan.com/index.html?post=code-snippet-sample",
       "authors": [
         {
-          "name": "Your Name",
+          "name": "Michael",
           "url": "https://mbehan.com"
         }
       ],
@@ -108,7 +121,7 @@
       "url": "https://mbehan.com/index.html?post=balbriggan-harbour-waves",
       "authors": [
         {
-          "name": "Your Name",
+          "name": "Michael",
           "url": "https://mbehan.com"
         }
       ],

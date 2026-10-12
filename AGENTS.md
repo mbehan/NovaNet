@@ -58,6 +58,7 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 - Syntax token generation belongs in the companion app or another external posting tool. Future external-tool requirements must cover language/highlighter selection, mapping to the token allowlist, exact source preservation, regeneration after code edits, and omission of tokens when highlighting is unavailable. NovaNet only validates and displays supplied tokens; do not restore the old Node/Swift generator or a separate snippet manifest.
 - Put link-preview and video-poster metadata directly in the relevant content block in `posts.json`.
 - Keep site and visual choices configurable where practical. Use `config.json` and existing CSS custom properties before hard-coding deployment-specific values.
+- Keep configurable settings discoverable in the sample configs and README. JSON files cannot contain comments; explain settings in the README and use brief section comments to orient readers in the source.
 - Keep the sandbox on the shared renderer and stylesheet so it exercises real configuration behavior.
 - Preserve HTML escaping and the allowlist for Markdown link protocols. Post text supports only the project's lightweight inline Markdown, not arbitrary HTML.
 - If the post schema changes, update the browser renderer, feed generator, README examples, and external-tooling contract together.

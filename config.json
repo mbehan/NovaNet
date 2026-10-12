@@ -6,8 +6,8 @@
     "language": "en-IE"
   },
   "profile": {
-    "name": "Your Name",
-    "handle": "@cyberbob",
+    "name": "Michael",
+    "handle": "@michael",
     "kicker": "NovaNet",
     "bio": "Welcome to my home on the internet!",
     "photoAlt": "Profile photo",
@@ -75,6 +75,7 @@
       "small": "0.95rem",
       "meta": "1rem",
       "badge": "0.82rem",
+      "code": "0.85rem",
       "postBody": "clamp(1.3rem, 2.6vw, 1.75rem)",
       "postBodyLong": "clamp(1.02rem, 1.7vw, 1.22rem)",
       "postEmoji": "3.15rem",
@@ -114,6 +115,8 @@
     "thread": "Thread",
     "threadReplies": "Thread replies",
     "threadReply": "Thread reply",
+    "wrapCode": "Wrap code",
+    "unwrapCode": "Unwrap code",
     "missingPost": "That post seems to have wandered off.",
     "emptyFilter": "Nothing in the feed matches that icon.",
     "loadError": "Posts could not be loaded."

@@ -84,13 +84,24 @@
   },
   {
     "id": "longer-text-post-follow-up",
-    "parentId": "longer-text-post-sample",
+    "parentId": "thread-post-sample",
     "emoji": "💬",
     "date": "2026-03-19",
     "content": [
       {
         "type": "paragraph",
         "text": "One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post."
+      }
+    ]
+  },
+  {
+    "id": "thread-post-sample",
+    "emoji": "💬",
+    "date": "2026-03-18",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "A short post can start a thread. I've added a follow-up below to keep related updates together."
       }
     ]
   },

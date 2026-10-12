@@ -4,7 +4,7 @@
     <title>NovaNet</title>
     <link>https://mbehan.com</link>
     <description>The internet is yours</description>
-    <dc:creator>Your Name</dc:creator>
+    <dc:creator>Michael</dc:creator>
     <language>en-IE</language>
     <lastBuildDate>Thu, 07 May 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://mbehan.com/feeds/rss.xml" rel="self" type="application/rss+xml" />
@@ -12,7 +12,7 @@
       <link>https://mbehan.com/index.html?post=20260507181403052</link>
       <guid isPermaLink="true">https://mbehan.com/index.html?post=20260507181403052</guid>
       <pubDate>Thu, 07 May 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Your Name</dc:creator>
+      <dc:creator>Michael</dc:creator>
       <description>Balbriggan beach shots from the weekend</description>
       <content:encoded><![CDATA[<article>
   <p>Balbriggan beach shots from the weekend</p>
@@ -27,7 +27,7 @@
       <link>https://mbehan.com/index.html?post=open-moji</link>
       <guid isPermaLink="true">https://mbehan.com/index.html?post=open-moji</guid>
       <pubDate>Wed, 22 Apr 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Your Name</dc:creator>
+      <dc:creator>Michael</dc:creator>
       <description>I used OpenMoji for all the emoji and icons here. Style is just what I wanted + Creative Commons license = can&#x27;t go wrong.</description>
       <content:encoded><![CDATA[<article>
   <p>I used OpenMoji for all the emoji and icons here. Style is just what I wanted + Creative Commons license = can't go wrong.</p>
@@ -38,7 +38,7 @@
       <link>https://mbehan.com/index.html?post=new-site</link>
       <guid isPermaLink="true">https://mbehan.com/index.html?post=new-site</guid>
       <pubDate>Wed, 22 Apr 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Your Name</dc:creator>
+      <dc:creator>Michael</dc:creator>
       <description>This is a sample NovaNet website, check out the different kinds of posts below this pinned one.</description>
       <content:encoded><![CDATA[<article>
   <p>This is a sample NovaNet website, check out the different kinds of posts below this pinned one.</p>
@@ -48,7 +48,7 @@
       <link>https://mbehan.com/index.html?post=backlog</link>
       <guid isPermaLink="true">https://mbehan.com/index.html?post=backlog</guid>
       <pubDate>Sun, 12 Apr 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Your Name</dc:creator>
+      <dc:creator>Michael</dc:creator>
       <description>Adding it to the backlog</description>
       <content:encoded><![CDATA[<article>
   <p>Adding it to the backlog</p>
@@ -59,31 +59,41 @@
       <link>https://mbehan.com/index.html?post=longer-text-post-follow-up</link>
       <guid isPermaLink="true">https://mbehan.com/index.html?post=longer-text-post-follow-up</guid>
       <pubDate>Thu, 19 Mar 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Your Name</dc:creator>
+      <dc:creator>Michael</dc:creator>
       <description>One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</description>
       <content:encoded><![CDATA[<article>
   <p>One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</p>
-  <p>Thread: <a href="https://mbehan.com/index.html?post=longer-text-post-sample">This is a sample of a longer text post. You can click into it to read the rest.</a></p>
+  <p>Thread: <a href="https://mbehan.com/index.html?post=thread-post-sample">A short post can start a thread. I've added a follow-up below to keep related updates together.</a></p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://mbehan.com/index.html?post=thread-post-sample</link>
+      <guid isPermaLink="true">https://mbehan.com/index.html?post=thread-post-sample</guid>
+      <pubDate>Wed, 18 Mar 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>A short post can start a thread. I&#x27;ve added a follow-up below to keep related updates together.</description>
+      <content:encoded><![CDATA[<article>
+  <p>A short post can start a thread. I've added a follow-up below to keep related updates together.</p>
+  <p>Thread: <a href="https://mbehan.com/index.html?post=longer-text-post-follow-up">One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</a></p>
 </article>]]></content:encoded>
     </item>
     <item>
       <link>https://mbehan.com/index.html?post=longer-text-post-sample</link>
       <guid isPermaLink="true">https://mbehan.com/index.html?post=longer-text-post-sample</guid>
       <pubDate>Wed, 18 Mar 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Your Name</dc:creator>
+      <dc:creator>Michael</dc:creator>
       <description>This is a sample of a longer text post. You can click into it to read the rest.</description>
       <content:encoded><![CDATA[<article>
   <p>This is a sample of a longer text post. You can click into it to read the rest.</p>
   <p>This extra paragraph is here to make the post long enough to demonstrate how multi-paragraph posts work.</p>
   <p>You can use this format for longer format blogging or anything that needs a bit more room.</p>
-  <p>Thread: <a href="https://mbehan.com/index.html?post=longer-text-post-follow-up">One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post.</a></p>
 </article>]]></content:encoded>
     </item>
     <item>
       <link>https://mbehan.com/index.html?post=code-snippet-sample</link>
       <guid isPermaLink="true">https://mbehan.com/index.html?post=code-snippet-sample</guid>
       <pubDate>Thu, 12 Feb 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Your Name</dc:creator>
+      <dc:creator>Michael</dc:creator>
       <description>A little code to share: turn a list of names into a friendly greeting.</description>
       <content:encoded><![CDATA[<article>
   <p>A little code to share: turn a list of names into a friendly greeting.</p>
@@ -99,7 +109,7 @@ console.<span class="call">log</span>(greeting);</code></pre>
       <link>https://mbehan.com/index.html?post=balbriggan-harbour-waves</link>
       <guid isPermaLink="true">https://mbehan.com/index.html?post=balbriggan-harbour-waves</guid>
       <pubDate>Fri, 23 Jan 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Your Name</dc:creator>
+      <dc:creator>Michael</dc:creator>
       <description>The Irish Sea at Balbriggan harbour giving Atlantic coast vibes today</description>
       <content:encoded><![CDATA[<article>
   <p>The Irish Sea at Balbriggan harbour giving Atlantic coast vibes today</p>

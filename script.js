@@ -1,4 +1,12 @@
+// This file runs directly in the browser. Start with config.json for site changes.
+// The sections below cover settings, cards, content, previews, icons, and navigation.
 const POSTS_PER_PAGE = 20;
+const CODE_TOKEN_TYPES = [
+  "keyword", "call", "property", "type", "string", "number",
+  "comment", "dotAccess", "preprocessing"
+];
+
+// Missing config settings use these fallbacks; arrays such as links are replaced.
 const defaultConfig = {
   site: {
     title: "Personal Website",
@@ -96,6 +104,7 @@ const defaultConfig = {
   }
 };
 
+// Keep individual posts for detail navigation, and grouped threads for the feed.
 let siteConfig = defaultConfig;
 let orderedPosts = [];
 let postsById = new Map();
@@ -144,6 +153,7 @@ loadSiteData()
     `;
   });
 
+// Settings and profile
 async function loadSiteData() {
   const [config, posts] = await Promise.all([
     loadJson(configPath),
@@ -170,6 +180,7 @@ async function loadJson(path, options = {}) {
   return response.json();
 }
 
+// Merge nested settings so changing one colour does not remove the other defaults.
 function mergeConfig(base, override) {
   if (!override || typeof override !== "object" || Array.isArray(override)) {
     return base;
@@ -199,6 +210,7 @@ function applyConfig(config) {
   renderFooter(config);
 }
 
+// Map the friendly JSON names to the CSS variables used in style.css.
 function applyTheme(theme) {
   const root = document.documentElement;
   const colors = theme.colors || {};
@@ -318,6 +330,7 @@ function renderFooter(config) {
     : "";
 }
 
+// Feed and detail cards share the same content templates.
 function render() {
   if (postId) {
     const post = orderedPosts.find((item) => item.id === postId);
@@ -330,21 +343,21 @@ function render() {
 }
 
 function renderFeed() {
-  const feedPosts = filteredPosts();
-  const pageCount = Math.max(1, Math.ceil(feedPosts.length / POSTS_PER_PAGE));
+  const visiblePosts = filteredPosts();
+  const pageCount = Math.max(1, Math.ceil(visiblePosts.length / POSTS_PER_PAGE));
   const currentPage = currentFeedPage(pageCount);
-  const pagePosts = feedPosts.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
-  const pinnedPosts = pagePosts.filter((post) => threadPostsForPost(post).some((item) => item.pinned));
-  const regularPosts = pagePosts.filter((post) => !threadPostsForPost(post).some((item) => item.pinned));
-  const feedColors = iconFilter ? {} : postColorsForFeed(feedPosts);
-  const filterMarkup = iconFilter ? feedFilterTemplate(feedPosts.length) : "";
+  const pagePosts = visiblePosts.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
+  const pinnedPosts = pagePosts.filter(isThreadPinned);
+  const regularPosts = pagePosts.filter((post) => !isThreadPinned(post));
+  const feedColors = iconFilter ? {} : postColorsForFeed(visiblePosts);
+  const filterMarkup = iconFilter ? feedFilterTemplate(visiblePosts.length) : "";
   const pinnedMarkup = feedUnitTemplates(pinnedPosts, true, feedColors);
   const latestHeading = regularPosts.length
     ? `<div class="feed-heading"><p class="eyebrow">${escapeHtml(labelText("latestPosts"))}</p></div>`
     : "";
   const regularMarkup = feedUnitTemplates(regularPosts, true, feedColors);
-  const emptyMarkup = iconFilter && !feedPosts.length ? emptyFilterTemplate() : "";
-  const paginationMarkup = paginationTemplate(currentPage, pageCount, feedPosts.length);
+  const emptyMarkup = iconFilter && !visiblePosts.length ? emptyFilterTemplate() : "";
+  const paginationMarkup = paginationTemplate(currentPage, pageCount, visiblePosts.length);
 
   postsElement.innerHTML = `${filterMarkup}${pinnedMarkup}${latestHeading}${regularMarkup}${emptyMarkup}${paginationMarkup}`;
 }
@@ -586,7 +599,7 @@ function buildThreads() {
   }
 
   feedPosts = [...threadsById.values()].map((posts) => posts[0]);
-  feedPosts.sort((left, right) => Number(threadPostsForPost(right).some((post) => post.pinned)) - Number(threadPostsForPost(left).some((post) => post.pinned)));
+  feedPosts.sort((left, right) => Number(isThreadPinned(right)) - Number(isThreadPinned(left)));
 }
 
 function threadPostsForPost(post) {
@@ -596,6 +609,10 @@ function threadPostsForPost(post) {
 
   const rootId = threadRootId(post);
   return threadsById.get(rootId) || [post];
+}
+
+function isThreadPinned(post) {
+  return threadPostsForPost(post).some((item) => item.pinned);
 }
 
 function threadRootId(post) {
@@ -729,6 +746,7 @@ function pinnedTemplate(post) {
   return `<span class="pinned-label">${uiEmojiTemplate("📌", "")} ${escapeHtml(labelText("pinned"))}</span>`;
 }
 
+// Content blocks and lightweight inline Markdown
 function postBodyTemplate(post, isPreview) {
   const previewMode = isPreview ? feedPreviewMode(post) : "full";
   const contentBlocks = normalizedContentBlocks(post, previewMode, { isPreview });
@@ -737,15 +755,10 @@ function postBodyTemplate(post, isPreview) {
   const hasMultipleParagraphs = countParagraphBlocks(post) > 1;
   const bodyClass = !isPreview && hasMultipleParagraphs ? "post-body post-body-long" : "post-body";
   let paragraphIndex = -1;
-  let codeIndex = -1;
   let renderedImagePreview = false;
   const contentMarkup = contentBlocks.map((block) => {
     if (isTextBlock(block)) {
       paragraphIndex += 1;
-    }
-
-    if (block.type === "code") {
-      codeIndex += 1;
     }
 
     if (isPreview && block.type === "image" && !previewImageSources.has(block.src)) {
@@ -761,7 +774,7 @@ function postBodyTemplate(post, isPreview) {
       return imagePreviewGalleryTemplate(previewImages);
     }
 
-    return contentBlockTemplate(post, block, paragraphIndex, codeIndex, isPreview);
+    return contentBlockTemplate(block, paragraphIndex, isPreview);
   }).join("");
   const imagePreview = isPreview && previewImages.length > 1 && !renderedImagePreview
     ? imagePreviewGalleryTemplate(previewImages)
@@ -776,9 +789,9 @@ function postBodyTemplate(post, isPreview) {
   return `<div class="${bodyClass}">${contentMarkup}${imagePreview}${contentImagePreview}${more}</div>`;
 }
 
-function contentBlockTemplate(post, block, paragraphIndex, codeIndex, isPreview) {
+function contentBlockTemplate(block, paragraphIndex, isPreview) {
   if (block.type === "code") {
-    return codeSnippetTemplate(post, block, codeIndex);
+    return codeSnippetTemplate(block);
   }
 
   if (block.type === "image") {
@@ -790,7 +803,7 @@ function contentBlockTemplate(post, block, paragraphIndex, codeIndex, isPreview)
   }
 
   if (block.type === "link") {
-    return `<div class="link-previews">${linkTemplate(block, isPreview)}</div>`;
+    return `<div class="link-previews">${linkTemplate(block)}</div>`;
   }
 
   const paragraphClass = [
@@ -805,6 +818,8 @@ function paragraphTextHtml(value) {
   return inlineMarkdownHtml(value).replace(/\r?\n/g, "<br>");
 }
 
+// Read only the supported inline syntax. Ordinary text always stays escaped.
+// Keep these rules in step with scripts/update-site.py so feeds read the same way.
 function inlineMarkdownHtml(value) {
   const source = String(value || "");
   let html = "";
@@ -965,14 +980,14 @@ function isSafeMarkdownHref(value) {
 }
 
 function isEscapableMarkdownCharacter(value) {
-  return value === "*" || value === "_" || value === "`" || value === "[" || value === "]" || value === "(" || value === ")" || value === "\\";
+  return ["*", "_", "`", "[", "]", "(", ")", "\\"].includes(value);
 }
 
 function isWordCharacter(value) {
   return /[A-Za-z0-9]/.test(value || "");
 }
 
-function codeSnippetTemplate(post, snippet, index) {
+function codeSnippetTemplate(snippet) {
   const language = snippet.language || "swift";
   const label = escapeHtml(snippet.label || language);
   const content = codeContentHtml(snippet);
@@ -1037,11 +1052,10 @@ function initialiseCodeWrapping() {
 function codeContentHtml(snippet) {
   const code = String(snippet.code || "");
   const tokens = snippet.tokens;
-  const tokenTypes = ["keyword", "call", "property", "type", "string", "number", "comment", "dotAccess", "preprocessing"];
   const validTokens = Array.isArray(tokens) && tokens.length > 0 && tokens.every((token) => (
     token && typeof token === "object" && !Array.isArray(token)
     && typeof token.text === "string"
-    && (token.type === undefined || tokenTypes.includes(token.type))
+    && (token.type === undefined || CODE_TOKEN_TYPES.includes(token.type))
   ));
 
   // Ignore stale or malformed highlighting without changing the code itself.
@@ -1094,14 +1108,11 @@ function videoBlockTemplate(video, isPreview) {
   return `<div class="post-content-video">${videoTemplate(video, isPreview)}</div>`;
 }
 
+// Feed previews keep long posts compact; detail views show every content block.
 function normalizedContentBlocks(post, previewMode = "full", options = {}) {
   const blocks = normalizeContentBlocks(post.content);
 
-  if (previewMode === "summary") {
-    return summaryBlocks(post, blocks, options);
-  }
-
-  if (previewMode === "first-paragraph") {
+  if (previewMode === "summary" || previewMode === "first-paragraph") {
     return firstParagraphPreviewBlocks(post, blocks, options);
   }
 
@@ -1152,10 +1163,6 @@ function feedPreviewModeForContent(blocks) {
   return "summary";
 }
 
-function summaryBlocks(post, blocks, options = {}) {
-  return firstParagraphPreviewBlocks(post, blocks, options);
-}
-
 function firstParagraphPreviewBlocks(post, blocks, options = {}) {
   const firstParagraph = blocks.find(isTextBlock);
   const previewBlocks = firstParagraph ? [firstParagraph] : [];
@@ -1176,6 +1183,7 @@ function withPreviewCodeBlock(post, blocks, previewBlocks, options = {}) {
   return [...previewBlocks, codeBlocks[0]];
 }
 
+// Copy only fields the renderer understands, with a few defaults for optional data.
 function normalizeContentBlocks(value) {
   if (!Array.isArray(value)) {
     return [];
@@ -1332,25 +1340,25 @@ function videoTemplate(video, isPreview) {
   `;
 }
 
-function linkTemplate(link, isPreview) {
-  const preview = link;
-  const hasImage = Boolean(preview.image);
+function linkTemplate(link) {
+  const hasImage = Boolean(link.image);
   const className = `link-preview${hasImage ? "" : " link-preview-no-image"}`;
-  const image = preview.image
-    ? `<img class="link-preview-image" src="${escapeHtml(preview.image)}" alt="">`
+  const image = link.image
+    ? `<img class="link-preview-image" src="${escapeHtml(link.image)}" alt="">`
     : "";
   const content = `
     ${image}
     <span class="link-preview-copy">
-      <span class="link-preview-site">${escapeHtml(preview.site || new URL(link.url).hostname)}</span>
-      <span class="link-preview-title">${escapeHtml(preview.title || link.url)}</span>
-      <span class="link-preview-description">${escapeHtml(preview.description || "")}</span>
+      <span class="link-preview-site">${escapeHtml(link.site || new URL(link.url).hostname)}</span>
+      <span class="link-preview-title">${escapeHtml(link.title || link.url)}</span>
+      <span class="link-preview-description">${escapeHtml(link.description || "")}</span>
     </span>
   `;
 
   return `<a class="${className}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${content}</a>`;
 }
 
+// Emoji artwork is local; switching OpenMoji off uses the browser's own emoji.
 function emojiTemplate(post, isFilterable = false) {
   const iconKey = postIconKey(post);
   const filename = useOpenMoji() ? openMojiFilename(iconKey) : "";
@@ -1410,11 +1418,16 @@ function openMojiFilename(value) {
     return "";
   }
 
-  return openMojiFilenameFromValue(value);
+  if (/^[0-9A-F]+(?:-[0-9A-F]+)*$/i.test(value)) {
+    return value.toUpperCase();
+  }
+
+  return isEmojiSegment(String(value)) ? toOpenMojiHexcode(value) : "";
 }
 
 function emojiLabelForIcon(value) {
-  return fallbackEmojiLabel(value);
+  // A Unicode emoji can label itself; a hex filename cannot.
+  return /^[0-9A-F]+(?:-[0-9A-F]+)*$/i.test(value || "") ? "" : String(value || "");
 }
 
 function inlineEmojiHtml(value) {
@@ -1468,6 +1481,7 @@ function inlineIconHtml(value) {
 }
 
 function graphemeSegments(value) {
+  // Keep joined emoji and skin tones together when the browser supports it.
   if (typeof Intl !== "undefined" && Intl.Segmenter) {
     const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
     return [...segmenter.segment(String(value))].map((item) => item.segment);
@@ -1484,10 +1498,6 @@ function isEmojiSegment(segment) {
   );
 }
 
-function fallbackEmojiLabel(value) {
-  return /^[0-9A-F]+(?:-[0-9A-F]+)*$/i.test(value || "") ? "" : String(value || "");
-}
-
 function toOpenMojiHexcode(emoji) {
   return [...emoji]
     .map((character) => character.codePointAt(0).toString(16).toUpperCase())
@@ -1495,14 +1505,7 @@ function toOpenMojiHexcode(emoji) {
     .join("-");
 }
 
-function openMojiFilenameFromValue(value) {
-  if (/^[0-9A-F]+(?:-[0-9A-F]+)*$/i.test(value || "")) {
-    return value.toUpperCase();
-  }
-
-  return isEmojiSegment(String(value || "")) ? toOpenMojiHexcode(value) : "";
-}
-
+// Dates, labels, and session colours
 function formatPostDate(dateString) {
   const today = startOfDay(new Date());
   const postDate = startOfDay(new Date(`${dateString}T12:00:00`));
@@ -1548,10 +1551,12 @@ function startOfDay(date) {
 }
 
 function orderPosts(items) {
+  // The file supplies the order. Only pinned posts move to the front.
   return [...items].sort((left, right) => Number(Boolean(right.pinned)) - Number(Boolean(left.pinned)));
 }
 
 function getSessionPostColors() {
+  // Remember colours while browsing so a post keeps its colour in detail views.
   if (postColorPalette.length < 2) {
     return {};
   }
@@ -1695,6 +1700,7 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
+// Card navigation leaves buttons, links, and media controls to handle themselves.
 function handlePostClick(event) {
   const wrapButton = event.target.closest("[data-code-wrap]");
 
@@ -1715,47 +1721,41 @@ function handlePostClick(event) {
     return;
   }
 
-  const childPostLink = event.target.closest("[data-thread-child-post-id]");
-
-  if (childPostLink && !event.target.closest("a, button, input, select, textarea, video, audio")) {
-    openPost(childPostLink.dataset.threadChildPostId, childPostLink.dataset.threadColor);
-    return;
+  const postLink = postLinkFromTarget(event.target);
+  if (postLink) {
+    openPostLink(postLink);
   }
-
-  const postLink = event.target.closest("[data-post-id]");
-
-  if (!postLink || event.target.closest("a, button, input, select, textarea, video, audio")) {
-    return;
-  }
-
-  openPost(postLink.dataset.postId, postLink.dataset.postColor);
 }
 
 function handlePostKeydown(event) {
-  const childPostLink = event.target.closest("[data-thread-child-post-id]");
-
-  if (childPostLink && !event.target.closest("a, button, input, select, textarea, video, audio")) {
-    if (event.key !== "Enter" && event.key !== " ") {
-      return;
-    }
-
-    event.preventDefault();
-    openPost(childPostLink.dataset.threadChildPostId, childPostLink.dataset.threadColor);
-    return;
-  }
-
-  const postLink = event.target.closest("[data-post-id]");
-
-  if (!postLink || event.target.closest("a, button, input, select, textarea, video, audio")) {
-    return;
-  }
-
   if (event.key !== "Enter" && event.key !== " ") {
     return;
   }
 
+  const postLink = postLinkFromTarget(event.target);
+  if (!postLink) {
+    return;
+  }
+
   event.preventDefault();
-  openPost(postLink.dataset.postId, postLink.dataset.postColor);
+  openPostLink(postLink);
+}
+
+function postLinkFromTarget(target) {
+  if (target.closest("a, button, input, select, textarea, video, audio")) {
+    return null;
+  }
+
+  // closest() picks the reply before the surrounding thread card.
+  return target.closest("[data-thread-child-post-id], [data-post-id]");
+}
+
+function openPostLink(postLink) {
+  if (postLink.dataset.threadChildPostId !== undefined) {
+    openPost(postLink.dataset.threadChildPostId, postLink.dataset.threadColor);
+  } else {
+    openPost(postLink.dataset.postId, postLink.dataset.postColor);
+  }
 }
 
 function openPost(postId, colorOverride) {

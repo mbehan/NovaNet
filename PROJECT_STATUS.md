@@ -37,14 +37,17 @@ NovaNet currently provides:
 - Vendored OpenMoji SVGs for post, interface, and inline emoji, with CC BY-SA attribution in the rendered footer.
 - Untitled RSS and JSON Feed entries generated from `posts.json`.
 - A standard-library Python updater and a GitHub Action that keeps static metadata and feeds in sync.
+- README guidance for configuration, JSON editing, post order, inline Markdown, feed previews, and local previewing, with section comments to help readers navigate the source.
 
-The NovaNet sample currently has eight posts, including a sample thread and highlighted code snippet. Its JSON parses, the updater parses as Python, and all local media referenced by those posts exists. There is no formal automated test suite.
+The NovaNet sample currently has nine posts, including a short sample thread, a separate longer text post, and a highlighted code snippet. Its JSON parses, the updater parses as Python, and all local media referenced by those posts exists. There is no formal automated test suite.
 
 The highlighted sample is a generic JavaScript greeting post with inline syntax tokens and a long line for trying the wrap control. Chrome checks passed for highlighted feed/detail views, the sandbox, mobile code scrolling, multiple languages/snippets, plain-code fallback, literal HTML escaping, and preview suppression. Ad hoc checks exercised all nine token types and verified matching browser/feed behaviour for valid, malformed, and stale tokens.
 
 Snippet text now defaults to `0.85rem`, adjustable through `theme.fontSizes.code`. Chrome checks passed for overflow-only wrap controls, responsive resizing, independent snippets, preserved source/highlighting, keyboard activation, configurable labels, and feed/thread controls that do not navigate the post. Wrapped snippets retain the toggle so readers can restore horizontal scrolling.
 
 Chrome smoke checks passed for main and sandbox feed/detail views, reply click and keyboard navigation, related colours, hidden emoji/handles, filtering, grouped pagination, pinned replies, media, and mobile layouts. Ad hoc checks confirmed browser/feed agreement for missing and cyclic parent relationships, escaped related links, and regenerated feed output. Detail cards use the same styling as feed cards, with keyboard focus indicators and an accessible current-post marker.
+
+The source cleanup was checked against the previous renderer with ad hoc comparisons of mixed content, previews, tokens, emoji, pinning, threading, filtering, pagination, and details. Twenty desktop/mobile browser views retained their text, links, card sizes, controls, and site styles. Page metadata and both generated feeds stayed byte-for-byte identical, and browser checks passed for the shared mouse/keyboard navigation path.
 
 ## Important Historical Decisions
 
@@ -102,8 +105,7 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ## Known Issues And Technical Debt
 
-- The README does not yet document the supported `previewImages` and `previewCode` overrides.
-- App setup, GitHub authentication, and posting instructions remain an explicit README TODO.
+- App setup, GitHub authentication, and posting instructions still need to be documented.
 - `posts.json` must be kept in intended display order. Runtime code promotes pinned posts for presentation but otherwise relies on source order rather than sorting by date.
 - The starter config uses `https://mbehan.com`; every deployment must replace it before generating canonical feed URLs.
 - The repository contains substantial personal post media that is no longer referenced by its sample data.
@@ -120,7 +122,6 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ### Documentation And Generated Output
 
-- Document feed-preview override fields.
 - Add the companion iOS app setup, authentication, and posting workflow when those details are ready.
 - Write the external-tool specification, including syntax highlighter/language selection, token-type mapping, exact source preservation, regeneration after edits, and plain-code fallback when highlighting is unavailable. The display contract is documented in README.md and AGENTS.md.
 

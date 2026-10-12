@@ -12,7 +12,7 @@ NovaNet is a simple, configurable blog or short-post feed that gives you the qui
     </td>
   </tr>
   <tr>
-    <td>The default config is used by https://mbehan.com</td>
+    <td>The default look</td>
     <td>A sample alternative config</td>
   </tr>
 </table>
@@ -30,15 +30,24 @@ Post quickly from anywhere with the NovaNet iOS app. There's no algorithm, no lo
 
 Start with `config.json`. That is where most of the personality lives:
 
-- Site title, description, URL, and language.
-- Profile name, bio, photo, location, and links.
-- Toggle features on or off - like post emoji and emoji-based tagging/filtering.
-- Fonts and optional font stylesheet.
-- Colours for the page, panels, text, controls, shadows, and post cards.
-- Type sizes and border radii.
-- Customise interface text.
+| Section | What goes here |
+| --- | --- |
+| `site` | Your title, description, public URL, and language. Set `url` to the address visitors use, including any repository path. |
+| `profile` | Your name, handle, bio, location, and links. The handle takes priority in the visible heading; the name is used in feeds. |
+| `assets` | Paths to your profile photo and favicons. Upload your files first, then use a path such as `assets/profile.jpg`. |
+| `features` | `true` or `false` switches for emoji artwork, post emoji and handles, filtering, and hover effects. |
+| `theme` | Fonts, colours, type sizes, rounded corners, and the `postColors` list. A list with one colour gives every post the same background. |
+| `labels` | Common interface wording, including the thread and code-wrap controls. |
+
+For example, `theme.fontSizes.code` changes snippet text, and `theme.radii.card` changes card corners. Sizes accept CSS values such as `"18px"` or `"0.85rem"`; copy an existing value as a starting point. Use `"0"` for square corners. Feature switches use `true` and `false` without quotes.
+
+`theme.fontFamily` names the font; `theme.fontStylesheet` can load a web font. Leave the stylesheet empty for fonts already on the visitor's device.
+
+JSON does not allow comments or a comma after the last item. Keep explanations in this README and copy the surrounding structure when adding a setting. You can leave optional settings out: `script.js` fills in defaults. Lists such as profile links and post colours replace the default list rather than adding to it.
 
 If you want to safely try a different style, edit `config_sandbox.json` and open `sandbox.html`. Same site, different outfit, including when you open a post.
+
+Changes to colours and wording appear when you refresh. The main page's font stylesheet, favicons, and metadata are updated by the Action or the [local update script](#local-editing). The sandbox shares the posts and generated feeds; its font stylesheet and favicon links are set directly in `sandbox.html`, so edit those links as well if you want to try different assets there.
 
 If you want to go further, edit `index.html`, `style.css`, and `script.js`. As long as the site still understands `posts.json`, it can stay compatible with the app-based posting flow.
 
@@ -51,6 +60,8 @@ The easiest path is to fork this repo and let GitHub Pages host it.
 3. Set the source to your main branch and the project root.
 4. Save, wait a minute, and visit the Pages URL GitHub gives you.
 5. Start tweaking `config.json` with your own profile details and design.
+
+Set `site.url` to that public address before sharing your feeds, so their links lead to your own site.
 
 Most visual changes come straight from `config.json`. The included GitHub Action runs `scripts/update-site.py` when config or posts change, then commits updated page metadata and feeds back to your repo.
 
@@ -68,33 +79,33 @@ The iOS app works by committing to your GitHub repo, so GitHub Pages, or somethi
 
 Posts live in `posts.json`. The companion iOS app updates that file and uploads related assets, giving you a quick posting experience that feels familiar from social apps.
 
-App setup and posting instructions:
-
-```text
-TODO: Add iOS app setup, authentication, and posting workflow.
-```
+App setup, authentication, and posting instructions are still to come.
 
 You can also edit `posts.json` directly or build your own posting tool. NovaNet does not care where the JSON came from as long as the shape is right.
 
-A basic post looks like this:
+The file is a JSON array (`[...]`), with one object per post. Here is a small, complete example:
 
 ```json
-{
-  "id": "hello-world",
-  "emoji": "📝",
-  "date": "2026-05-14",
-  "content": [
-    {
-      "type": "paragraph",
-      "text": "Hello from my own website."
-    },
-    {
-      "type": "link",
-      "url": "https://example.com"
-    }
-  ]
-}
+[
+  {
+    "id": "hello-world",
+    "emoji": "📝",
+    "date": "2026-05-14",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "Hello from my own website."
+      },
+      {
+        "type": "link",
+        "url": "https://example.com"
+      }
+    ]
+  }
+]
 ```
+
+Give each post a unique `id` and keep it when editing: it is part of the post's URL. Dates use `YYYY-MM-DD`. Put new posts where you want them in the file, usually at the top; NovaNet keeps that order rather than sorting by date. Add `"pinned": true` alongside `id` to bring a post or its thread to the front of the feed.
 
 Supported content blocks:
 
@@ -105,7 +116,25 @@ Supported content blocks:
 - `video` with `src`, optional `poster`, optional `alt`, and optional `typeHint`
 - `link` with `url`, optional `title`, optional `description`, optional `site`, and optional `image`
 
-If you are editing directly in GitHub, commit the change and let the included Action update the page metadata and feeds. If you are editing locally or not using Actions, the next section has the extra step.
+Paragraphs and quotes support `[links](https://example.com)`, `*emphasis*` or `_emphasis_`, and inline code in backticks. Use `\n` inside a JSON string for a line break. This is a little bit of Markdown, so headings, bold text, lists, and raw HTML are not interpreted as formatting.
+
+If you are editing directly in GitHub, commit the change and let the included Action update the page metadata and feeds. If you are editing locally or not using Actions, follow [Local Editing](#local-editing).
+
+## Feed Previews
+
+Longer posts show a shorter preview in the feed; opening a post shows its full content. You can adjust media previews with fields alongside `id`, `date`, and `content`:
+
+| Field | Value | Feed behaviour |
+| --- | --- | --- |
+| `previewImages` | `"none"` | Hide post images in the feed. |
+| `previewImages` | `"first"` | Show the first image. |
+| `previewImages` | `"all"` | Show an image gallery, with up to four tiles and a count for any extra images. |
+| `previewCode` | `"none"` | Keep snippets for the detail view. |
+| `previewCode` | `"single"` | Include a snippet when the post has exactly one code block. This is the default. |
+
+If you leave `previewImages` out, posts made of multiple images and at most one paragraph or quote get a gallery. Other posts preview the first image. These settings affect the website's feed preview; RSS and JSON Feed still include full posts.
+
+For example, add `"previewCode": "none"` to a post if you would rather save its code for readers who open it. `false` is also accepted for that setting.
 
 ## Code Syntax Highlighting
 
@@ -185,7 +214,9 @@ py scripts/update-site.py
 
 That updates page metadata and regenerates the RSS and JSON feeds.
 
-To preview locally, serve the folder with any static file server:
+Run these commands from the repository folder, using Python 3. You do not need Node or any extra Python packages.
+
+To preview locally, serve the folder with any static file server. Opening `index.html` directly will not load the JSON files, so use a server such as:
 
 ```sh
 python3 -m http.server 8000
@@ -196,6 +227,8 @@ Then open:
 ```text
 http://localhost:8000
 ```
+
+Save your changes and refresh the browser to see them. If JavaScript or CSS changes seem stuck, try a hard refresh. Press Ctrl+C in the terminal when you are finished with the preview server.
 
 ## Project Structure
 
@@ -219,7 +252,7 @@ For link previews, add `title`, `description`, `site`, and `image` to a `link` b
 
 For video previews, add `poster` to a `video` block and place the image somewhere under `assets/`.
 
-Your NovaNet website does not fetch Open Graph metadata or generate video posters by itself but the iOS app does when creating posts.
+Link metadata, poster images, and syntax tokens are prepared by posting tools and stored with the post; the website displays what they supply. You can fill these fields in by hand too.
 
 ## OpenMoji
 
