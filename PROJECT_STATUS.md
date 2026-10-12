@@ -4,6 +4,8 @@
 
 NovaNet is a configurable static blog and short-post feed. Its goal is to offer the quick posting experience associated with social media while publishing to a website the user owns, without an algorithm, platform lock-in, database, or application server.
 
+The first versioned release is **0.1.0**, identified by `VERSION` and the annotated `v0.1.0` tag. The client application specification shares that release version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
+
 The intended beginner workflow is to fork the repository, configure it, publish it with GitHub Pages, and post through the companion iOS app. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
 
 ## Repository Direction
@@ -38,6 +40,7 @@ NovaNet currently provides:
 - Untitled RSS and JSON Feed entries generated from `posts.json`.
 - A standard-library Python updater and a GitHub Action that keeps static metadata and feeds in sync.
 - README guidance for configuration, JSON editing, post order, inline Markdown, feed previews, and local previewing, with section comments to help readers navigate the source.
+- A versioned client application specification covering all six content-block types, post creation/editing/deletion, threads, configuration editing, external enrichment, and complete static-file preparation. Clients take over managed HTML metadata and feed generation, assuming no Action and the future removal of `update-site.py`. Operations finish when files are ready to preview or publish; authentication and publishing integrations are outside scope. It defines a default thread-deletion policy and permits explicit alternatives.
 
 The NovaNet sample currently has nine posts, including a short sample thread, a separate longer text post, and a highlighted code snippet. Its JSON parses, the updater parses as Python, and all local media referenced by those posts exists. There is no formal automated test suite.
 
@@ -123,12 +126,13 @@ The following existed in earlier versions and should not be treated as unfinishe
 ### Updates For NovaNet-Powered Sites
 
 - Work out and document an approachable way for people running their own NovaNet websites to adopt shared updates when they choose, while retaining their configuration, posts, assets, and customisations.
-- Consider how site owners identify the NovaNet version they are using, review available updates, and handle any config or post-data changes. Keep this compatible with static hosting and the beginner deployment path.
+- Use the release version, tags, and changelog to help site owners review available updates and handle any config or post-data changes. Work out the remaining update workflow in a way that fits static hosting and the beginner deployment path.
 
 ### Documentation And Generated Output
 
+- Consider whether to remove `config_sandbox.json` and `sandbox.html` once clients can preview potential configuration edits using the shared renderer without changing the saved production config. Evaluate whether client previews also cover the sandbox's role in checking shared configuration behaviour.
 - Add the companion iOS app setup, authentication, and posting workflow when those details are ready.
-- Write the external-tool specification, including syntax highlighter/language selection, token-type mapping, exact source preservation, regeneration after edits, and plain-code fallback when highlighting is unavailable. The display contract is documented in README.md and AGENTS.md.
+- Review and implement the file-editing requirements in [CLIENT_APPLICATION_SPEC.md](CLIENT_APPLICATION_SPEC.md), choosing file access/export, metadata/feed generation, highlighter/language set, media preparation, and preview. Clients must prepare all static output without the Action or updater; remove those existing maintenance tools once replacement client generation is available and validated. The specification is written; client implementation and any app-specific authentication/publishing documentation remain separate work.
 
 ### Deferred TODOs
 
@@ -139,4 +143,4 @@ The following existed in earlier versions and should not be treated as unfinishe
 ## Unresolved Questions
 
 - How should independently maintained NovaNet websites incorporate shared updates without overwriting their own configuration, posts, assets, or customisations?
-- How should NovaNet identify versions and explain compatibility or migration steps so site owners can choose when to update?
+- How should site owners discover available releases and apply their documented migration steps while preserving customisations?

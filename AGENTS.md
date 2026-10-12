@@ -54,8 +54,9 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 
 - Prefer plain HTML, CSS, vanilla JavaScript, JSON, and Python's standard library.
 - Keep the beginner deployment path simple. Do not reintroduce npm, a build directory, a local CMS, server-side post insertion, or asset stamping without an explicit architectural decision.
-- Posting tools belong outside this repository. The companion app is expected to update `posts.json`, upload media, supply enriched link metadata, and provide video posters.
-- Syntax token generation belongs in the companion app or another external posting tool. Future external-tool requirements must cover language/highlighter selection, mapping to the token allowlist, exact source preservation, regeneration after code edits, and omission of tokens when highlighting is unavailable. NovaNet only validates and displays supplied tokens; do not restore the old Node/Swift generator or a separate snippet manifest.
+- Posting tools belong outside this repository. Clients are expected to update `posts.json`, prepare media files, supply enriched link metadata, and provide video posters. Uploading or publishing those completed files is an optional integration outside the current client file-editing specification.
+- [CLIENT_APPLICATION_SPEC.md](CLIENT_APPLICATION_SPEC.md) defines client file-editing requirements for posting, editing, deletion, config editing, and preparing all assets, managed HTML metadata, and feeds. Clients must produce complete static files ready to preview or publish without relying on a GitHub Action or `update-site.py`; assume the script will be removed in future. Authentication and publishing integrations are outside this specification. Keep the spec aligned with the implemented file contracts.
+- Syntax token generation belongs in the companion app or another external posting tool. The client spec covers language/highlighter selection, token mapping, source preservation, regeneration after edits, and plain-code fallback. NovaNet only validates and displays supplied tokens; do not restore the old Node/Swift generator or a separate snippet manifest.
 - Put link-preview and video-poster metadata directly in the relevant content block in `posts.json`.
 - Keep site and visual choices configurable where practical. Use `config.json` and existing CSS custom properties before hard-coding deployment-specific values.
 - Keep configurable settings discoverable in the sample configs and README. JSON files cannot contain comments; explain settings in the README and use brief section comments to orient readers in the source.
@@ -67,6 +68,14 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 - Preserve the README's light, concise voice and its existing Irish/British spelling style.
 
 ## Development And Validation
+
+### Release Versioning
+
+`VERSION` is the NovaNet implementation version. The client specification uses the same release version; each annotated `vX.Y.Z` tag preserves the implementation and specification together. Keep `VERSION`, the spec heading/version declaration, README release reference, and changelog aligned when preparing a release. Do not change a released tag or bump the implementation version for ordinary post/config edits.
+
+Before `1.0.0`, use patch releases for compatible fixes and documentation clarifications, and minor releases for features or contract changes. Document breaking changes and migration steps explicitly in `CHANGELOG.md`. Changes on `main` after a release are unreleased until the next version is prepared and tagged; they do not amend the tagged specification. Client apps use their own versions and declare the NovaNet releases they support.
+
+### Local Checks
 
 Serve the repository over HTTP because the browser fetches JSON files:
 

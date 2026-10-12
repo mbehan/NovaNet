@@ -26,6 +26,14 @@ Post quickly from anywhere with the NovaNet iOS app. There's no algorithm, no lo
 - The look and feel is driven by `config.json`.
 - RSS and JSON Feed are generated for you.
 
+## Versioning
+
+The current release is **NovaNet 0.1.0**. [VERSION](VERSION) identifies the implementation, and the [client application specification](CLIENT_APPLICATION_SPEC.md) uses the same release version. The annotated `v0.1.0` tag preserves the code and specification together; older specifications remain available through their release tags. [CHANGELOG.md](CHANGELOG.md) records release changes and any migration requirements.
+
+We use [Semantic Versioning](https://semver.org/). While NovaNet is below `1.0.0`, patch releases cover compatible fixes and documentation clarifications; minor releases cover features or contract changes, which may include breaking changes. Breaking changes and migration steps must be called out explicitly. Released tags are kept fixed; further changes belong to a new release.
+
+Keep `VERSION` with your site's files and update it when adopting a NovaNet implementation release, not when posting or changing your config. Client applications should state which NovaNet versions they support. Choosing a version does not yet prescribe how a site incorporates updates; that workflow is still to be worked out.
+
 ## Customisation
 
 Start with `config.json`. That is where most of the personality lives:
@@ -82,6 +90,8 @@ Posts live in `posts.json`. The companion iOS app updates that file and uploads 
 App setup, authentication, and posting instructions are still to come.
 
 You can also edit `posts.json` directly or build your own posting tool. NovaNet does not care where the JSON came from as long as the shape is right.
+
+Building a client app? The [client application specification](CLIENT_APPLICATION_SPEC.md) covers posting, editing, deletion, configuration, and preparing complete static files, including media, metadata, and feeds. Clients produce files ready to preview or publish without an Action or update script; authentication and publishing are separate optional features.
 
 The file is a JSON array (`[...]`), with one object per post. Here is a small, complete example:
 
@@ -160,7 +170,7 @@ Each token has literal `text` and an optional `type`. The supported types are `k
 
 Token text must join together to reproduce `code` exactly, including spaces and newlines. NovaNet escapes all token text and supplies the colours. If tokens are missing, empty, invalid, use unsupported types, or no longer match the source, the whole snippet falls back to escaped plain code. RSS and JSON Feed include the same safe token markup, though readers may display it without colours.
 
-**For future posting tools:** choose a highlighter for the supported languages, map its output to these token types, and store the resulting tokens directly in the code block. Generate or refresh tokens whenever code changes, preserve the plain source exactly, and omit tokens when highlighting is unavailable. Include this contract in the forthcoming external-tool requirements. NovaNet itself does not generate tokens or require a highlighting toolchain.
+**For posting tools:** choose a highlighter for the supported languages, map its output to these token types, and store the resulting tokens directly in the code block. Generate or refresh tokens whenever code changes, preserve the plain source exactly, and omit tokens when highlighting is unavailable. The [client application specification](CLIENT_APPLICATION_SPEC.md#42-code-and-syntax-highlighting) has the full requirements. NovaNet itself does not generate tokens or require a highlighting toolchain.
 
 ## Threaded Posts
 
@@ -239,6 +249,9 @@ Save your changes and refresh the browser to see them. If JavaScript or CSS chan
 - `script.js` - post loading, rendering, routing, filtering, and lightweight markdown rendering
 - `style.css` - the visual design
 - `posts.json` - the canonical post data
+- `CLIENT_APPLICATION_SPEC.md` - requirements for posting tools and configuration editors
+- `VERSION` - NovaNet implementation version
+- `CHANGELOG.md` - release changes and migration notes
 - `assets/` - profile image, post media, favicons, link-preview images, and vendored OpenMoji SVGs
 - `feeds/` - generated RSS and JSON Feed files
 - `scripts/update-site.py` - applies config to static metadata and regenerates feeds
