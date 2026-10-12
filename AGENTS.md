@@ -39,12 +39,14 @@ Supported content blocks are:
 
 - `paragraph`: `text`
 - `quote`: `text`
-- `code`: `code`, with optional `language` and `label`
+- `code`: `code`, with optional `language`, `label`, and externally prepared `tokens`
 - `image`: `src`, with optional `alt`
 - `video`: `src`, with optional `poster`, `alt`, and `typeHint`
 - `link`: `url`, with optional `title`, `description`, `site`, and `image`
 
 Posts use one content-array format. Do not restore older parallel post shapes.
+
+Code highlighting uses optional `tokens`, an array of objects with literal string `text` and optional `type`. Allowed types are `keyword`, `call`, `property`, `type`, `string`, `number`, `comment`, `dotAccess`, and `preprocessing`. Token text must concatenate to the exact `code` string, including whitespace. Browser and feed renderers escape token text and emit only allowlisted colour spans; absent, empty, malformed, unsupported, or stale tokens fall back to escaped plain code. Never insert externally supplied highlighting HTML directly.
 
 Threads group before filtering and pagination and count as one feed item. Any pinned member pins the thread; any emoji match includes the whole thread. Detail pages show the full thread with the same card styling as the feed; `aria-current` identifies the selected member without a visual outline. Roots appear first, followed by replies grouped by depth. Missing parents leave posts as roots, while cyclic relationships remain standalone. Use only `parentId`, not legacy spellings. Feeds retain separate entries with links to related posts.
 
@@ -53,6 +55,7 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 - Prefer plain HTML, CSS, vanilla JavaScript, JSON, and Python's standard library.
 - Keep the beginner deployment path simple. Do not reintroduce npm, a build directory, a local CMS, server-side post insertion, or asset stamping without an explicit architectural decision.
 - Posting tools belong outside this repository. The companion app is expected to update `posts.json`, upload media, supply enriched link metadata, and provide video posters.
+- Syntax token generation belongs in the companion app or another external posting tool. Future external-tool requirements must cover language/highlighter selection, mapping to the token allowlist, exact source preservation, regeneration after code edits, and omission of tokens when highlighting is unavailable. NovaNet only validates and displays supplied tokens; do not restore the old Node/Swift generator or a separate snippet manifest.
 - Put link-preview and video-poster metadata directly in the relevant content block in `posts.json`.
 - Keep site and visual choices configurable where practical. Use `config.json` and existing CSS custom properties before hard-coding deployment-specific values.
 - Keep the sandbox on the shared renderer and stylesheet so it exercises real configuration behavior.

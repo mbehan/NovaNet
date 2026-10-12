@@ -59,6 +59,7 @@ const defaultConfig = {
       small: "0.95rem",
       meta: "1rem",
       badge: "0.82rem",
+      code: "0.85rem",
       postBody: "clamp(1.3rem, 2.6vw, 1.75rem)",
       postBodyLong: "clamp(1.02rem, 1.7vw, 1.22rem)",
       postEmoji: "3.15rem",
@@ -87,6 +88,8 @@ const defaultConfig = {
     thread: "Thread",
     threadReplies: "Thread replies",
     threadReply: "Thread reply",
+    wrapCode: "Wrap code",
+    unwrapCode: "Unwrap code",
     missingPost: "That post seems to have wandered off.",
     emptyFilter: "Nothing in the feed matches that icon.",
     loadError: "Posts could not be loaded."
@@ -100,6 +103,7 @@ let threadsById = new Map();
 let feedPosts = [];
 let sessionColors = {};
 let postColorPalette = [];
+let codeResizeObserver;
 const configPath = document.currentScript?.dataset.configPath || "config.json";
 const pagePath = window.location.pathname.endsWith("/sandbox.html") ? "sandbox.html" : "index.html";
 
@@ -237,6 +241,7 @@ function applyTheme(theme) {
     "--font-size-small": fontSizes.small,
     "--font-size-meta": fontSizes.meta,
     "--font-size-badge": fontSizes.badge,
+    "--font-size-code": fontSizes.code,
     "--font-size-post-body": fontSizes.postBody,
     "--font-size-post-body-long": fontSizes.postBodyLong,
     "--font-size-post-emoji": fontSizes.postEmoji,
@@ -317,10 +322,11 @@ function render() {
   if (postId) {
     const post = orderedPosts.find((item) => item.id === postId);
     renderSinglePost(post);
-    return;
+  } else {
+    renderFeed();
   }
 
-  renderFeed();
+  initialiseCodeWrapping();
 }
 
 function renderFeed() {
@@ -969,14 +975,84 @@ function isWordCharacter(value) {
 function codeSnippetTemplate(post, snippet, index) {
   const language = snippet.language || "swift";
   const label = escapeHtml(snippet.label || language);
-  const content = escapeHtml(snippet.code || "");
+  const content = codeContentHtml(snippet);
 
   return `
     <figure class="post-code" data-language="${escapeHtml(language)}">
-      <figcaption class="post-code-label">${label}</figcaption>
+      <figcaption class="post-code-header">
+        <span class="post-code-label">${label}</span>
+        <button class="post-code-wrap-toggle" type="button" data-code-wrap hidden
+          aria-label="${escapeHtml(labelText("wrapCode"))}" aria-pressed="false"
+          title="${escapeHtml(labelText("wrapCode"))}">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 5h18M3 10h14a4 4 0 0 1 0 8h-4m3-3-3 3 3 3M3 15h5M3 20h5" />
+          </svg>
+        </button>
+      </figcaption>
       <pre><code class="language-${escapeHtml(language)}">${content}</code></pre>
     </figure>
   `;
+}
+
+// Measure unwrapped code so the toggle remains available while wrapping is on.
+function updateCodeWrapControl(snippet) {
+  const pre = snippet.querySelector("pre");
+  const button = snippet.querySelector("[data-code-wrap]");
+  const wasWrapped = snippet.classList.contains("post-code-wrapped");
+  snippet.classList.remove("post-code-wrapped");
+  const overflows = pre.clientWidth > 0 && pre.scrollWidth > pre.clientWidth + 1;
+  const wrapped = wasWrapped && overflows;
+  snippet.classList.toggle("post-code-wrapped", wrapped);
+  button.hidden = !overflows;
+  button.setAttribute("aria-pressed", String(wrapped));
+  button.title = labelText(wrapped ? "unwrapCode" : "wrapCode");
+}
+
+function initialiseCodeWrapping() {
+  codeResizeObserver?.disconnect();
+  const snippets = postsElement.querySelectorAll(".post-code");
+  snippets.forEach(updateCodeWrapControl);
+
+  if (typeof ResizeObserver === "function") {
+    const widths = new WeakMap();
+    codeResizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (widths.get(entry.target) !== entry.contentRect.width) {
+          widths.set(entry.target, entry.contentRect.width);
+          updateCodeWrapControl(entry.target);
+        }
+      }
+    });
+    snippets.forEach((snippet) => codeResizeObserver.observe(snippet));
+  }
+
+  // Font loading can change line lengths even when the container stays the same size.
+  document.fonts?.ready.then(() => {
+    postsElement.querySelectorAll(".post-code").forEach(updateCodeWrapControl);
+  });
+}
+
+// Posting tools prepare tokens; NovaNet only validates and displays them.
+function codeContentHtml(snippet) {
+  const code = String(snippet.code || "");
+  const tokens = snippet.tokens;
+  const tokenTypes = ["keyword", "call", "property", "type", "string", "number", "comment", "dotAccess", "preprocessing"];
+  const validTokens = Array.isArray(tokens) && tokens.length > 0 && tokens.every((token) => (
+    token && typeof token === "object" && !Array.isArray(token)
+    && typeof token.text === "string"
+    && (token.type === undefined || tokenTypes.includes(token.type))
+  ));
+
+  // Ignore stale or malformed highlighting without changing the code itself.
+  if (!validTokens || tokens.map((token) => token.text).join("") !== code) {
+    return escapeHtml(code);
+  }
+
+  return tokens.map((token) => token.type
+    ? `<span class="${token.type}">${escapeHtml(token.text)}</span>`
+    : escapeHtml(token.text)
+  ).join("");
 }
 
 function imageBlockTemplate(image, isPreview) {
@@ -1119,7 +1195,8 @@ function normalizeContentBlocks(value) {
         type: "code",
         language: block.language || "swift",
         label: block.label,
-        code: block.code || ""
+        code: block.code || "",
+        tokens: block.tokens
       }];
     }
 
@@ -1619,6 +1696,16 @@ function escapeHtml(value) {
 }
 
 function handlePostClick(event) {
+  const wrapButton = event.target.closest("[data-code-wrap]");
+
+  if (wrapButton) {
+    event.preventDefault();
+    const snippet = wrapButton.closest(".post-code");
+    snippet.classList.toggle("post-code-wrapped");
+    updateCodeWrapControl(snippet);
+    return;
+  }
+
   const filterButton = event.target.closest("[data-icon-filter]");
 
   if (filterButton && siteConfig.features.filterByEmoji !== false) {

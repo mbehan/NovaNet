@@ -100,12 +100,38 @@ Supported content blocks:
 
 - `paragraph` with `text`
 - `quote` with `text`
-- `code` with `code`, optional `language`, and optional `label`
+- `code` with `code`, optional `language`, optional `label`, and optional highlighting `tokens`
 - `image` with `src` and optional `alt`
 - `video` with `src`, optional `poster`, optional `alt`, and optional `typeHint`
 - `link` with `url`, optional `title`, optional `description`, optional `site`, and optional `image`
 
 If you are editing directly in GitHub, commit the change and let the included Action update the page metadata and feeds. If you are editing locally or not using Actions, the next section has the extra step.
+
+## Code Syntax Highlighting
+
+Snippets use a compact font, adjustable through `theme.fontSizes.code` (default `0.85rem`). When a snippet is too wide, a line-wrap button appears in its header. Toggle it to wrap long lines or return to horizontal scrolling; snippets that already fit have no button.
+
+Code blocks always keep their plain source in `code`. The companion app or another posting tool can prepare an optional `tokens` array to add syntax colours:
+
+```json
+{
+  "type": "code",
+  "language": "swift",
+  "code": "let answer = 42\n",
+  "tokens": [
+    { "text": "let", "type": "keyword" },
+    { "text": " answer = " },
+    { "text": "42", "type": "number" },
+    { "text": "\n" }
+  ]
+}
+```
+
+Each token has literal `text` and an optional `type`. The supported types are `keyword`, `call`, `property`, `type`, `string`, `number`, `comment`, `dotAccess`, and `preprocessing`. Leave `type` out for plain text. The types work with any code language; `language` still supplies the snippet's label.
+
+Token text must join together to reproduce `code` exactly, including spaces and newlines. NovaNet escapes all token text and supplies the colours. If tokens are missing, empty, invalid, use unsupported types, or no longer match the source, the whole snippet falls back to escaped plain code. RSS and JSON Feed include the same safe token markup, though readers may display it without colours.
+
+**For future posting tools:** choose a highlighter for the supported languages, map its output to these token types, and store the resulting tokens directly in the code block. Generate or refresh tokens whenever code changes, preserve the plain source exactly, and omit tokens when highlighting is unavailable. Include this contract in the forthcoming external-tool requirements. NovaNet itself does not generate tokens or require a highlighting toolchain.
 
 ## Threaded Posts
 

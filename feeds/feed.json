@@ -91,6 +91,19 @@
       "date_published": "2026-03-18T12:00:00Z"
     },
     {
+      "id": "https://mbehan.com/index.html?post=code-snippet-sample",
+      "url": "https://mbehan.com/index.html?post=code-snippet-sample",
+      "authors": [
+        {
+          "name": "Your Name",
+          "url": "https://mbehan.com"
+        }
+      ],
+      "content_html": "<article>\n  <p>A little code to share: turn a list of names into a friendly greeting.</p>\n  <pre><code class=\"language-javascript\"><span class=\"comment\">// A greeting for everyone</span>\n<span class=\"keyword\">const</span> names = [<span class=\"string\">\"Ada\"</span>, <span class=\"string\">\"Sam\"</span>, <span class=\"string\">\"Jo\"</span>];\n<span class=\"keyword\">const</span> greeting = names.<span class=\"call\">map</span>(name =&gt; <span class=\"string\">`Hello, ${name}! Welcome to this little corner of the internet.`</span>).<span class=\"call\">join</span>(<span class=\"string\">\"\\n\"</span>);\n\nconsole.<span class=\"call\">log</span>(greeting);</code></pre>\n  <p>Code snippets can carry syntax colours prepared by your posting tool. If a line is too wide, use the wrap button to bring it into view.</p>\n</article>",
+      "summary": "A little code to share: turn a list of names into a friendly greeting.",
+      "date_published": "2026-02-12T12:00:00Z"
+    },
+    {
       "id": "https://mbehan.com/index.html?post=balbriggan-harbour-waves",
       "url": "https://mbehan.com/index.html?post=balbriggan-harbour-waves",
       "authors": [

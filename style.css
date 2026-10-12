@@ -37,6 +37,7 @@
   --font-size-small: 0.95rem;
   --font-size-meta: 1rem;
   --font-size-badge: 0.82rem;
+  --font-size-code: 0.85rem;
   --font-size-post-body: clamp(1.3rem, 2.6vw, 1.75rem);
   --font-size-post-body-long: clamp(1.02rem, 1.7vw, 1.22rem);
   --font-size-post-emoji: 3.15rem;
@@ -742,6 +743,12 @@ a {
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16);
 }
 
+.post-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .post-code-label {
   display: inline-flex;
   align-items: center;
@@ -756,11 +763,41 @@ a {
   text-transform: uppercase;
 }
 
+.post-code-wrap-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-right: 0.2rem;
+  padding: 0.4rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f7f2e8;
+  cursor: pointer;
+}
+
+.post-code-wrap-toggle[hidden] {
+  display: none;
+}
+
+.post-code-wrap-toggle:hover,
+.post-code-wrap-toggle[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.post-code-wrap-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
 .post-code pre,
 .post-code code {
   margin: 0;
   font-family: "SFMono-Regular", "SF Mono", "Menlo", "Consolas", monospace;
-  font-size: 0.95rem;
+  font-size: var(--font-size-code);
   line-height: 1.55;
 }
 
@@ -777,6 +814,11 @@ a {
   display: block;
   min-width: 0;
   white-space: pre;
+}
+
+.post-code-wrapped code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .post-code .keyword,

@@ -26,6 +26,8 @@ NovaNet currently provides:
 - Threaded posts using `parentId`, grouped feed/detail cards, related reply colours, keyboard navigation, and related-post links in feeds.
 - One canonical content-array post format in `posts.json`.
 - Paragraph, quote, code, image, video, and enriched link blocks.
+- Safe display of externally prepared syntax tokens in code blocks, with escaped plain-code fallback and matching feed markup.
+- Compact, configurable snippet text and an accessible wrap toggle shown only when unwrapped code would overflow.
 - Lightweight inline Markdown for links, emphasis, and inline code, with escaped output and restricted link protocols.
 - Pinned posts, 20-post pagination, emoji filtering, configurable feed previews, and empty/error states.
 - Stable per-session post colours, avoidance of consecutive duplicate colours in the main feed, and configurable hover effects.
@@ -36,7 +38,11 @@ NovaNet currently provides:
 - Untitled RSS and JSON Feed entries generated from `posts.json`.
 - A standard-library Python updater and a GitHub Action that keeps static metadata and feeds in sync.
 
-The NovaNet sample currently has seven posts, including a sample thread. Its JSON parses, the updater parses as Python, and all local media referenced by those posts exists. There is no formal automated test suite.
+The NovaNet sample currently has eight posts, including a sample thread and highlighted code snippet. Its JSON parses, the updater parses as Python, and all local media referenced by those posts exists. There is no formal automated test suite.
+
+The highlighted sample is a generic JavaScript greeting post with inline syntax tokens and a long line for trying the wrap control. Chrome checks passed for highlighted feed/detail views, the sandbox, mobile code scrolling, multiple languages/snippets, plain-code fallback, literal HTML escaping, and preview suppression. Ad hoc checks exercised all nine token types and verified matching browser/feed behaviour for valid, malformed, and stale tokens.
+
+Snippet text now defaults to `0.85rem`, adjustable through `theme.fontSizes.code`. Chrome checks passed for overflow-only wrap controls, responsive resizing, independent snippets, preserved source/highlighting, keyboard activation, configurable labels, and feed/thread controls that do not navigate the post. Wrapped snippets retain the toggle so readers can restore horizontal scrolling.
 
 Chrome smoke checks passed for main and sandbox feed/detail views, reply click and keyboard navigation, related colours, hidden emoji/handles, filtering, grouped pagination, pinned replies, media, and mobile layouts. Ad hoc checks confirmed browser/feed agreement for missing and cyclic parent relationships, escaped related links, and regenerated feed output. Detail cards use the same styling as feed cards, with keyboard focus indicators and an accessible current-post marker.
 
@@ -50,7 +56,9 @@ NovaNet deliberately removed that machinery. The hosted product is static, the o
 
 ### External Posting Tools
 
-Post creation, schema validation, media preparation, link-preview fetching, and video-poster generation belong in the companion app or another external tool. NovaNet consumes the resulting `posts.json` and committed assets. It does not care how valid post data was produced.
+Post creation, schema validation, media preparation, link-preview fetching, video-poster generation, and syntax token generation belong in the companion app or another external tool. NovaNet consumes the resulting `posts.json` and committed assets. It does not care how valid post data was produced.
+
+Code blocks may carry optional `tokens` alongside the plain `code`. NovaNet validates that their text reproduces the source exactly, escapes it, and applies an allowlist of syntax colour classes. Invalid or stale highlighting falls back to plain code. Tokens live directly in each code block, work independently of language, and are also rendered in feeds; the old generated Swift snippet lookup is not part of the NovaNet contract.
 
 ### One JSON Post Format
 
@@ -107,12 +115,14 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ### Product Convergence
 
+- Convert any retained mbehan.com Swift highlighting to code-block tokens during deployment convergence, or keep its snippets as plain code.
 - After shared features converge, reduce mbehan.com to deployment data and assets over the NovaNet implementation. Avoid further shared feature work in the mbehan.com repository.
 
 ### Documentation And Generated Output
 
 - Document feed-preview override fields.
 - Add the companion iOS app setup, authentication, and posting workflow when those details are ready.
+- Write the external-tool specification, including syntax highlighter/language selection, token-type mapping, exact source preservation, regeneration after edits, and plain-code fallback when highlighting is unavailable. The display contract is documented in README.md and AGENTS.md.
 
 ### Deferred TODOs
 
@@ -123,5 +133,4 @@ The following existed in earlier versions and should not be treated as unfinishe
 ## Unresolved Questions
 
 - Which NovaNet version or release point should the personal deployment track once branch convergence is complete?
-- Should Swift syntax highlighting remain a personal-content compatibility layer, move to external pre-rendering, or be omitted when the deployment is separated?
 - How should the mbehan.com repository consume or overlay deployment-specific config, posts, and assets on future NovaNet releases?

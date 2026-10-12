@@ -172,9 +172,34 @@ def content_block_html(block: dict, site: dict) -> str:
 
     if block_type == "code":
         language = block.get("language") or ""
-        return f'  <pre><code class="language-{attr_escape(language)}">{text_escape(block.get("code", ""))}</code></pre>'
+        return f'  <pre><code class="language-{attr_escape(language)}">{code_content_html(block)}</code></pre>'
 
     return ""
+
+
+def code_content_html(block: dict) -> str:
+    """Display externally prepared tokens only when they match the plain code."""
+    code = str(block.get("code") or "")
+    tokens = block.get("tokens")
+    token_types = {"keyword", "call", "property", "type", "string", "number", "comment", "dotAccess", "preprocessing"}
+
+    if not isinstance(tokens, list) or not tokens:
+        return text_escape(code)
+
+    for token in tokens:
+        if not isinstance(token, dict) or not isinstance(token.get("text"), str):
+            return text_escape(code)
+        if "type" in token and (not isinstance(token["type"], str) or token["type"] not in token_types):
+            return text_escape(code)
+
+    if "".join(token["text"] for token in tokens) != code:
+        return text_escape(code)
+
+    return "".join(
+        f'<span class="{token["type"]}">{text_escape(token["text"])}</span>'
+        if "type" in token else text_escape(token["text"])
+        for token in tokens
+    )
 
 
 def paragraph_text_html(value: str) -> str:
@@ -325,7 +350,7 @@ def normalized_content_blocks(post: dict) -> list[dict]:
         if block_type in ["paragraph", "quote"]:
             normalized.append({"type": block_type, "text": str(block.get("text") or "")})
         elif block_type == "code":
-            normalized.append({"type": "code", "language": block.get("language") or "swift", "code": block.get("code") or ""})
+            normalized.append({"type": "code", "language": block.get("language") or "swift", "code": block.get("code") or "", "tokens": block.get("tokens")})
         elif block_type == "image":
             normalized.append({"type": "image", "src": block.get("src") or "", "alt": block.get("alt") or ""})
         elif block_type == "video":

@@ -80,6 +80,22 @@
 </article>]]></content:encoded>
     </item>
     <item>
+      <link>https://mbehan.com/index.html?post=code-snippet-sample</link>
+      <guid isPermaLink="true">https://mbehan.com/index.html?post=code-snippet-sample</guid>
+      <pubDate>Thu, 12 Feb 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Your Name</dc:creator>
+      <description>A little code to share: turn a list of names into a friendly greeting.</description>
+      <content:encoded><![CDATA[<article>
+  <p>A little code to share: turn a list of names into a friendly greeting.</p>
+  <pre><code class="language-javascript"><span class="comment">// A greeting for everyone</span>
+<span class="keyword">const</span> names = [<span class="string">"Ada"</span>, <span class="string">"Sam"</span>, <span class="string">"Jo"</span>];
+<span class="keyword">const</span> greeting = names.<span class="call">map</span>(name =&gt; <span class="string">`Hello, ${name}! Welcome to this little corner of the internet.`</span>).<span class="call">join</span>(<span class="string">"\n"</span>);
+
+console.<span class="call">log</span>(greeting);</code></pre>
+  <p>Code snippets can carry syntax colours prepared by your posting tool. If a line is too wide, use the wrap button to bring it into view.</p>
+</article>]]></content:encoded>
+    </item>
+    <item>
       <link>https://mbehan.com/index.html?post=balbriggan-harbour-waves</link>
       <guid isPermaLink="true">https://mbehan.com/index.html?post=balbriggan-harbour-waves</guid>
       <pubDate>Fri, 23 Jan 2026 12:00:00 GMT</pubDate>

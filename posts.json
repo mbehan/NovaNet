@@ -114,6 +114,106 @@
     ]
   },
   {
+    "id": "code-snippet-sample",
+    "emoji": "💻",
+    "date": "2026-02-12",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "A little code to share: turn a list of names into a friendly greeting."
+      },
+      {
+        "type": "code",
+        "language": "javascript",
+        "label": "JavaScript",
+        "code": "// A greeting for everyone\nconst names = [\"Ada\", \"Sam\", \"Jo\"];\nconst greeting = names.map(name => `Hello, ${name}! Welcome to this little corner of the internet.`).join(\"\\n\");\n\nconsole.log(greeting);",
+        "tokens": [
+          {
+            "text": "// A greeting for everyone",
+            "type": "comment"
+          },
+          {
+            "text": "\n"
+          },
+          {
+            "text": "const",
+            "type": "keyword"
+          },
+          {
+            "text": " names = ["
+          },
+          {
+            "text": "\"Ada\"",
+            "type": "string"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "\"Sam\"",
+            "type": "string"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "\"Jo\"",
+            "type": "string"
+          },
+          {
+            "text": "];\n"
+          },
+          {
+            "text": "const",
+            "type": "keyword"
+          },
+          {
+            "text": " greeting = names."
+          },
+          {
+            "text": "map",
+            "type": "call"
+          },
+          {
+            "text": "(name => "
+          },
+          {
+            "text": "`Hello, ${name}! Welcome to this little corner of the internet.`",
+            "type": "string"
+          },
+          {
+            "text": ")."
+          },
+          {
+            "text": "join",
+            "type": "call"
+          },
+          {
+            "text": "("
+          },
+          {
+            "text": "\"\\n\"",
+            "type": "string"
+          },
+          {
+            "text": ");\n\nconsole."
+          },
+          {
+            "text": "log",
+            "type": "call"
+          },
+          {
+            "text": "(greeting);"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Code snippets can carry syntax colours prepared by your posting tool. If a line is too wide, use the wrap button to bring it into view."
+      }
+    ]
+  },
+  {
     "id": "balbriggan-harbour-waves",
     "emoji": "🎬",
     "date": "2026-01-23",
