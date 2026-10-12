@@ -4,17 +4,19 @@ NovaNet and its client application specification share a release version. Each `
 
 ## 0.2.0 — Unreleased
 
-- Move example HTML, config, posts, feeds, and non-shared media into `demo/`. Personal root files are added and tracked only in each site's fork.
-- Make `index.html` site-owned. Clients preserve its customised markup and update only managed metadata; shared rendering and styling remain in JavaScript and CSS.
-- Provide a static welcome page for fresh forks, with the default NovaNet look, demo links and setup guidance. Owners replace it during explicit setup; the upstream placeholder stays fixed in later releases.
-- Replace the sandbox with an alternate demo at `demo/alternate.html`, using `demo/config_alternate.json` and the same sample posts. Personal sites use one config; optional client previews keep proposed changes separate until applied.
-- Refresh sample copy to explain the post types in a light, generic voice, with all six content blocks demonstrated. Both demo designs use a shared generated placeholder portrait.
-- Document Sync fork as the normal update path, tagged updates as an alternative, and `main` as the branch for completed releases. Required HTML contract changes need breaking releases and explicit instructions.
-- Resolve shared OpenMoji assets relative to the renderer so demo and subpath pages use the same icons.
-- Add `--site-dir` to the temporary updater and adapt the optional Action for demo-only and initialised-site repositories.
-- Keep all existing media during the move; unused-media pruning and the licence decision remain deferred.
+- Put the complete deployable website in `site/`: page, shared renderer/styles, version, icons, initial config, empty posts/feeds, and profile/favicon assets. Forks personalise that folder and deploy its contents, without copying starter files or editing paths.
+- Keep a friendly static welcome page at the repository root, linking to the site, both demos, and setup guidance when someone opens or hosts the whole repository.
+- Keep initial personal files fixed upstream after release so ordinary shared updates preserve each fork's settings, posts, HTML, generated output, and media. Shared rendering and styling remain in JavaScript and CSS.
+- Keep examples outside deployment in `demo/`. Replace the sandbox with an alternate demo using the same sample posts and shared code in `site/`.
+- Refresh sample copy to explain all six content blocks in a light, generic voice. Both demos use a generated fictional portrait; the initial site has obvious placeholder text and a simple silhouette ready to replace.
+- Focus the README on the intended companion iOS app workflow. Optional hand-editing and script instructions live in `MANUAL_EDITING.md`.
+- Document Sync fork as the normal update path, tagged merges as an alternative, and `main` as the branch for completed releases. Required HTML contract changes need breaking releases and explicit instructions.
+- Resolve shared OpenMoji assets relative to the renderer so demos and subpath pages use the same icons.
+- Default the temporary updater to `site/`, with `--site-dir` for demos or other website folders. Limit the maintenance Action to demo output.
+- Add an optional GitHub Pages workflow that uploads only `site/`, without a build or generation step. Any static host can serve the same completed folder.
+- Keep all existing media; unused-media pruning and the NovaNet licence decision remain deferred.
 
-**Setup:** This layout is the starting point for new NovaNet sites. Follow the [setup guide](README.md#get-started-quickly) to add personal files and prepare metadata and feeds. Hosting still requires only static files.
+**Setup:** Personalise `site/config.json` and prepare metadata and feeds for your public URL. Publish the contents of `site/`, not the repository root. See the [README](README.md#get-started-quickly) and [manual guide](MANUAL_EDITING.md#setup). The app workflow is still in development.
 
 ## 0.1.0 — 12 October 2026
 

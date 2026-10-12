@@ -11,10 +11,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&amp;display=swap">
     <!--
-      This is the initial welcome page, not the personal site's page shell.
-      Replace it with demo/index.html during setup, following the README.
-      Keep this upstream file fixed after release so personal replacements merge cleanly.
-      Its small stylesheet is self-contained so shared CSS updates cannot change it.
+      This welcome page helps people opening or hosting the repository root.
+      The complete personal website lives in site/; publish that folder's contents.
+      Keep this page static and self-contained, with no config or post loading.
     -->
     <style>
       :root {
@@ -86,9 +85,10 @@
     <main class="welcome">
       <section class="card" aria-labelledby="welcome-heading">
         <h1 id="welcome-heading">Make yourself at home.</h1>
-        <p>Your NovaNet site is ready to get started. Take a look around the demo, then give it your own personality.</p>
+        <p>Your website lives in the site folder. Open it to have a look, or explore the demos for a little inspiration.</p>
         <div class="actions">
-          <a class="button" href="demo/index.html">Have a look at the demo →</a>
+          <a class="button" href="site/index.html">Open your site →</a>
+          <a class="button secondary" href="demo/index.html">Explore the demo</a>
           <a class="button secondary" href="demo/alternate.html">Try another look</a>
         </div>
       </section>
@@ -96,11 +96,11 @@
       <section class="card setup" aria-labelledby="setup-heading">
         <h2 id="setup-heading">A few small steps, then it's yours.</h2>
         <ol>
-          <li>Copy <code>demo/index.html</code> and the demo config into your site's root folder.</li>
-          <li>Choose some colours that feel like you.</li>
-          <li>Start adding your posts.</li>
+          <li>Make <code>site/config.json</code> your own: name, bio, photos, and colours.</li>
+          <li>Prepare your page metadata and feeds for your public address.</li>
+          <li>Publish the contents of <code>site/</code> as your website.</li>
         </ol>
-        <p>The setup guide walks you through which files to copy and what to edit.</p>
+        <p>The setup guide explains how to get ready while the companion iOS app workflow is being developed.</p>
         <div class="actions">
           <a class="button" href="https://github.com/mbehan/NovaNet#get-started-quickly">Let's set it up →</a>
         </div>

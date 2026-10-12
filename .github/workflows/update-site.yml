@@ -1,12 +1,8 @@
-name: Update site
+name: Update demo
 
 on:
   push:
-    # The alternate demo shares posts; its visual config does not change these feeds.
     paths:
-      - "config.json"
-      - "posts.json"
-      - "index.html"
       - "scripts/update-site.py"
       - "demo/config.json"
       - "demo/posts.json"
@@ -17,9 +13,8 @@ permissions:
   contents: write
 
 jobs:
-  update-site:
+  update-demo:
     runs-on: ubuntu-latest
-
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -32,28 +27,17 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Update metadata and feeds
-        run: |
-          if [ -f demo/index.html ] && [ -f demo/config.json ] && [ -f demo/posts.json ]; then
-            python3 scripts/update-site.py --site-dir demo
-          fi
-          # Leave the welcome page alone until its owner replaces it with a site.
-          if [ -f index.html ] && [ -f config.json ] && [ -f posts.json ] && ! grep -q 'name="novanet-page" content="welcome"' index.html; then
-            python3 scripts/update-site.py
-          fi
+      # Personal site files are prepared by clients or the local helper before publishing.
+      # Only demo output is maintained upstream, keeping site-owned files fixed.
+      - name: Update demo metadata and feeds
+        run: python3 scripts/update-site.py --site-dir demo
 
-      - name: Commit generated site updates
+      - name: Commit generated demo updates
         run: |
-          # Save the generated files so every host can serve the same static site.
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -f demo/index.html ] && [ -f demo/config.json ] && [ -f demo/posts.json ]; then
-            git add demo/index.html demo/feeds/rss.xml demo/feeds/feed.json
-          fi
-          if [ -f index.html ] && [ -f config.json ] && [ -f posts.json ] && ! grep -q 'name="novanet-page" content="welcome"' index.html; then
-            git add index.html feeds/rss.xml feeds/feed.json
-          fi
+          git add demo/index.html demo/feeds/rss.xml demo/feeds/feed.json
           if ! git diff --cached --quiet; then
-            git commit -m "Update site metadata and feeds"
+            git commit -m "Update demo metadata and feeds"
             git push
           fi

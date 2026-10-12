@@ -10,16 +10,20 @@ Treat the current code as authoritative. Historical workflows described in Git h
 
 ## Architecture
 
-- Root `index.html` initially contains a static welcome page marked by `<meta name="novanet-page" content="welcome">`. Keep that upstream placeholder and its self-contained styles unchanged after its first release. Owners replace it during explicit setup with the site-owned shell from `demo/index.html`. Keep that shell's profile, posts, and footer mounts and marked head metadata. Compatible releases preserve the shell contract; required HTML changes need a breaking release and migration instructions.
-- `style.css` contains shared layout and visual styles. Theme values supplied by config are exposed through CSS custom properties.
-- `script.js` loads config and posts, applies runtime theme settings, and renders feed/detail views.
-- Root `config.json` and `posts.json` are personal files added and tracked in each site's fork. NovaNet's examples live in `demo/`; never introduce upstream files at personal paths.
-- `demo/config_alternate.json` and `demo/alternate.html` show a second example design using the same demo posts, shared renderer, and stylesheet. Its static head is maintained with its config; both demos link to the default demo's feeds. Personal sites use one `config.json`; configuration previews belong in clients.
-- `assets/openmoji/` contains shared vendored SVGs. Icons resolve relative to `script.js` so subfolder pages work. Personal media should use `assets/site/`; existing other paths outside shared directories remain supported. Demo media lives in `demo/assets/site/`, including retained unused media pending a separate audit.
-- `scripts/update-site.py` applies config values to static page metadata and regenerates RSS and JSON Feed output in `feeds/`.
-- `.github/workflows/update-site.yml` runs the updater after relevant changes and commits generated metadata/feed updates. It refreshes demo output and also a personal root site when its three source files exist. This is an optional maintenance convenience, not a hosting or client dependency.
+- `site/` is the complete deployable website. Publish its contents as the website root; repository docs, scripts, workflows, and demos are not part of the deployment.
+- Root `index.html` is a static, self-contained welcome page for people opening or accidentally hosting the repository root. Keep its links to the real site, both demos, and setup guidance. It does not load config/posts and is not the site-owned shell or part of the normal deployment.
+- `site/index.html` is the site-owned shell. Preserve its profile, posts, and footer mounts and marked head metadata. Keep the initial shell fixed upstream after this layout is released; required shell-contract changes need breaking releases and instructions for custom HTML.
+- `site/style.css` contains shared layout and styles. Config exposes theme values through CSS custom properties.
+- `site/script.js` loads config and posts, applies runtime theme settings, and renders feed/detail views.
+- `site/config.json`, `site/posts.json`, `site/feeds/`, and `site/assets/site/` are initially supplied personal files, tracked in each fork. The feed starts empty. Keep these initial files fixed upstream after release; never add or alter files at personal paths in ordinary shared updates. Evolve examples under `demo/` and default settings in shared code instead. Required data/output changes are documented steps for site owners or clients.
+- `site/VERSION` identifies the shared implementation and moves with product releases, not personal edits.
+- `demo/index.html` and `demo/alternate.html` use configs and posts in `demo/`, linking the single shared renderer and stylesheet in `site/`. The alternate head is maintained with `demo/config_alternate.json`; both demos link the default demo's feeds. Personal sites use one config; previews of proposed settings belong in clients.
+- `site/assets/openmoji/` contains shared vendored SVGs. Icons resolve relative to `script.js`, supporting demos and subpath hosting. Personal media uses website-relative paths such as `assets/site/photo.jpg`, stored at repository `site/assets/site/photo.jpg`. Demo assets, including retained unused media pending an audit, stay in `demo/assets/site/`.
+- `scripts/update-site.py` refreshes metadata and feeds in `site/` by default; `--site-dir` selects another website directory such as `demo/` or a temporary fixture.
+- `.github/workflows/update-site.yml` maintains only demo metadata and feeds. It must not regenerate the initial personal files upstream.
+- `.github/workflows/deploy-pages.yml` optionally publishes the completed `site/` to GitHub Pages. It uploads files as-is, without a generator or build; clients or manual editors prepare all output first. Other static hosts can serve the folder directly.
 
-A fresh fork shows the welcome page at the root, with links to setup and the demos. Root config, posts, personal HTML, feeds, and personal assets are site-owned and committed in the owner's repository, not ignored by Git. Clients must recognise the welcome marker and offer explicit setup; it is not a personal renderer shell. See [UPDATING.md](UPDATING.md) for ownership, setup, and update contracts.
+A fork is ready to personalise in `site/`: no file copying, welcome-page replacement, or path rewriting is needed. File contracts use paths relative to the website folder, not the repository root. See [UPDATING.md](UPDATING.md) for ownership and update contracts.
 
 The production site has no application server, database, framework, npm dependency, or required JavaScript build step. It must remain deployable as static files.
 
@@ -60,7 +64,7 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 - Syntax token generation belongs in the companion app or another external posting tool. The client spec covers language/highlighter selection, token mapping, source preservation, regeneration after edits, and plain-code fallback. NovaNet only validates and displays supplied tokens; do not restore the old Node/Swift generator or a separate snippet manifest.
 - Put link-preview and video-poster metadata directly in the relevant content block in `posts.json`.
 - Keep site and visual choices configurable where practical. Use `config.json` and existing CSS custom properties before hard-coding deployment-specific values.
-- Keep configurable settings discoverable in the sample configs and README. JSON files cannot contain comments; explain settings in the README and use brief section comments to orient readers in the source.
+- Keep the README concise and approachable, with the companion iOS app as the intended posting workflow. Describe planned app behaviour as planned until available. Keep hand-editing and script instructions in [MANUAL_EDITING.md](MANUAL_EDITING.md), and detailed file contracts in the client specification. Keep settings discoverable in site/demo configs and use brief section comments to orient readers in the source; JSON cannot contain comments.
 - Keep both demos on the shared renderer and stylesheet so they show real configuration behaviour. Navigation must stay on the current demo page.
 - Preserve HTML escaping and the allowlist for Markdown link protocols. Post text supports only the project's lightweight inline Markdown, not arbitrary HTML.
 - If the post schema changes, update the browser renderer, feed generator, README examples, and external-tooling contract together.
@@ -72,7 +76,7 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 
 ### Release Versioning
 
-`VERSION` is the NovaNet implementation version. The client specification uses the same release version; each annotated `vX.Y.Z` tag preserves the implementation and specification together. Keep `VERSION`, the spec heading/version declaration, README release reference, and changelog aligned when preparing a release. Do not change a released tag or bump the implementation version for ordinary post/config edits.
+`site/VERSION` is the NovaNet implementation version. The client specification uses the same release version; each annotated `vX.Y.Z` tag preserves the implementation and specification together. Keep `site/VERSION`, the spec heading/version declaration, README release reference, and changelog aligned when preparing a release. Do not change a released tag or bump the implementation version for ordinary post/config edits.
 
 Before `1.0.0`, use patch releases for compatible fixes and documentation clarifications, and minor releases for features or contract changes. After `1.0.0`, breaking contracts require a major release. Document required HTML changes, data migrations, and output regeneration explicitly in `CHANGELOG.md`. Client apps use their own versions and declare the NovaNet releases they support.
 
@@ -86,20 +90,20 @@ Serve the repository over HTTP because the browser fetches JSON files:
 python3 -m http.server 8000
 ```
 
-After changing `config.json` or `posts.json`, run:
+After changing `site/config.json` or `site/posts.json` in a personal fork, run:
 
 ```sh
 python3 scripts/update-site.py
 ```
 
-In the NovaNet product checkout, update examples instead with `python3 scripts/update-site.py --site-dir demo` and preview `/demo/index.html`. Personal root files must stay absent from the upstream release tree; the fixed welcome page is the single exception. For setup and fork/update validation, use a temporary copy outside the product checkout.
+Preview `/site/` when serving the repository, or serve only the website with `python3 -m http.server 8000 --directory site`. Preview examples at `/demo/index.html` and refresh them with `python3 scripts/update-site.py --site-dir demo`. In product releases, leave initial personal files fixed; use temporary copies outside the checkout for personalisation and fork/update validation.
 
 Before handing off a change:
 
 1. Confirm edited JSON parses successfully.
 2. Run `scripts/update-site.py` when its inputs or feed behavior changed and inspect the generated diff.
 3. Check Python syntax when the updater changed.
-4. If Node happens to be installed, `node --check script.js` is a useful optional syntax check; Node is not a project requirement.
+4. If Node happens to be installed, `node --check site/script.js` is a useful optional syntax check; Node is not a project requirement.
 5. Smoke-test the main feed and relevant detail, filtering, pagination, media, responsive, and alternate-demo behaviour in a browser, proportional to the change.
 6. Confirm referenced local media exists and check `git status` for accidental generated or unrelated changes.
 

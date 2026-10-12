@@ -1,29 +1,29 @@
 # Updating Your NovaNet Site
 
-Fork NovaNet, add your personal files, and take updates when you want them. Git is needed for this update workflow; file-editing clients and static hosting can still work without Git.
+Fork NovaNet, personalise `site/`, and take updates when you want them. Publish only that folder's contents. Git is needed for this update workflow; file-editing clients and static hosting can still work without Git.
 
 ## Who Owns Which Files?
 
 | Files | Owner and update behaviour |
 | --- | --- |
-| `script.js`, `style.css`, `assets/openmoji/` | Shared implementation. Sync fork brings in changes; edits to these files may need conflict resolution. |
-| `VERSION`, product docs, `demo/`, existing maintenance tools | Shared release files. Examples can change without changing personal content. |
-| Root `index.html` | An initial welcome page, replaced by your site shell during setup. NovaNet keeps the upstream placeholder unchanged after its first release. |
-| Root `config.json`, `posts.json`, `feeds/` | Your site. Add and commit them in your fork; NovaNet does not maintain files at these paths. |
-| `assets/site/` and other personal media outside `assets/openmoji/` and `demo/` | Your site. NovaNet releases must not introduce files at personal paths. |
-| Host-specific files such as `CNAME`, other personal pages | Optional site files. Preserve them during updates. |
+| `site/script.js`, `site/style.css`, `site/assets/openmoji/` | Shared implementation. Sync fork brings in changes; custom edits may need conflict resolution. |
+| `site/VERSION`, root welcome `index.html`, product docs, `demo/`, maintenance and optional hosting workflows | Shared release files. Examples change without changing personal content. |
+| `site/index.html` | Your page shell, initially supplied by NovaNet. Keep its upstream baseline fixed after release; clients preserve your custom markup. |
+| `site/config.json`, `site/posts.json`, `site/feeds/` | Your settings, ordered posts, and generated output. NovaNet supplies initial files with an empty feed, then leaves them fixed upstream. |
+| `site/assets/site/` and other personal media outside shared icons | Your site. NovaNet must not add or change files at personal paths after release. |
+| `site/CNAME` and other host-specific files or personal pages | Optional personal files. Preserve them during updates. |
 
-Absence from the upstream repository does not mean ignored by Git. Keep personal source files, HTML, media, and generated feeds tracked in your own repository. Changing posts or config does not change `VERSION`.
+All files remain tracked in your fork. No copying or path editing is needed during setup. Changing posts or config does not change `site/VERSION`. A complete website export contains the contents of `site/`; it does not need the surrounding docs, tools, workflows, or demos.
 
-The welcome page makes a fresh fork usable straight away, with links to the demo and setup guide. During explicit setup, copy `demo/index.html` over it and adjust the shared script/style links as described in README. Its `novanet-page` meta marker identifies it as a welcome page, not a personal renderer shell. Clients must offer setup rather than treating it as a complete site.
+Keeping initial personal files fixed is an upstream maintenance rule. Do not regenerate the initial feeds, refresh the supplied profile photo, add settings to the initial config, or revise the initial shell in ordinary releases. Evolve sample data and alternate designs in `demo/`, and optional setting defaults in shared code. Required changes need explicit release instructions for owners or clients rather than overwriting personal files.
 
-Once replaced, your `index.html` belongs to your site. Clients update its marked metadata, font and favicon links while preserving custom markup. Shared rendering and styling arrive through `script.js` and `style.css`. A changed example page does not automatically replace your page. Keep the upstream welcome page and its self-contained styles fixed in future releases; maintain evolving examples and instructions under `demo/` and in the docs instead.
+Clients update managed metadata, font and favicon links in the site's existing HTML, preserving custom markup. Shared rendering and styling arrive through JavaScript and CSS. An updated demo page does not replace your page.
 
 ## The Normal Path: Sync Fork
 
-1. Save and commit your work. Read the changes since the `VERSION` you currently use in [CHANGELOG.md](CHANGELOG.md), including any HTML changes, data migrations, or feed regeneration requirements. If working locally, push your changes and bring the GitHub branch up to date first.
+1. Save and commit your work. Read the changes since the `site/VERSION` you currently use in [CHANGELOG.md](CHANGELOG.md), including any HTML changes, data migrations, or feed regeneration requirements. If working locally, push your changes and bring the GitHub branch up to date first.
 2. In your fork on GitHub, choose **Sync fork > Update branch**. This adopts upstream `main`, not an individual release tag. If GitHub reports conflicts, resolve them through its pull-request workflow or work locally; preserve your personal changes.
-3. Complete any required migration or regeneration before publishing. A conforming client prepares the final static files; the current optional helper is `python3 scripts/update-site.py`. The website needs no Action or host build.
+3. Complete any required migration or regeneration before publishing. A conforming client prepares the final static files; the current optional helper is `python3 scripts/update-site.py`. The website needs no generator during deployment. The optional Pages workflow uploads the completed `site/` as-is.
 4. Preview the feed, relevant details, media, and layout. Commit any required follow-up files, then publish as usual.
 
 Compatible renderer or style fixes may need no additional steps. A release changing generated feed behaviour requires regenerating both feeds even if `posts.json` is unchanged. A new optional setting should work through defaults until you choose to configure it.
@@ -55,7 +55,7 @@ The current shell contract requires:
 - One `#profile` mount for the profile, one `#posts` mount for posts, and one `#site-footer` mount for the footer.
 - The shared stylesheet and renderer linked at paths that work from your page. Load the classic `script.js` after those mounts; it reads its script element's optional `data-config-path` and loads `posts.json` relative to the page.
 - The config-managed head elements documented in [the client specification](CLIENT_APPLICATION_SPEC.md#92-managed-html-head), including the font and favicon markers.
-- The layout classes and accessible markup shown in `demo/index.html` for the standard design. Additional custom markup is welcome.
+- The layout classes and accessible markup shown in `site/index.html` and `demo/index.html` for the standard design. Additional custom markup is welcome.
 
 NovaNet should preserve this contract across compatible releases. Optional example changes are labelled optional. Required changes are breaking and need migration instructions with before/after snippets, the affected elements, and advice for retaining custom HTML. Before `1.0.0` these require a minor release; after `1.0.0` they require a major release.
 
@@ -63,12 +63,12 @@ Owners apply required shell changes to their own HTML. Clients must not replace 
 
 ## Bringing An Existing Site To NovaNet
 
-For a site with unrelated history, such as the older mbehan.com deployment, start a new branch based on a NovaNet release and follow the [setup guide](README.md#get-started-quickly), importing compatible config, posts, and personal assets. Prepare metadata and feeds, then preview the completed site. Retain the old site history separately; replacing a deployment branch is a separate, explicit step.
+For a site with unrelated history, such as the older mbehan.com deployment, start a new branch based on a NovaNet release and follow the [setup guide](MANUAL_EDITING.md#setup), importing compatible config, posts, and personal assets. Prepare metadata and feeds, then preview the completed site. Retain the old site history separately; replacing a deployment branch is a separate, explicit step.
 
 ## Preparing NovaNet Releases
 
-Shared work is developed and reviewed on branches. Merge completed, validated releases into `main`; avoid publishing intermediate implementation commits there. Update `VERSION`, the client spec, README and changelog together, and annotate the release tag. Keep released tags fixed.
+Shared work is developed and reviewed on branches. Merge completed, validated releases into `main`; avoid publishing intermediate implementation commits there. Update `site/VERSION`, the client spec, README and changelog together, and annotate the release tag. Keep released tags fixed.
 
 Every release states whether existing HTML needs changes, whether data needs migration, and whether generated output needs refreshing. Validate an update against a personalised repository retaining NovaNet history, checking that Sync fork's equivalent merge preserves personal files and that the completed static site works. Include customised HTML in that check.
 
-The existing updater and Action remain temporary conveniences until clients implement metadata/feed generation. They are not a dependency of the update contract. No publishing automation, server, or new build step is required.
+The current updater remains a temporary manual convenience until clients implement metadata/feed generation; the maintenance Action handles demos only. The optional GitHub Pages workflow publishes complete files without generating them. Other hosts can deploy `site/` directly. Neither workflow is part of the client file-editing contract.
