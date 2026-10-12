@@ -1,0 +1,133 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "NovaNet",
+  "home_page_url": "https://example.com/demo",
+  "feed_url": "https://example.com/demo/feeds/feed.json",
+  "description": "The internet is yours",
+  "authors": [
+    {
+      "name": "Michael",
+      "url": "https://example.com/demo"
+    }
+  ],
+  "language": "en-IE",
+  "items": [
+    {
+      "id": "https://example.com/demo/index.html?post=demo-photo-gallery",
+      "url": "https://example.com/demo/index.html?post=demo-photo-gallery",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <p>Beach shots from the weekend</p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-1.jpeg\" alt=\"A cormorant drying its wings on the rocks\"></p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-2.jpeg\" alt=\"Seagulls and a cormorant hanging out\"></p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-3.jpeg\" alt=\"Seagulls swimming in the evening sun\"></p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-4.jpeg\" alt=\"Seaweed covered rocks at low tide\"></p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-5.jpeg\" alt=\"An island in the distance\"></p>\n</article>",
+      "summary": "Beach shots from the weekend",
+      "date_published": "2026-05-07T12:00:00Z"
+    },
+    {
+      "id": "https://example.com/demo/index.html?post=demo-link-preview",
+      "url": "https://example.com/demo/index.html?post=demo-link-preview",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <p>Here's a link-preview post</p>\n  <p><a href=\"https://openmoji.org/\">OpenMoji</a></p>\n</article>",
+      "summary": "Here's a link-preview post",
+      "date_published": "2026-04-22T12:00:00Z"
+    },
+    {
+      "id": "https://example.com/demo/index.html?post=demo-pinned-post",
+      "url": "https://example.com/demo/index.html?post=demo-pinned-post",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <p>Welcome to the demo! This pinned post stays up top while other posts continue below.</p>\n</article>",
+      "summary": "Welcome to the demo! This pinned post stays up top while other posts continue below.",
+      "date_published": "2026-04-22T12:00:00Z"
+    },
+    {
+      "id": "https://example.com/demo/index.html?post=demo-gif",
+      "url": "https://example.com/demo/index.html?post=demo-gif",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <p>A GIF gets the same treatment as a simple photo post</p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/chief-wiggum-invisible-typewriter.gif\" alt=\"Chief Wiggum typing it up on his invisible typewriter\"></p>\n</article>",
+      "summary": "A GIF gets the same treatment as a simple photo post",
+      "date_published": "2026-04-12T12:00:00Z"
+    },
+    {
+      "id": "https://example.com/demo/index.html?post=demo-thread-follow-up",
+      "url": "https://example.com/demo/index.html?post=demo-thread-follow-up",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <p>And another thing… this is my follow-up to the post above</p>\n  <p>Thread: <a href=\"https://example.com/demo/index.html?post=demo-thread\">A short post to start a thread</a></p>\n</article>",
+      "summary": "And another thing… this is my follow-up to the post above",
+      "date_published": "2026-03-19T12:00:00Z"
+    },
+    {
+      "id": "https://example.com/demo/index.html?post=demo-thread",
+      "url": "https://example.com/demo/index.html?post=demo-thread",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <p>A short post to start a thread</p>\n  <p>Thread: <a href=\"https://example.com/demo/index.html?post=demo-thread-follow-up\">And another thing… this is my follow-up to the post above</a></p>\n</article>",
+      "summary": "A short post to start a thread",
+      "date_published": "2026-03-18T12:00:00Z"
+    },
+    {
+      "id": "https://example.com/demo/index.html?post=demo-long-text",
+      "url": "https://example.com/demo/index.html?post=demo-long-text",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <p>A longer text post, for when a quick update turns into a blog post. Open it to read the rest.</p>\n  <p>A few paragraphs give a story room to stretch. You can mix in <em>a little emphasis</em>, <code>inline code</code>, and <a href=\"https://example.com\" target=\"_blank\" rel=\"noopener noreferrer\">links</a> along the way.</p>\n  <p>You can add a quote too, like the one below.</p>\n  <blockquote>A noble spirit embiggens the smallest man.</blockquote>\n</article>",
+      "summary": "A longer text post, for when a quick update turns into a blog post. Open it to read the rest.",
+      "date_published": "2026-03-18T12:00:00Z"
+    },
+    {
+      "id": "https://example.com/demo/index.html?post=demo-code-snippet",
+      "url": "https://example.com/demo/index.html?post=demo-code-snippet",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <p>A code snippet post with syntax highlighting</p>\n  <pre><code class=\"language-javascript\"><span class=\"comment\">// A greeting for everyone</span>\n<span class=\"keyword\">const</span> names = [<span class=\"string\">\"Ada\"</span>, <span class=\"string\">\"Sam\"</span>, <span class=\"string\">\"Jo\"</span>];\n<span class=\"keyword\">const</span> greeting = names.<span class=\"call\">map</span>(name =&gt; <span class=\"string\">`Hello, ${name}! Welcome to this little corner of the internet.`</span>).<span class=\"call\">join</span>(<span class=\"string\">\"\\n\"</span>);\n\nconsole.<span class=\"call\">log</span>(greeting);</code></pre>\n  <p>Long line? The wrap button keeps it in sight. There's always room for one more hello.</p>\n</article>",
+      "summary": "A code snippet post with syntax highlighting",
+      "date_published": "2026-02-12T12:00:00Z"
+    },
+    {
+      "id": "https://example.com/demo/index.html?post=demo-video",
+      "url": "https://example.com/demo/index.html?post=demo-video",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <p>A video post, it plays from the detail page.</p>\n  <p><a href=\"https://example.com/demo/assets/site/posts/IMG_7596.MOV\">Big waves rolling past a harbour wall</a></p>\n</article>",
+      "summary": "A video post, it plays from the detail page.",
+      "date_published": "2026-01-23T12:00:00Z"
+    }
+  ]
+}

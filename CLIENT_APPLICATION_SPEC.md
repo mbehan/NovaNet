@@ -1,10 +1,10 @@
-# NovaNet 0.1.0 Client Application Specification
+# NovaNet 0.2.0 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.1.0`, released with NovaNet `v0.1.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.2.0`, prepared for NovaNet `v0.2.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
-Implementation references are the [browser renderer](script.js), [main configuration](config.json), and [sandbox configuration](config_sandbox.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
+Implementation references are the [browser renderer](script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
 **MUST** means required for a full-featured client. **SHOULD** means recommended unless the client has a documented reason to differ. **MAY** means optional. A smaller client must state which capabilities it supports and preserve data it cannot edit.
 
@@ -23,12 +23,17 @@ Authentication, repository selection, branches, commits, uploads, remote synchro
 | `VERSION` | NovaNet implementation version, stored as a plain version string. |
 | `assets/` | Site images, videos, posters, link-preview images, profile assets, and icons. |
 | `feeds/rss.xml`, `feeds/feed.json` | Generated feeds, never the source for editing posts. |
-| `index.html` | Page shell; its marked metadata, font stylesheet, and favicon links are updated from config. |
-| `config_sandbox.json`, `sandbox.html` | Optional alternate theme preview using the same posts and renderer. |
+| `index.html` | Site-owned page shell; its marked metadata, font stylesheet, and favicon links are updated from config. |
 
 A full-featured client MUST support all six content-block types, arbitrary mixtures of those blocks, post options, threads, post deletion, and all current configuration sections. A friendly form or an advanced settings editor can expose less common settings; the app does not need a separate control for every theme value.
 
 Clients MUST retain the static deployment model. They MUST NOT require NovaNet to adopt a CMS, npm build, snippet manifest, asset-stamping process, or server-side publishing service. A client can use its own libraries and processing tools without adding them to the website repository.
+
+NovaNet's upstream examples live in `demo/`. Personal root config, posts and feeds are absent from the upstream release tree and are added by the site owner or client; they remain tracked in a Git-based deployment. Root `index.html` initially contains a static welcome page, kept fixed upstream after its first release and replaced during explicit site creation. Clients MUST edit the chosen site's files, not `demo/`, unless that directory was explicitly selected as the site being edited. New personal assets SHOULD use `assets/site/`; existing valid paths outside shared assets remain supported. Clients MUST NOT overwrite `assets/openmoji/` or release examples during ordinary post/config edits.
+
+Creating a new site is explicit: replace the welcome page with the release's example shell at root `index.html`, change its shared links from `../script.js` and `../style.css` to `script.js` and `style.css`, initialise personal config and posts, prepare referenced assets, and generate metadata and feeds. Copying sample posts is optional; an empty array is valid. Existing sites MUST NOT be reinitialised when opened. A complete export retains `VERSION`, `script.js`, `style.css`, and shared icons when used, as well as personal files; shipping the demo is optional.
+
+The initial welcome page has `<meta name="novanet-page" content="welcome">`. Clients MUST identify that page as awaiting setup, even if root config and posts have already been copied. They MUST NOT report a previewable personal site or attempt ordinary metadata updates until the owner explicitly replaces it with a valid renderer shell. The marker is not part of a completed personal page.
 
 ## 2. Opening A Site's Files
 
@@ -278,11 +283,11 @@ Clients SHOULD check readable text/background contrast in previews and show main
 
 Clients MUST allow editing and resetting these values and preserve Unicode arrows and other text. Labels are escaped plain text, not HTML or Markdown. Empty labels currently fall back to defaults; they are not a supported way to hide controls. Some built-in interface text is not configurable, so clients MUST NOT promise complete localisation through this object alone. The `thread` label also appears in generated related-post links.
 
-### 8.6 Sandbox And Configuration Preview
+### 8.6 Configuration Preview
 
-Clients MAY offer editing `config_sandbox.json` as a clearly separate destination or use it to try a theme. They MUST NOT overwrite production config merely by saving a sandbox preview. Applying sandbox settings to production MUST be explicit and identify which settings are being copied.
+Clients MAY offer a preview of proposed configuration changes using the site's posts and shared renderer. Unsaved preview settings and temporary preview files MUST remain outside the completed site files. Previewing or cancelling changes MUST NOT overwrite the saved config, page, assets, or feeds. Applying the proposed settings MUST be explicit and complete the normal configuration-save contract in section 9.
 
-The sandbox shares `posts.json`, `script.js`, `style.css`, and the production feeds. It is not a separate store for draft posts. Its font stylesheet and favicon links are currently set directly in `sandbox.html`. If a client supports changing sandbox fonts or favicon assets, it MUST update those links from the sandbox config too. It MUST preserve sandbox-specific metadata such as `noindex` and leave production feed links and config separate. Runtime preview alone is not enough to complete main or sandbox asset/font changes.
+The alternate demo is a product example of a different design, not a required personal-site file or a destination for client edits. Clients MUST NOT require a second config or page for configuration previews. If a preview supports font or favicon changes, it SHOULD show those assets from the proposed settings too; runtime theme changes alone do not demonstrate the final static head. Previewing changes is not a completed file update.
 
 ## 9. Completing A File Update
 
@@ -303,7 +308,6 @@ Clients MUST perform these steps as part of the operation:
 | --- | --- |
 | Create, edit, reorder, or delete posts | Updated `posts.json`, required new assets, and both regenerated feeds. The main HTML head must still match the current config. |
 | Edit production config | Updated `config.json`, required new assets, synchronised `index.html` head, and both regenerated feeds. |
-| Edit supported sandbox settings | Updated `config_sandbox.json`, required new assets, and corresponding managed sandbox font/favicon links. Production config and feeds retain their own values. |
 
 Clients MUST own the metadata and feed generation below. They MUST NOT depend on `scripts/update-site.py`, GitHub Actions, Python being installed, or a hosting build. A client MAY use a shared library or its own equivalent implementation. The current script is a temporary reference for parity checks; the file contracts below remain required after that script is removed.
 
@@ -311,7 +315,11 @@ Clients SHOULD stage the output before replacing an existing site so generation 
 
 ### 9.2 Managed HTML Head
 
+`index.html` belongs to the site. Keep one each of the renderer's `#profile`, `#posts`, and `#site-footer` mounts, the standard layout classes when retaining its design, and the shared stylesheet/script links. The classic script loads after the mounts. Shared icons are resolved relative to `script.js`, so the demo and sites hosted at subpaths use the same vendored assets. Ordinary client edits MUST NOT change these shell bindings.
+
 Clients MUST update the existing `index.html`, preserving customised markup, attributes, body content, and unrecognised head elements. They MUST NOT replace the entire page with a bundled starter template. Updates MUST target the existing managed elements; a customised page missing a required target MUST produce a clear error or an explicit repair choice rather than silently remaining out of sync.
+
+Optional changes to NovaNet's example HTML need not be adopted. Required shell-contract changes are breaking releases with explicit migration instructions; product upgrades are outside ordinary post/config editing. Clients MUST NOT silently apply a new example shell or assume that a synced `VERSION` means every required site migration is complete.
 
 | Managed element | Value from saved production config |
 | --- | --- |
@@ -327,7 +335,7 @@ Clients MUST update the existing `index.html`, preserving customised markup, att
 | `<link data-config-favicon="appleTouchIcon">` href | `assets.appleTouchIcon`, or an empty string. |
 | `<link data-config-favicon="shortcutIcon">` href | `assets.shortcutIcon`, or an empty string. |
 
-Clients MUST escape generated text and attribute values for their HTML context. Runtime JSON configuration still controls the profile, theme values, and feature flags; it does not replace these required static head updates. Sandbox edits follow section 8.6 and MUST NOT use the production config for sandbox font/favicon links.
+Clients MUST escape generated text and attribute values for their HTML context. Runtime JSON configuration still controls the profile, theme values, and feature flags; it does not replace these required static head updates.
 
 ### 9.3 Shared Feed Values And Content
 
@@ -506,7 +514,7 @@ These are requirements to test when implementing a client. They are not an exist
 | Previews | Automatic/none/first/all images and single/none code are handled per member, without truncating stored data or full detail/feed output. |
 | Config | Every listed section can be edited without dropping unknown keys. Arrays replace in order; name-only identity saves an empty handle; resetting overrides and clearing values have the expected distinct effects. |
 | Config effects | Site identity, profile links, assets, all feature flags, CSS strings, labels, mobile layouts, and OpenMoji attribution match the site's renderer. Fonts/favicons/head metadata update before the operation is complete. |
-| Sandbox | If supported, sandbox edits stay separate, share real posts, and handle static font/favicon links explicitly. |
+| Configuration preview | If supported, proposed settings render without changing saved site files; cancellation leaves them intact, and applying settings completes the normal config-save contract. |
 | File changes | Two editors changing different posts/settings can preserve both changes. Overlapping edits, deletion conflicts, reorder conflicts, and changed thread graphs are detected before replacing files. Derived output uses the final resolved data. |
 | Generated feeds | Both formats match section 9 for metadata, entry IDs, dates, summaries, block content, escaping, tokens, related links, and valid empty feeds. Editing config or deleting posts updates all affected output. |
 | Managed HTML | Every config-managed head value updates correctly, including fonts and favicons. Unrelated markup and attributes survive. Missing managed targets produce an error or an explicit repair choice. |
@@ -520,4 +528,4 @@ The core static file formats above are already supported by NovaNet. Before buil
 
 Use the thread-deletion default or document an explicit alternative as permitted in section 6.3. Optional enhancements include richer drafts, undo/history interfaces, and explicit media cleanup. Private working metadata stays outside the completed site files. Any later authentication or publishing features are separate integrations and do not change when these file-editing operations are complete.
 
-This specification does not decide how site owners adopt future NovaNet product updates. That remains the separate update-distribution TODO in [PROJECT_STATUS.md](PROJECT_STATUS.md). Clients MUST retain unknown data and avoid assuming that every website always runs the newest NovaNet version.
+The recommended Git-based update workflow is documented in [UPDATING.md](UPDATING.md). Implementing Git sync, product upgrades, or publishing is outside this client specification. Clients MUST retain unknown data and avoid assuming that every website always runs the newest NovaNet version.

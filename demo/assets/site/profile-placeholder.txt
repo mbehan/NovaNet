@@ -1,0 +1,5 @@
+Generated with the built-in imagegen tool as a shared demo placeholder.
+The subject is fictional. This image is separate from the sample posts.
+
+Prompt:
+Use case: photorealistic-natural. Asset type: square placeholder profile photograph for the two NovaNet website demos, one colourful dark theme and one warm ivory and sage editorial theme. Create one natural editorial head-and-shoulders portrait of a fictional friendly adult man, relaxed expression with a slight smile, simple dark navy crew-neck shirt, short softly textured dark brown hair. Plain softly lit warm sage-grey studio backdrop. Realistic skin texture, soft daylight, restrained natural colours, approachable and casual, not a corporate headshot or fashion advertisement. Centre the subject, show the full head with generous breathing room and shoulders, keeping important features safely inside the central area so both square and rounded-corner crops work at 128 to 220 pixels. One person only. Square 1:1 image. No lettering, logo, watermark, border, props or decorative elements. This is a generic fictional demo portrait, not a likeness of any real person.

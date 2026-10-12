@@ -113,7 +113,12 @@ let sessionColors = {};
 let postColorPalette = [];
 let codeResizeObserver;
 const configPath = document.currentScript?.dataset.configPath || "config.json";
-const pagePath = window.location.pathname.endsWith("/sandbox.html") ? "sandbox.html" : "index.html";
+// Shared icons sit beside script.js, even when the page lives in demo/ or a subfolder.
+const sharedAssetPath = document.currentScript?.src
+  ? new URL("assets/", document.currentScript.src).href
+  : "assets/";
+// Keep navigation on the current page, including the alternate demo.
+const pagePath = window.location.pathname.split("/").pop() || "index.html";
 
 const postsElement = document.querySelector("#posts");
 const profileElement = document.querySelector("#profile");
@@ -1363,7 +1368,7 @@ function emojiTemplate(post, isFilterable = false) {
   const label = emojiLabelForIcon(iconKey);
   const escapedLabel = escapeHtml(label || "");
   const iconMarkup = filename
-    ? `<img src="assets/openmoji/${filename}.svg" alt="">`
+    ? `<img src="${escapeHtml(sharedAssetPath)}openmoji/${filename}.svg" alt="">`
     : escapeHtml(iconKey);
 
   if (isFilterable) {
@@ -1379,7 +1384,7 @@ function emojiTemplate(post, isFilterable = false) {
 
   return `
     <div class="post-emoji">
-      ${filename ? `<img src="assets/openmoji/${filename}.svg" alt="${escapedLabel}">` : escapeHtml(iconKey)}
+      ${filename ? `<img src="${escapeHtml(sharedAssetPath)}openmoji/${filename}.svg" alt="${escapedLabel}">` : escapeHtml(iconKey)}
     </div>
   `;
 }
@@ -1388,7 +1393,7 @@ function threadReplyIconTemplate() {
   const icon = "🧵";
   const filename = useOpenMoji() ? openMojiFilename(icon) : "";
   const iconMarkup = filename
-    ? `<img src="assets/openmoji/${filename}.svg" alt="">`
+    ? `<img src="${escapeHtml(sharedAssetPath)}openmoji/${filename}.svg" alt="">`
     : escapeHtml(icon);
 
   return `
@@ -1408,7 +1413,7 @@ function uiEmojiTemplate(emoji, alt) {
   }
 
   const filename = openMojiFilename(emoji);
-  return `<img class="ui-emoji" src="assets/openmoji/${filename}.svg" alt="${alt}">`;
+  return `<img class="ui-emoji" src="${escapeHtml(sharedAssetPath)}openmoji/${filename}.svg" alt="${alt}">`;
 }
 
 function openMojiFilename(value) {
@@ -1454,7 +1459,7 @@ function inlineEmojiHtml(value) {
     }
 
     const alt = escapeHtml(segment);
-    emojiRun += `<img class="inline-emoji" src="assets/openmoji/${filename}.svg" alt="${alt}">`;
+    emojiRun += `<img class="inline-emoji" src="${escapeHtml(sharedAssetPath)}openmoji/${filename}.svg" alt="${alt}">`;
   }
 
   return html + flushInlineEmojiRun(emojiRun);
@@ -1472,7 +1477,7 @@ function inlineIconHtml(value) {
   const filename = openMojiFilename(value);
 
   if (filename) {
-    return `<img class="inline-emoji" src="assets/openmoji/${filename}.svg" alt="${escapeHtml(value)}">`;
+    return `<img class="inline-emoji" src="${escapeHtml(sharedAssetPath)}openmoji/${filename}.svg" alt="${escapeHtml(value)}">`;
   }
 
   return inlineEmojiHtml(value);

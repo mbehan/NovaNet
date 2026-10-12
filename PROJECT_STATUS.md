@@ -4,7 +4,7 @@
 
 NovaNet is a configurable static blog and short-post feed. Its goal is to offer the quick posting experience associated with social media while publishing to a website the user owns, without an algorithm, platform lock-in, database, or application server.
 
-The first versioned release is **0.1.0**, identified by `VERSION` and the annotated `v0.1.0` tag. The client application specification shares that release version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
+The first versioned release is **0.1.0**, preserved by its annotated tag. This checkout prepares **0.2.0** with a separate demo and site-owned HTML/data. `VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
 
 The intended beginner workflow is to fork the repository, configure it, publish it with GitHub Pages, and post through the companion iOS app. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
 
@@ -35,20 +35,22 @@ NovaNet currently provides:
 - Stable per-session post colours, avoidance of consecutive duplicate colours in the main feed, and configurable hover effects.
 - Multi-image feed galleries, full detail media, video posters/playback, and link-preview cards.
 - Configuration of site/profile data, assets, feature flags, interface labels, fonts, colours, type sizes, shadows, and radii.
-- A sandbox page that applies `config_sandbox.json` to the real renderer and sample posts.
+- A static welcome page at the root linking to setup and the demos at `demo/index.html` and `demo/alternate.html`. Owners replace the welcome page with their own shell during setup; it stays fixed upstream in future releases. Personal config, posts, feeds, and assets are added only in each site's fork. Both demos use the shared renderer and stylesheet; the alternate demonstrates a quiet light design with Space Grotesk type and small corner radii through `demo/config_alternate.json`.
 - Vendored OpenMoji SVGs for post, interface, and inline emoji, with CC BY-SA attribution in the rendered footer.
 - Untitled RSS and JSON Feed entries generated from `posts.json`.
-- A standard-library Python updater and a GitHub Action that keeps static metadata and feeds in sync.
+- A standard-library Python updater supporting `--site-dir demo` and an optional GitHub Action that refreshes demo output and any initialised root site.
 - README guidance for configuration, JSON editing, post order, inline Markdown, feed previews, and local previewing, with section comments to help readers navigate the source.
 - A versioned client application specification covering all six content-block types, post creation/editing/deletion, threads, configuration editing, external enrichment, and complete static-file preparation. Clients take over managed HTML metadata and feed generation, assuming no Action and the future removal of `update-site.py`. Operations finish when files are ready to preview or publish; authentication and publishing integrations are outside scope. It defines a default thread-deletion policy and permits explicit alternatives.
 
-The NovaNet sample currently has nine posts, including a short sample thread, a separate longer text post, and a highlighted code snippet. Its JSON parses, the updater parses as Python, and all local media referenced by those posts exists. There is no formal automated test suite.
+The NovaNet demos share nine generic posts covering all six content-block types, with friendly copy explaining pinned posts, galleries, links, GIFs, threads, longer text with a quote, highlighted code, and video. Both designs use the same generated fictional portrait as a profile placeholder, separate from the sample posts. Demo assets, including unused personal media awaiting a separate audit, live under `demo/assets/site/`. Shared OpenMoji assets remain under root `assets/openmoji/`. There is no formal automated test suite.
 
-The highlighted sample is a generic JavaScript greeting post with inline syntax tokens and a long line for trying the wrap control. Chrome checks passed for highlighted feed/detail views, the sandbox, mobile code scrolling, multiple languages/snippets, plain-code fallback, literal HTML escaping, and preview suppression. Ad hoc checks exercised all nine token types and verified matching browser/feed behaviour for valid, malformed, and stale tokens.
+The 0.2.0 layout was checked with temporary fixtures for personal and empty-site setup, customised HTML, canonical feed URLs, the documented 0.1.0 migration, and a later upstream merge preserving all personal files and ancestry. Nine desktop/mobile Chrome views covered demo feed/details, threads, snippets/wrapping, the alternate design, video references, personal and empty sites, and subpath hosting. All 4,352 existing media/icon files retained their contents; generated demo output is repeatable. The optional workflow's generation commands passed for demo-only and personal-only file sets. These were ad hoc checks outside the repository. The renamed alternate demo passed desktop/mobile feed, thread-detail, highlighting/wrapping, filtering, and click-to-detail/back navigation checks. The welcome page passed checks at four widths with JavaScript disabled; its demo links and keyboard focus work. Configuration previews are now optional client behaviour rather than additional personal-site files.
+
+The highlighted sample is a generic JavaScript greeting post with inline syntax tokens and a long line for trying the wrap control. Chrome checks passed for highlighted feed/detail views, the alternate design, mobile code scrolling, multiple languages/snippets, plain-code fallback, literal HTML escaping, and preview suppression. Ad hoc checks exercised all nine token types and verified matching browser/feed behaviour for valid, malformed, and stale tokens.
 
 Snippet text now defaults to `0.85rem`, adjustable through `theme.fontSizes.code`. Chrome checks passed for overflow-only wrap controls, responsive resizing, independent snippets, preserved source/highlighting, keyboard activation, configurable labels, and feed/thread controls that do not navigate the post. Wrapped snippets retain the toggle so readers can restore horizontal scrolling.
 
-Chrome smoke checks passed for main and sandbox feed/detail views, reply click and keyboard navigation, related colours, hidden emoji/handles, filtering, grouped pagination, pinned replies, media, and mobile layouts. Ad hoc checks confirmed browser/feed agreement for missing and cyclic parent relationships, escaped related links, and regenerated feed output. Detail cards use the same styling as feed cards, with keyboard focus indicators and an accessible current-post marker.
+Chrome smoke checks passed for default and alternate-design feed/detail views, reply click and keyboard navigation, related colours, hidden emoji/handles, filtering, grouped pagination, pinned replies, media, and mobile layouts. Ad hoc checks confirmed browser/feed agreement for missing and cyclic parent relationships, escaped related links, and regenerated feed output. Detail cards use the same styling as feed cards, with keyboard focus indicators and an accessible current-post marker.
 
 The source cleanup was checked against the previous renderer with ad hoc comparisons of mixed content, previews, tokens, emoji, pinning, threading, filtering, pagination, and details. Twenty desktop/mobile browser views retained their text, links, card sizes, controls, and site styles. Page metadata and both generated feeds stayed byte-for-byte identical, and browser checks passed for the shared mouse/keyboard navigation path.
 
@@ -76,9 +78,9 @@ Link titles, descriptions, site names, and images live directly in link blocks. 
 
 Posts may use `previewImages` (`none`, `first`, or `all`) and `previewCode` (`none`) to override feed-preview behavior for longer mixed-content posts.
 
-### Configuration And Sandbox
+### Configuration And Demo Designs
 
-Site identity, profile content, feature switches, labels, and most design tokens were moved to `config.json`. CSS custom properties allow runtime configuration without generating the stylesheet. The separate sandbox config exists so a substantially different theme can be exercised against the same renderer before replacing the main config.
+Site identity, profile content, feature switches, labels, and most design tokens live in `config.json`. CSS custom properties allow runtime configuration without generating the stylesheet. A second demo shows a substantially different theme against the same posts and renderer. Personal sites use one config; optional previews of proposed settings belong in client applications, keeping unsaved changes outside the completed site files.
 
 ### OpenMoji
 
@@ -110,8 +112,8 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 - App setup, GitHub authentication, and posting instructions still need to be documented.
 - `posts.json` must be kept in intended display order. Runtime code promotes pinned posts for presentation but otherwise relies on source order rather than sorting by date.
-- The starter config uses `https://mbehan.com`; every deployment must replace it before generating canonical feed URLs.
-- The repository contains substantial personal post media that is no longer referenced by its sample data.
+- The demo config uses a placeholder URL; every deployment must replace it before generating canonical feed URLs.
+- The demo contains substantial retained personal media no longer referenced by its sample data; the move did not prune it.
 - There is no top-level NovaNet licence file. OpenMoji's CC BY-SA attribution is present, but the licence for NovaNet itself remains undecided.
 - There is no automated browser test suite or local schema validator. Moving validation to external posting tools was intentional, but malformed hand-edited JSON is still a risk.
 - GitHub Pages is the documented beginner path, while the current personal deployment historically used Cloudflare Pages. Deployment-specific behavior should not leak back into the NovaNet core.
@@ -125,12 +127,12 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ### Updates For NovaNet-Powered Sites
 
-- Work out and document an approachable way for people running their own NovaNet websites to adopt shared updates when they choose, while retaining their configuration, posts, assets, and customisations.
-- Use the release version, tags, and changelog to help site owners review available updates and handle any config or post-data changes. Work out the remaining update workflow in a way that fits static hosting and the beginner deployment path.
+- The preferred workflow is documented in [UPDATING.md](UPDATING.md): fork, initialise personal root files, and use Sync fork for completed releases on `main`. Tagged local merges remain available. Clients and static hosting do not require Git.
+- Site-owned HTML keeps metadata and customisations out of upstream merges. Required shell-contract changes need breaking releases and explicit migration instructions. Version 0.1.0 sites need a one-time reviewed migration before ordinary syncing.
+- Tag 0.2.0 once the prepared release is ready, then recreate mbehan.com from that release with its personal data, preserving its previous history separately. The deployment repository has not yet been changed.
 
 ### Documentation And Generated Output
 
-- Consider whether to remove `config_sandbox.json` and `sandbox.html` once clients can preview potential configuration edits using the shared renderer without changing the saved production config. Evaluate whether client previews also cover the sandbox's role in checking shared configuration behaviour.
 - Add the companion iOS app setup, authentication, and posting workflow when those details are ready.
 - Review and implement the file-editing requirements in [CLIENT_APPLICATION_SPEC.md](CLIENT_APPLICATION_SPEC.md), choosing file access/export, metadata/feed generation, highlighter/language set, media preparation, and preview. Clients must prepare all static output without the Action or updater; remove those existing maintenance tools once replacement client generation is available and validated. The specification is written; client implementation and any app-specific authentication/publishing documentation remain separate work.
 
@@ -142,5 +144,4 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ## Unresolved Questions
 
-- How should independently maintained NovaNet websites incorporate shared updates without overwriting their own configuration, posts, assets, or customisations?
-- How should site owners discover available releases and apply their documented migration steps while preserving customisations?
+- How should external clients present required migration or regeneration steps after an upstream sync, without treating a changed VERSION as proof that a migration is complete?

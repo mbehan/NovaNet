@@ -2,14 +2,14 @@
   "site": {
     "title": "NovaNet",
     "description": "The internet is yours",
-    "url": "https://mbehan.com",
+    "url": "https://example.com/demo",
     "language": "en-IE"
   },
   "profile": {
     "name": "Michael",
     "handle": "@michael",
     "bio": "Welcome to my home on the internet!",
-    "photoAlt": "Profile photo",
+    "photoAlt": "Generated placeholder portrait of a fictional person",
     "location": "Ireland",
     "links": [
       {
@@ -25,11 +25,11 @@
     ]
   },
   "assets": {
-    "profilePhoto": "assets/profile.jpg",
-    "favicon32": "assets/favicons/favicon-32.png",
-    "favicon16": "assets/favicons/favicon-16.png",
-    "appleTouchIcon": "assets/favicons/apple-touch-icon.png",
-    "shortcutIcon": "assets/favicons/favicon.ico"
+    "profilePhoto": "assets/site/profile-placeholder.jpg",
+    "favicon32": "assets/site/favicons/favicon-32.png",
+    "favicon16": "assets/site/favicons/favicon-16.png",
+    "appleTouchIcon": "assets/site/favicons/apple-touch-icon.png",
+    "shortcutIcon": "assets/site/favicons/favicon.ico"
   },
   "features": {
     "openmoji": true,

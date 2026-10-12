@@ -3,45 +3,108 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- update-site.py keeps these basics in sync with config.json. -->
-    <meta name="description" content="The internet is yours">
+    <meta name="description" content="A little home on the internet, ready to make your own with NovaNet.">
     <meta name="theme-color" content="#202122">
-    <title>NovaNet</title>
-    <!-- Favicons are configured in config.json and updated by update-site.py. -->
-    <link data-config-favicon="favicon32" rel="icon" type="image/png" sizes="32x32" href="assets/favicons/favicon-32.png">
-    <link data-config-favicon="favicon16" rel="icon" type="image/png" sizes="16x16" href="assets/favicons/favicon-16.png">
-    <link data-config-favicon="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="assets/favicons/apple-touch-icon.png">
-    <link data-config-favicon="shortcutIcon" rel="shortcut icon" href="assets/favicons/favicon.ico">
-    <!-- Feed titles are kept in sync with config.json by update-site.py. -->
-    <link rel="alternate" type="application/rss+xml" title="NovaNet RSS" href="feeds/rss.xml">
-    <link rel="alternate" type="application/feed+json" title="NovaNet JSON Feed" href="feeds/feed.json">
+    <meta name="novanet-page" content="welcome">
+    <title>Welcome to NovaNet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- The optional external font stylesheet comes from config.json. -->
-    <link data-config-font href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
-    <!-- Edit style.css for custom styling beyond config.json. -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&amp;display=swap">
+    <!--
+      This is the initial welcome page, not the personal site's page shell.
+      Replace it with demo/index.html during setup, following the README.
+      Keep this upstream file fixed after release so personal replacements merge cleanly.
+      Its small stylesheet is self-contained so shared CSS updates cannot change it.
+    -->
+    <style>
+      :root {
+        color-scheme: dark;
+        --background: #292a2b;
+        --text: #f7f2e8;
+        --ink: #17191b;
+        --yellow: #f8d66d;
+        --mint: #9ee6c9;
+      }
+
+      * { box-sizing: border-box; }
+      html { background: #202122; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--background);
+        color: var(--text);
+        font: 20px/1.45 "Source Sans 3", "Source Sans Pro", system-ui, sans-serif;
+      }
+      .welcome {
+        display: grid;
+        gap: 1.5rem;
+        width: min(760px, calc(100% - 2rem));
+        margin: 0 auto;
+        padding: clamp(1rem, 3vw, 3rem) 0 2rem;
+      }
+      h1, h2, p { margin: 0; }
+      .card {
+        display: grid;
+        gap: 1rem;
+        padding: clamp(1.1rem, 3vw, 1.5rem);
+        border-radius: 24px;
+        color: var(--ink);
+        background: var(--yellow);
+        box-shadow: 0 12px 0 rgb(0 0 0 / 16%), 0 26px 48px rgb(0 0 0 / 18%);
+      }
+      .card h1, .card h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; font-weight: 900; }
+      .card p, .card li { font-weight: 600; }
+      .setup { background: var(--mint); }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0.55rem 1rem;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 800;
+      }
+      .button.secondary { background: rgb(255 255 255 / 45%); color: var(--ink); }
+      .button:hover { background: #343536; }
+      .button.secondary:hover { background: rgb(255 255 255 / 70%); }
+      a { color: inherit; text-underline-offset: 0.15em; }
+      a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+      .button:focus-visible { outline-color: var(--ink); }
+      ol { margin: 0; padding-left: 1.4rem; }
+      li + li { margin-top: 0.7rem; }
+      code { font-size: 0.85em; overflow-wrap: anywhere; }
+      @media (max-width: 760px) {
+        body { font-size: 18px; }
+      }
+    </style>
   </head>
   <body>
-    <!--
-      The visible profile and posts are filled in by script.js.
-      Edit config.json for profile/site settings and posts.json for posts.
-      This HTML is safe to tweak for broad page structure.
-    -->
-    <div class="page-shell">
-      <!-- Profile content comes from config.json. -->
-      <aside id="profile" class="profile-card" aria-label="Profile"></aside>
+    <main class="welcome">
+      <section class="card" aria-labelledby="welcome-heading">
+        <h1 id="welcome-heading">Make yourself at home.</h1>
+        <p>Your NovaNet site is ready to get started. Take a look around the demo, then give it your own personality.</p>
+        <div class="actions">
+          <a class="button" href="demo/index.html">Have a look at the demo →</a>
+          <a class="button secondary" href="demo/alternate.html">Try another look</a>
+        </div>
+      </section>
 
-      <main class="feed-panel" aria-live="polite">
-        <!-- Posts come from posts.json. Keep this id so script.js can render them. -->
-        <div id="posts" class="posts" aria-label="Posts"></div>
-      </main>
-    </div>
-
-    <!-- Footer text is controlled by config/features in script.js. -->
-    <footer id="site-footer" class="site-footer"></footer>
-
-    <!-- script.js loads config.json and posts.json. -->
-    <script src="script.js"></script>
+      <section class="card setup" aria-labelledby="setup-heading">
+        <h2 id="setup-heading">A few small steps, then it's yours.</h2>
+        <ol>
+          <li>Copy <code>demo/index.html</code> and the demo config into your site's root folder.</li>
+          <li>Choose some colours that feel like you.</li>
+          <li>Start adding your posts.</li>
+        </ol>
+        <p>The setup guide walks you through which files to copy and what to edit.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/mbehan/NovaNet#get-started-quickly">Let's set it up →</a>
+        </div>
+      </section>
+    </main>
   </body>
 </html>

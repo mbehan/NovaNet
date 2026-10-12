@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>NovaNet</title>
+    <link>https://example.com/demo</link>
+    <description>The internet is yours</description>
+    <dc:creator>Michael</dc:creator>
+    <language>en-IE</language>
+    <lastBuildDate>Thu, 07 May 2026 12:00:00 GMT</lastBuildDate>
+    <atom:link href="https://example.com/demo/feeds/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-photo-gallery</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-photo-gallery</guid>
+      <pubDate>Thu, 07 May 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>Beach shots from the weekend</description>
+      <content:encoded><![CDATA[<article>
+  <p>Beach shots from the weekend</p>
+  <p><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-1.jpeg" alt="A cormorant drying its wings on the rocks"></p>
+  <p><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-2.jpeg" alt="Seagulls and a cormorant hanging out"></p>
+  <p><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-3.jpeg" alt="Seagulls swimming in the evening sun"></p>
+  <p><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-4.jpeg" alt="Seaweed covered rocks at low tide"></p>
+  <p><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-5.jpeg" alt="An island in the distance"></p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-link-preview</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-link-preview</guid>
+      <pubDate>Wed, 22 Apr 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>Here&#x27;s a link-preview post</description>
+      <content:encoded><![CDATA[<article>
+  <p>Here's a link-preview post</p>
+  <p><a href="https://openmoji.org/">OpenMoji</a></p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-pinned-post</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-pinned-post</guid>
+      <pubDate>Wed, 22 Apr 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>Welcome to the demo! This pinned post stays up top while other posts continue below.</description>
+      <content:encoded><![CDATA[<article>
+  <p>Welcome to the demo! This pinned post stays up top while other posts continue below.</p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-gif</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-gif</guid>
+      <pubDate>Sun, 12 Apr 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>A GIF gets the same treatment as a simple photo post</description>
+      <content:encoded><![CDATA[<article>
+  <p>A GIF gets the same treatment as a simple photo post</p>
+  <p><img src="https://example.com/demo/assets/site/posts/chief-wiggum-invisible-typewriter.gif" alt="Chief Wiggum typing it up on his invisible typewriter"></p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-thread-follow-up</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-thread-follow-up</guid>
+      <pubDate>Thu, 19 Mar 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>And another thing… this is my follow-up to the post above</description>
+      <content:encoded><![CDATA[<article>
+  <p>And another thing… this is my follow-up to the post above</p>
+  <p>Thread: <a href="https://example.com/demo/index.html?post=demo-thread">A short post to start a thread</a></p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-thread</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-thread</guid>
+      <pubDate>Wed, 18 Mar 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>A short post to start a thread</description>
+      <content:encoded><![CDATA[<article>
+  <p>A short post to start a thread</p>
+  <p>Thread: <a href="https://example.com/demo/index.html?post=demo-thread-follow-up">And another thing… this is my follow-up to the post above</a></p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-long-text</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-long-text</guid>
+      <pubDate>Wed, 18 Mar 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>A longer text post, for when a quick update turns into a blog post. Open it to read the rest.</description>
+      <content:encoded><![CDATA[<article>
+  <p>A longer text post, for when a quick update turns into a blog post. Open it to read the rest.</p>
+  <p>A few paragraphs give a story room to stretch. You can mix in <em>a little emphasis</em>, <code>inline code</code>, and <a href="https://example.com" target="_blank" rel="noopener noreferrer">links</a> along the way.</p>
+  <p>You can add a quote too, like the one below.</p>
+  <blockquote>A noble spirit embiggens the smallest man.</blockquote>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-code-snippet</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-code-snippet</guid>
+      <pubDate>Thu, 12 Feb 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>A code snippet post with syntax highlighting</description>
+      <content:encoded><![CDATA[<article>
+  <p>A code snippet post with syntax highlighting</p>
+  <pre><code class="language-javascript"><span class="comment">// A greeting for everyone</span>
+<span class="keyword">const</span> names = [<span class="string">"Ada"</span>, <span class="string">"Sam"</span>, <span class="string">"Jo"</span>];
+<span class="keyword">const</span> greeting = names.<span class="call">map</span>(name =&gt; <span class="string">`Hello, ${name}! Welcome to this little corner of the internet.`</span>).<span class="call">join</span>(<span class="string">"\n"</span>);
+
+console.<span class="call">log</span>(greeting);</code></pre>
+  <p>Long line? The wrap button keeps it in sight. There's always room for one more hello.</p>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-video</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-video</guid>
+      <pubDate>Fri, 23 Jan 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>A video post, it plays from the detail page.</description>
+      <content:encoded><![CDATA[<article>
+  <p>A video post, it plays from the detail page.</p>
+  <p><a href="https://example.com/demo/assets/site/posts/IMG_7596.MOV">Big waves rolling past a harbour wall</a></p>
+</article>]]></content:encoded>
+    </item>
+  </channel>
+</rss>

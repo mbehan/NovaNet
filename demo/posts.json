@@ -1,48 +1,48 @@
 [
   {
-    "id": "20260507181403052",
+    "id": "demo-photo-gallery",
     "emoji": "📸",
     "date": "2026-05-07",
     "content": [
       {
         "type": "paragraph",
-        "text": "Balbriggan beach shots from the weekend"
+        "text": "Beach shots from the weekend"
       },
       {
         "type": "image",
-        "src": "assets/posts/20260507181403052-20260507181403052-1.jpeg",
+        "src": "assets/site/posts/20260507181403052-20260507181403052-1.jpeg",
         "alt": "A cormorant drying its wings on the rocks"
       },
       {
         "type": "image",
-        "src": "assets/posts/20260507181403052-20260507181403052-2.jpeg",
+        "src": "assets/site/posts/20260507181403052-20260507181403052-2.jpeg",
         "alt": "Seagulls and a cormorant hanging out"
       },
       {
         "type": "image",
-        "src": "assets/posts/20260507181403052-20260507181403052-3.jpeg",
+        "src": "assets/site/posts/20260507181403052-20260507181403052-3.jpeg",
         "alt": "Seagulls swimming in the evening sun"
       },
       {
         "type": "image",
-        "src": "assets/posts/20260507181403052-20260507181403052-4.jpeg",
+        "src": "assets/site/posts/20260507181403052-20260507181403052-4.jpeg",
         "alt": "Seaweed covered rocks at low tide"
       },
       {
         "type": "image",
-        "src": "assets/posts/20260507181403052-20260507181403052-5.jpeg",
-        "alt": "Rockabill in the distance"
+        "src": "assets/site/posts/20260507181403052-20260507181403052-5.jpeg",
+        "alt": "An island in the distance"
       }
     ]
   },
   {
-    "id": "open-moji",
+    "id": "demo-link-preview",
     "emoji": "🔗",
     "date": "2026-04-22",
     "content": [
       {
         "type": "paragraph",
-        "text": "I used OpenMoji for all the emoji and icons here. Style is just what I wanted + Creative Commons license = can't go wrong."
+        "text": "Here's a link-preview post"
       },
       {
         "type": "link",
@@ -50,88 +50,92 @@
         "title": "OpenMoji",
         "description": "Open source emojis for designers, developers and everyone else!",
         "site": "OpenMoji",
-        "image": "assets/link-previews/b2cf46b521e76598.png"
+        "image": "assets/site/link-previews/b2cf46b521e76598.png"
       }
     ]
   },
   {
-    "id": "new-site",
+    "id": "demo-pinned-post",
     "pinned": true,
     "emoji": "🌐",
     "date": "2026-04-22",
     "content": [
       {
         "type": "paragraph",
-        "text": "This is a sample NovaNet website, check out the different kinds of posts below this pinned one."
+        "text": "Welcome to the demo! This pinned post stays up top while other posts continue below."
       }
     ]
   },
   {
-    "id": "backlog",
+    "id": "demo-gif",
     "emoji": "👨🏼‍💻",
     "date": "2026-04-12",
     "content": [
       {
         "type": "paragraph",
-        "text": "Adding it to the backlog"
+        "text": "A GIF gets the same treatment as a simple photo post"
       },
       {
         "type": "image",
-        "src": "assets/posts/chief-wiggum-invisible-typewriter.gif",
+        "src": "assets/site/posts/chief-wiggum-invisible-typewriter.gif",
         "alt": "Chief Wiggum typing it up on his invisible typewriter"
       }
     ]
   },
   {
-    "id": "longer-text-post-follow-up",
-    "parentId": "thread-post-sample",
+    "id": "demo-thread-follow-up",
+    "parentId": "demo-thread",
     "emoji": "💬",
     "date": "2026-03-19",
     "content": [
       {
         "type": "paragraph",
-        "text": "One more thought: related posts can form a thread. This reply stays with its parent in the feed, and both appear in full when you open either post."
+        "text": "And another thing… this is my follow-up to the post above"
       }
     ]
   },
   {
-    "id": "thread-post-sample",
+    "id": "demo-thread",
     "emoji": "💬",
     "date": "2026-03-18",
     "content": [
       {
         "type": "paragraph",
-        "text": "A short post can start a thread. I've added a follow-up below to keep related updates together."
+        "text": "A short post to start a thread"
       }
     ]
   },
   {
-    "id": "longer-text-post-sample",
+    "id": "demo-long-text",
     "emoji": "📝",
     "date": "2026-03-18",
     "content": [
       {
         "type": "paragraph",
-        "text": "This is a sample of a longer text post. You can click into it to read the rest."
+        "text": "A longer text post, for when a quick update turns into a blog post. Open it to read the rest."
       },
       {
         "type": "paragraph",
-        "text": "This extra paragraph is here to make the post long enough to demonstrate how multi-paragraph posts work."
+        "text": "A few paragraphs give a story room to stretch. You can mix in *a little emphasis*, `inline code`, and [links](https://example.com) along the way."
       },
       {
         "type": "paragraph",
-        "text": "You can use this format for longer format blogging or anything that needs a bit more room."
+        "text": "You can add a quote too, like the one below."
+      },
+      {
+        "type": "quote",
+        "text": "A noble spirit embiggens the smallest man."
       }
     ]
   },
   {
-    "id": "code-snippet-sample",
+    "id": "demo-code-snippet",
     "emoji": "💻",
     "date": "2026-02-12",
     "content": [
       {
         "type": "paragraph",
-        "text": "A little code to share: turn a list of names into a friendly greeting."
+        "text": "A code snippet post with syntax highlighting"
       },
       {
         "type": "code",
@@ -220,24 +224,24 @@
       },
       {
         "type": "paragraph",
-        "text": "Code snippets can carry syntax colours prepared by your posting tool. If a line is too wide, use the wrap button to bring it into view."
+        "text": "Long line? The wrap button keeps it in sight. There's always room for one more hello."
       }
     ]
   },
   {
-    "id": "balbriggan-harbour-waves",
+    "id": "demo-video",
     "emoji": "🎬",
     "date": "2026-01-23",
     "content": [
       {
         "type": "paragraph",
-        "text": "The Irish Sea at Balbriggan harbour giving Atlantic coast vibes today"
+        "text": "A video post, it plays from the detail page."
       },
       {
         "type": "video",
-        "src": "assets/posts/IMG_7596.MOV",
-        "poster": "assets/posts/video-posters/img-7596.jpg",
-        "alt": "Big waves at Balbriggan harbour"
+        "src": "assets/site/posts/IMG_7596.MOV",
+        "poster": "assets/site/posts/video-posters/img-7596.jpg",
+        "alt": "Big waves rolling past a harbour wall"
       }
     ]
   }

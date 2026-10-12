@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Apply config.json to the page header and rebuild both feeds from posts.json.
 
-Run from any directory with Python 3. No extra packages are needed.
+Run from any directory with Python 3. Use --site-dir demo for the examples.
+No extra packages are needed; clients will eventually replace this helper.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from datetime import datetime, timezone
@@ -23,6 +25,22 @@ CODE_TOKEN_TYPES = {
 
 
 def main() -> None:
+    global PROJECT_ROOT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site-dir", type=Path, default=PROJECT_ROOT,
+                        help="Directory containing index.html, config.json, and posts.json")
+    PROJECT_ROOT = parser.parse_args().site_dir.resolve()
+
+    missing = [name for name in ["index.html", "config.json", "posts.json"]
+               if not (PROJECT_ROOT / name).is_file()]
+    if missing:
+        parser.error(f"Missing site files in {PROJECT_ROOT}: {', '.join(missing)}. "
+                     "See README.md for setup, or use --site-dir demo.")
+
+    if '<meta name="novanet-page" content="welcome">' in (PROJECT_ROOT / "index.html").read_text(encoding="utf-8"):
+        parser.error("Replace the welcome page with the demo page shell during setup "
+                     "before updating personal metadata and feeds. See README.md.")
+
     config = read_json(PROJECT_ROOT / "config.json")
     posts = read_json(PROJECT_ROOT / "posts.json")
 

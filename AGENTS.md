@@ -10,15 +10,16 @@ Treat the current code as authoritative. Historical workflows described in Git h
 
 ## Architecture
 
-- `index.html` is the main page shell. Keep the profile, posts, and footer mount points used by `script.js`.
+- Root `index.html` initially contains a static welcome page marked by `<meta name="novanet-page" content="welcome">`. Keep that upstream placeholder and its self-contained styles unchanged after its first release. Owners replace it during explicit setup with the site-owned shell from `demo/index.html`. Keep that shell's profile, posts, and footer mounts and marked head metadata. Compatible releases preserve the shell contract; required HTML changes need a breaking release and migration instructions.
 - `style.css` contains shared layout and visual styles. Theme values supplied by config are exposed through CSS custom properties.
 - `script.js` loads config and posts, applies runtime theme settings, and renders feed/detail views.
-- `config.json` contains site metadata, profile data, asset paths, feature flags, labels, and theme settings.
-- `posts.json` is the canonical post data.
-- `config_sandbox.json` and `sandbox.html` provide an alternate visual configuration using the same posts, renderer, and stylesheet.
-- `assets/` contains profile and favicon assets, post media, link-preview images, video posters, and vendored OpenMoji SVGs.
+- Root `config.json` and `posts.json` are personal files added and tracked in each site's fork. NovaNet's examples live in `demo/`; never introduce upstream files at personal paths.
+- `demo/config_alternate.json` and `demo/alternate.html` show a second example design using the same demo posts, shared renderer, and stylesheet. Its static head is maintained with its config; both demos link to the default demo's feeds. Personal sites use one `config.json`; configuration previews belong in clients.
+- `assets/openmoji/` contains shared vendored SVGs. Icons resolve relative to `script.js` so subfolder pages work. Personal media should use `assets/site/`; existing other paths outside shared directories remain supported. Demo media lives in `demo/assets/site/`, including retained unused media pending a separate audit.
 - `scripts/update-site.py` applies config values to static page metadata and regenerates RSS and JSON Feed output in `feeds/`.
-- `.github/workflows/update-site.yml` runs the updater after relevant changes and commits generated metadata/feed updates.
+- `.github/workflows/update-site.yml` runs the updater after relevant changes and commits generated metadata/feed updates. It refreshes demo output and also a personal root site when its three source files exist. This is an optional maintenance convenience, not a hosting or client dependency.
+
+A fresh fork shows the welcome page at the root, with links to setup and the demos. Root config, posts, personal HTML, feeds, and personal assets are site-owned and committed in the owner's repository, not ignored by Git. Clients must recognise the welcome marker and offer explicit setup; it is not a personal renderer shell. See [UPDATING.md](UPDATING.md) for ownership, setup migration, and update contracts.
 
 The production site has no application server, database, framework, npm dependency, or required JavaScript build step. It must remain deployable as static files.
 
@@ -60,7 +61,7 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 - Put link-preview and video-poster metadata directly in the relevant content block in `posts.json`.
 - Keep site and visual choices configurable where practical. Use `config.json` and existing CSS custom properties before hard-coding deployment-specific values.
 - Keep configurable settings discoverable in the sample configs and README. JSON files cannot contain comments; explain settings in the README and use brief section comments to orient readers in the source.
-- Keep the sandbox on the shared renderer and stylesheet so it exercises real configuration behavior.
+- Keep both demos on the shared renderer and stylesheet so they show real configuration behaviour. Navigation must stay on the current demo page.
 - Preserve HTML escaping and the allowlist for Markdown link protocols. Post text supports only the project's lightweight inline Markdown, not arbitrary HTML.
 - If the post schema changes, update the browser renderer, feed generator, README examples, and external-tooling contract together.
 - OpenMoji files are vendored so browsers do not need to fetch icons at runtime. Keep visible OpenMoji attribution whenever `features.openmoji` is enabled.
@@ -73,7 +74,9 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 
 `VERSION` is the NovaNet implementation version. The client specification uses the same release version; each annotated `vX.Y.Z` tag preserves the implementation and specification together. Keep `VERSION`, the spec heading/version declaration, README release reference, and changelog aligned when preparing a release. Do not change a released tag or bump the implementation version for ordinary post/config edits.
 
-Before `1.0.0`, use patch releases for compatible fixes and documentation clarifications, and minor releases for features or contract changes. Document breaking changes and migration steps explicitly in `CHANGELOG.md`. Changes on `main` after a release are unreleased until the next version is prepared and tagged; they do not amend the tagged specification. Client apps use their own versions and declare the NovaNet releases they support.
+Before `1.0.0`, use patch releases for compatible fixes and documentation clarifications, and minor releases for features or contract changes. After `1.0.0`, breaking contracts require a major release. Document required HTML changes, data migrations, and output regeneration explicitly in `CHANGELOG.md`. Client apps use their own versions and declare the NovaNet releases they support.
+
+GitHub Sync fork is the recommended update path and follows `main`. Develop shared changes on branches, then merge completed, validated releases to `main` with aligned version files and an annotated tag. Preserve merge ancestry when integrating updates into sites. Do not publish intermediate product commits to `main`. Git is required for this update workflow, not for ordinary client file editing or static hosting. Before releasing, exercise the merge on a personalised descendant repository, preserving custom HTML and site data. The v0.1.0-to-v0.2.0 layout change requires the one-time reviewed migration in UPDATING.md.
 
 ### Local Checks
 
@@ -89,13 +92,15 @@ After changing `config.json` or `posts.json`, run:
 python3 scripts/update-site.py
 ```
 
+In the NovaNet product checkout, update examples instead with `python3 scripts/update-site.py --site-dir demo` and preview `/demo/index.html`. Personal root files must stay absent from the upstream release tree; the fixed welcome page is the single exception. For setup and fork/update validation, use a temporary copy outside the product checkout.
+
 Before handing off a change:
 
 1. Confirm edited JSON parses successfully.
 2. Run `scripts/update-site.py` when its inputs or feed behavior changed and inspect the generated diff.
 3. Check Python syntax when the updater changed.
 4. If Node happens to be installed, `node --check script.js` is a useful optional syntax check; Node is not a project requirement.
-5. Smoke-test the main feed and relevant detail, filtering, pagination, media, responsive, and sandbox behavior in a browser, proportional to the change.
+5. Smoke-test the main feed and relevant detail, filtering, pagination, media, responsive, and alternate-demo behaviour in a browser, proportional to the change.
 6. Confirm referenced local media exists and check `git status` for accidental generated or unrelated changes.
 
 There is currently no automated test suite or in-repository post schema validator. Do not imply that automated coverage exists.
