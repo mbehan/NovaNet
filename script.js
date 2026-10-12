@@ -16,7 +16,6 @@ const defaultConfig = {
   profile: {
     name: "",
     handle: "@you",
-    kicker: "",
     bio: "",
     photoAlt: "Profile photo",
     location: "",
@@ -58,7 +57,7 @@ const defaultConfig = {
     fontSizes: {
       base: "20px",
       baseMobile: "18px",
-      kicker: "0.78rem",
+      feedLabel: "0.78rem",
       profileHeading: "clamp(2.2rem, 3.7vw, 3.2rem)",
       profileHeadingMobile: "clamp(2.1rem, 11vw, 3.6rem)",
       feedHeading: "clamp(2.2rem, 6vw, 4.5rem)",
@@ -244,7 +243,7 @@ function applyTheme(theme) {
     "--font-family": theme.fontFamily,
     "--font-size-base": fontSizes.base,
     "--font-size-base-mobile": fontSizes.baseMobile,
-    "--font-size-kicker": fontSizes.kicker,
+    "--font-size-feed-label": fontSizes.feedLabel,
     "--font-size-profile-heading": fontSizes.profileHeading,
     "--font-size-profile-heading-mobile": fontSizes.profileHeadingMobile,
     "--font-size-feed-heading": fontSizes.feedHeading,
@@ -285,14 +284,13 @@ function renderProfile(config) {
   const photo = config.assets.profilePhoto
     ? `<img class="profile-photo" alt="${escapeHtml(profile.photoAlt || "")}" src="${escapeHtml(config.assets.profilePhoto)}">`
     : "";
-  const kicker = profile.kicker ? `<p class="profile-kicker">${escapeHtml(profile.kicker)}</p>` : "";
   const heading = profile.handle || profile.name
     ? `<h1>${escapeHtml(profile.handle || profile.name)}</h1>`
     : "";
   const bio = profile.bio ? `<p>${inlineMarkdownHtml(profile.bio)}</p>` : "";
   const details = profileDetailsTemplate(profile);
 
-  profileElement.innerHTML = `${photo}${kicker}${heading}${bio}${details}`;
+  profileElement.innerHTML = `${photo}${heading}${bio}${details}`;
 }
 
 function profileDetailsTemplate(profile) {

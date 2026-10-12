@@ -33,13 +33,13 @@ Start with `config.json`. That is where most of the personality lives:
 | Section | What goes here |
 | --- | --- |
 | `site` | Your title, description, public URL, and language. Set `url` to the address visitors use, including any repository path. |
-| `profile` | Your name, handle, bio, location, and links. The handle takes priority in the visible heading; the name is used in feeds. |
+| `profile` | Your name, optional handle, bio, location, and links. The handle appears in the heading and on posts; leave it empty to use your name there instead. Feeds use your name, falling back to the handle if no name is supplied. |
 | `assets` | Paths to your profile photo and favicons. Upload your files first, then use a path such as `assets/profile.jpg`. |
 | `features` | `true` or `false` switches for emoji artwork, post emoji and handles, filtering, and hover effects. |
 | `theme` | Fonts, colours, type sizes, rounded corners, and the `postColors` list. A list with one colour gives every post the same background. |
 | `labels` | Common interface wording, including the thread and code-wrap controls. |
 
-For example, `theme.fontSizes.code` changes snippet text, and `theme.radii.card` changes card corners. Sizes accept CSS values such as `"18px"` or `"0.85rem"`; copy an existing value as a starting point. Use `"0"` for square corners. Feature switches use `true` and `false` without quotes.
+For example, `theme.fontSizes.code` changes snippet text, `theme.fontSizes.feedLabel` sizes the "latest posts" label, and `theme.radii.card` changes card corners. Sizes accept CSS values such as `"18px"` or `"0.85rem"`; copy an existing value as a starting point. Use `"0"` for square corners. Feature switches use `true` and `false` without quotes.
 
 `theme.fontFamily` names the font; `theme.fontStylesheet` can load a web font. Leave the stylesheet empty for fonts already on the visitor's device.
 

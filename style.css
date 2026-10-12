@@ -29,7 +29,7 @@
   --font-family: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-size-base: 20px;
   --font-size-base-mobile: 18px;
-  --font-size-kicker: 0.78rem;
+  --font-size-feed-label: 0.78rem;
   --font-size-profile-heading: clamp(2.2rem, 3.7vw, 3.2rem);
   --font-size-profile-heading-mobile: clamp(2.1rem, 11vw, 3.6rem);
   --font-size-feed-heading: clamp(2.2rem, 6vw, 4.5rem);
@@ -106,11 +106,10 @@ a {
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.26);
 }
 
-.profile-kicker,
 .eyebrow {
   margin: 0;
   color: var(--muted);
-  font-size: var(--font-size-kicker);
+  font-size: var(--font-size-feed-label);
   font-weight: 900;
   letter-spacing: 0.11em;
   text-transform: uppercase;

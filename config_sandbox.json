@@ -8,7 +8,6 @@
   "profile": {
     "name": "Michael",
     "handle": "@michael",
-    "kicker": "Notes by Michael",
     "bio": "Short updates from a configurable personal website.",
     "photoAlt": "Profile photo",
     "location": "The Internet",
@@ -66,7 +65,7 @@
     "fontSizes": {
       "base": "18px",
       "baseMobile": "16px",
-      "kicker": "0.72rem",
+      "feedLabel": "0.72rem",
       "profileHeading": "2rem",
       "profileHeadingMobile": "2.35rem",
       "feedHeading": "2.75rem",
