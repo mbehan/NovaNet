@@ -43,10 +43,10 @@ Start with a clean working tree, then:
 ```sh
 git fetch upstream --tags
 git switch -c update-novanet
-git merge --no-ff --no-commit v0.3.0
+git merge --no-ff --no-commit v0.3.1
 ```
 
-Use the release you want in place of `v0.2.0`; it must have been published and tagged. Resolve conflicts and complete the release's instructions before committing. Keep the merge commit when integrating the update branch so future updates retain NovaNet ancestry. An archive or template-created repository without that history needs an explicit initial migration rather than this normal merge recipe.
+Use the release you want in place of `v0.3.1`; it must have been published and tagged. Resolve conflicts and complete the release's instructions before committing. Keep the merge commit when integrating the update branch so future updates retain NovaNet ancestry. An archive or template-created repository without that history needs an explicit initial migration rather than this normal merge recipe.
 
 ## HTML Compatibility
 
@@ -63,7 +63,7 @@ Owners apply required shell changes to their own HTML. Clients must not replace 
 
 ## Bringing An Existing Site To NovaNet
 
-For a site with unrelated history, such as the older mbehan.com deployment, start a new branch based on a NovaNet release and follow the [setup guide](MANUAL_EDITING.md#setup), importing compatible config, posts, and personal assets. Prepare metadata and feeds, then preview the completed site. Retain the old site history separately; replacing a deployment branch is a separate, explicit step.
+For a site with unrelated history, start a new branch based on a NovaNet release and follow the [setup guide](MANUAL_EDITING.md#setup), importing compatible config, posts, and personal assets. Prepare metadata and feeds, then preview the completed site. Retain the old site history separately; replacing a deployment branch is a separate, explicit step.
 
 ## Preparing NovaNet Releases
 
@@ -75,11 +75,11 @@ The default process for a release containing several changes is:
 
 1. Create a release branch from `main`, for example `release/0.3.0`, or use the existing branch for that release. It holds the combined work until publication.
 2. Develop small, related changes directly on the release branch. Use separate feature branches for substantial or independent changes, concurrent work, separate review, or features that might be postponed. Merge each completed feature into the release branch. Branch dependent features from the release branch containing their prerequisites; independent features can start from `main`.
-3. Validate the combined release, including interactions between features and an update into a personalised descendant repository. Once the scope is settled, choose the version for the combined changes and align `site/VERSION`, the client specification's heading/version declaration, the README release reference, and the changelog. Before `1.0.0`, any new feature or contract change requires a minor release; a release containing only compatible fixes and documentation clarifications uses a patch release.
+3. Validate the combined release, including interactions between features and an update into a temporary personalised descendant fixture. Once the scope is settled, choose the version for the combined changes and align `site/VERSION`, the client specification's heading/version declaration, the README release reference, and the changelog. Before `1.0.0`, any new feature or contract change requires a minor release; a release containing only compatible fixes and documentation clarifications uses a patch release.
 4. Merge the completed release branch into `main` and create an annotated `vX.Y.Z` tag on the resulting release commit. Keep released tags fixed.
 
 Separate branches per feature are optional. For a small release developed sequentially, one development branch can serve as the release branch; no additional integration branch is required. Features intended for a later release stay outside the current release branch.
 
-Every release states whether existing HTML needs changes, whether data needs migration, and whether generated output needs refreshing. Validate an update against a personalised repository retaining NovaNet history, checking that Sync fork's equivalent merge preserves personal files and that the completed static site works. Include customised HTML in that check.
+Every release states whether existing HTML needs changes, whether data needs migration, and whether generated output needs refreshing. Build a temporary personalised repository from a NovaNet release, using fictional settings, posts, media, and customised HTML while retaining NovaNet history. Validate that Sync fork's equivalent merge preserves those personal files and that the completed static site works. Keep actual consumer repositories and deployments separate from product release validation.
 
 The current updater remains a temporary manual convenience until clients implement metadata/feed generation. Refresh demo output locally with `python3 scripts/update-site.py --site-dir demo` and review it before merging a release. Hosting setup and publishing belong to the chosen host or external tooling, outside the client file-editing contract.

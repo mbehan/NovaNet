@@ -1,8 +1,8 @@
-# NovaNet 0.3.0 Client Application Specification
+# NovaNet 0.3.1 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.3.0`, for NovaNet `v0.3.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.3.1`, for NovaNet `v0.3.1`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -39,7 +39,7 @@ Creating a separate website or complete export MUST include its shell, renderer,
 
 ## 2. Opening A Site's Files
 
-Clients MUST work with a chosen website root directory or equivalent complete set of site files. The files may come from a local folder, an imported archive, or another file source. How files are obtained is outside scope. Clients MUST NOT assume a Git repository, a particular hosting service, or `https://mbehan.com` as the public URL.
+Clients MUST work with a chosen website root directory or equivalent complete set of site files. The files may come from a local folder, an imported archive, or another file source. How files are obtained is outside scope. Clients MUST NOT assume a Git repository, a particular hosting service, or a fixed public URL.
 
 Before editing, clients MUST load the site's current `posts.json` and `config.json` and check that they are a JSON array and object respectively. They MUST retain a baseline of the loaded data so edits can preserve unrelated content. An empty post array is valid. Missing or unreadable files MUST produce a useful error rather than silently replacing a site with starter data. Creating a new site is a separate, explicit operation.
 

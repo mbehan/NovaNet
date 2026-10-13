@@ -4,7 +4,7 @@
 
 NovaNet is a configurable static website for publishing a personal short-post feed on a site the user controls. The `main` branch of the NovaNet repository is the product and the source of truth for all shared development.
 
-The mbehan.com repository is a personal deployment based on NovaNet v0.2.0, with its configuration, posts, feeds, and media in `site/`. Its `main` retains NovaNet ancestry; the previous implementation is archived separately. Do not implement shared product features only in that repository. Shared fixes belong in NovaNet first and are adopted through upstream updates.
+Consumer sites are independent projects. Shared product features and fixes are developed in NovaNet; each consumer chooses when to adopt published releases through the documented update process.
 
 Treat the current code as authoritative. Historical workflows described in Git history or old conversations may have been deliberately removed.
 
@@ -88,7 +88,7 @@ Use [Preparing NovaNet Releases](UPDATING.md#preparing-novanet-releases) as the 
 
 Before `1.0.0`, use patch releases for compatible fixes and documentation clarifications, and minor releases for features or contract changes. After `1.0.0`, breaking contracts require a major release. Document required HTML changes, data migrations, and output regeneration explicitly in `CHANGELOG.md`. Client apps use their own versions and declare the NovaNet releases they support.
 
-GitHub Sync fork is the recommended update path and follows `main`. Develop shared changes on branches, then merge completed, validated releases to `main` with aligned version files and an annotated tag. Preserve merge ancestry when integrating updates into sites. Do not publish intermediate product commits to `main`. Git is required for this update workflow, not for ordinary client file editing or static hosting. Before releasing, exercise the merge on a personalised descendant repository, preserving custom HTML and site data.
+GitHub Sync fork is the recommended update path and follows `main`. Develop shared changes on branches, then merge completed, validated releases to `main` with aligned version files and an annotated tag. Preserve merge ancestry when integrating updates into sites. Do not publish intermediate product commits to `main`. Git is required for this update workflow, not for ordinary client file editing or static hosting. Before releasing, exercise the merge on a temporary personalised descendant fixture, preserving custom HTML and site data. Build the fixture from a NovaNet release and fictional settings, posts, and media. Consumer repositories and deployments remain outside NovaNet's maintenance and release work.
 
 ### Local Checks
 

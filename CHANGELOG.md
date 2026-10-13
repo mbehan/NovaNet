@@ -2,6 +2,12 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.3.1 — 13 October 2026
+
+- Remove deployment-specific references and guidance. Treat consumer sites as independent projects using the standard update paths; build product release fixtures from NovaNet releases and fictional site data.
+
+**Updating:** Documentation-only patch. No required HTML changes, post/config data migrations, or feed regeneration.
+
 ## 0.3.0 — 13 October 2026
 
 - Remove the demo-maintenance and GitHub Pages publishing Actions. Demo output is prepared and reviewed locally; hosting setup and publishing belong to external tooling or the chosen host.
