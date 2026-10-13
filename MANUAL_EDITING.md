@@ -63,15 +63,9 @@ This updates static page metadata, fonts, favicons, and both feeds. Save and pub
 
 Publish the **contents of `site/`** as your website root. On a host with a publish-directory setting, choose `site`; leave the build command empty. For an upload-based host, upload that folder's contents.
 
-To publish with GitHub Pages:
+Configure hosting and publishing through your host or external tooling, including any GitHub Pages integration. NovaNet supplies the completed website files; hosting integrations belong outside this repository.
 
-1. In your fork, open **Settings → Pages** and select **GitHub Actions** as the source.
-2. Enable Actions in your fork if needed.
-3. Push completed changes to `main`, or run **Publish site to GitHub Pages** from the Actions tab.
-
-The [included workflow](.github/workflows/deploy-pages.yml) uploads only `site/` and publishes it without processing the files. GitHub Pages' branch-publishing option accepts only the repository root or `/docs`, so use the workflow for this layout. See [GitHub's publishing-source guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-
-Use your public URL in config; the folder name `site` is not automatically part of that address. On GitHub Pages, it is usually `https://your-username.github.io/your-repository/`, or your configured custom domain.
+Use your public URL in config, including any hosting subpath; the folder name `site` is not automatically part of that address.
 
 ## Previewing
 

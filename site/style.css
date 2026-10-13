@@ -30,8 +30,8 @@
   --font-size-base: 20px;
   --font-size-base-mobile: 18px;
   --font-size-feed-label: 0.78rem;
-  --font-size-profile-heading: clamp(2.2rem, 3.7vw, 3.2rem);
-  --font-size-profile-heading-mobile: clamp(2.1rem, 11vw, 3.6rem);
+  --font-size-profile-heading: 2.2rem;
+  --font-size-profile-heading-mobile: 2.2rem;
   --font-size-feed-heading: clamp(2.2rem, 6vw, 4.5rem);
   --font-size-profile-body: 1.15rem;
   --font-size-control: 1rem;
@@ -76,12 +76,20 @@ a {
   font: inherit;
 }
 
+.page-shell,
+.site-footer {
+  /* Fit the desktop sidebar to a 220px photo, plus its padding and border. */
+  --profile-padding: clamp(1.1rem, 3vw, 1.5rem);
+  --profile-width: calc(220px + 2 * var(--profile-padding) + 2px);
+  --page-gap: clamp(1.25rem, 3vw, 3rem);
+  width: min(calc(var(--profile-width) + 760px + var(--page-gap)), calc(100% - 2rem));
+  margin: 0 auto;
+}
+
 .page-shell {
   display: grid;
-  grid-template-columns: minmax(260px, 340px) minmax(0, 760px);
-  gap: clamp(1.25rem, 3vw, 3rem);
-  width: min(1180px, calc(100% - 2rem));
-  margin: 0 auto;
+  grid-template-columns: var(--profile-width) minmax(0, 760px);
+  gap: var(--page-gap);
   padding: clamp(1rem, 3vw, 3rem) 0 2rem;
   align-items: start;
 }
@@ -91,7 +99,7 @@ a {
   top: 2rem;
   display: grid;
   gap: 1rem;
-  padding: clamp(1.1rem, 3vw, 1.5rem);
+  padding: var(--profile-padding);
   background: var(--profile-panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -99,11 +107,17 @@ a {
 }
 
 .profile-photo {
-  width: min(100%, 220px);
+  width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: var(--profile-photo-radius);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.26);
+}
+
+.profile-content {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
 }
 
 .eyebrow {
@@ -117,11 +131,16 @@ a {
 
 .profile-card h1 {
   margin: 0;
+  min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
-  font-size: var(--font-size-profile-heading);
+  font-size: min(var(--font-size-profile-heading), 2.2rem);
   line-height: 0.92;
   letter-spacing: 0;
+}
+
+.profile-card .profile-heading-single-line {
+  white-space: nowrap;
 }
 
 .feed-heading h2 {
@@ -998,17 +1017,42 @@ a {
 }
 
 .site-footer {
-  width: min(1180px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 0 0 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 2rem;
+  padding: 1.25rem 0 2rem;
+  border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: var(--font-size-footer);
   font-weight: 600;
 }
 
 .site-footer a {
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+
+.site-footer a:hover {
   color: var(--accent);
-  font-weight: 800;
+  text-decoration-color: currentColor;
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.footer-feed-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.footer-attribution {
+  margin: 0;
 }
 
 .site-footer:empty {
@@ -1024,17 +1068,16 @@ a {
 
   .profile-card {
     position: static;
-    grid-template-columns: 7rem minmax(0, 1fr);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
   }
 
-  .profile-photo {
-    width: 7rem;
-    grid-row: span 4;
+  .profile-card-with-photo {
+    grid-template-columns: clamp(4.5rem, 20vw, 7rem) minmax(0, 1fr);
   }
 
   .profile-card h1 {
-    font-size: var(--font-size-profile-heading-mobile);
+    font-size: min(var(--font-size-profile-heading-mobile), 2.2rem);
   }
 
   .profile-card p {
@@ -1045,15 +1088,6 @@ a {
 @media (max-width: 560px) {
   body {
     font-size: var(--font-size-base-mobile);
-  }
-
-  .profile-card {
-    grid-template-columns: 1fr;
-  }
-
-  .profile-photo {
-    grid-row: auto;
-    width: 8rem;
   }
 
   .post {

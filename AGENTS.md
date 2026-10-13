@@ -10,7 +10,7 @@ Treat the current code as authoritative. Historical workflows described in Git h
 
 ## Architecture
 
-- `site/` is the complete deployable website. Publish its contents as the website root; repository docs, scripts, workflows, and demos are not part of the deployment.
+- `site/` is the complete deployable website. Publish its contents as the website root; repository docs, scripts, and demos are not part of the deployment.
 - Root `index.html` is a static, self-contained welcome page for people opening or accidentally hosting the repository root. Keep its links to the real site, both demos, and setup guidance. It does not load config/posts and is not the site-owned shell or part of the normal deployment.
 - `site/index.html` is the site-owned shell. Preserve its profile, posts, and footer mounts and marked head metadata. Keep the initial shell fixed upstream after this layout is released; required shell-contract changes need breaking releases and instructions for custom HTML.
 - `site/style.css` contains shared layout and styles. Config exposes theme values through CSS custom properties.
@@ -20,8 +20,8 @@ Treat the current code as authoritative. Historical workflows described in Git h
 - `demo/index.html` and `demo/alternate.html` use configs and posts in `demo/`, linking the single shared renderer and stylesheet in `site/`. The alternate head is maintained with `demo/config_alternate.json`; both demos link the default demo's feeds. Personal sites use one config; previews of proposed settings belong in clients.
 - `site/assets/openmoji/` contains shared vendored SVGs. Icons resolve relative to `script.js`, supporting demos and subpath hosting. Personal media uses website-relative paths such as `assets/site/photo.jpg`, stored at repository `site/assets/site/photo.jpg`. Demo assets, including retained unused media pending an audit, stay in `demo/assets/site/`.
 - `scripts/update-site.py` refreshes metadata and feeds in `site/` by default; `--site-dir` selects another website directory such as `demo/` or a temporary fixture.
-- `.github/workflows/update-site.yml` maintains only demo metadata and feeds. It must not regenerate the initial personal files upstream.
-- `.github/workflows/deploy-pages.yml` optionally publishes the completed `site/` to GitHub Pages. It uploads files as-is, without a generator or build; clients or manual editors prepare all output first. Other static hosts can serve the folder directly.
+- Demo metadata and feeds are refreshed locally with `python3 scripts/update-site.py --site-dir demo` and reviewed before release. Do not regenerate the initial personal files upstream.
+- Hosting setup and publishing, including GitHub Pages integration, belong to external tooling or the chosen host. NovaNet supplies no GitHub Actions workflows. Clients or manual editors prepare all output before the completed contents of `site/` are published.
 
 A fork is ready to personalise in `site/`: no file copying, welcome-page replacement, or path rewriting is needed. File contracts use paths relative to the website folder, not the repository root. See [UPDATING.md](UPDATING.md) for ownership and update contracts.
 
@@ -64,6 +64,7 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 - Syntax token generation belongs in the companion app or another external posting tool. The client spec covers language/highlighter selection, token mapping, source preservation, regeneration after edits, and plain-code fallback. NovaNet only validates and displays supplied tokens; do not restore the old Node/Swift generator or a separate snippet manifest.
 - Put link-preview and video-poster metadata directly in the relevant content block in `posts.json`.
 - Keep site and visual choices configurable where practical. Use `config.json` and existing CSS custom properties before hard-coding deployment-specific values.
+- Links to the website's RSS and JSON feeds remain configured in `profile.links` but render as text links in the footer. Other profile links and the location badge stay in the sidebar. Preserve configured feed labels, URLs, and order, and retain visible OpenMoji attribution when enabled.
 - Keep the README concise and approachable, with the companion iOS app as the intended posting workflow. Describe planned app behaviour as planned until available. Keep hand-editing and script instructions in [MANUAL_EDITING.md](MANUAL_EDITING.md), and detailed file contracts in the client specification. Keep settings discoverable in site/demo configs and use brief section comments to orient readers in the source; JSON cannot contain comments.
 - Keep both demos on the shared renderer and stylesheet so they show real configuration behaviour. Navigation must stay on the current demo page.
 - Preserve HTML escaping and the allowlist for Markdown link protocols. Post text supports only the project's lightweight inline Markdown, not arbitrary HTML.
@@ -74,6 +75,12 @@ Threads group before filtering and pagination and count as one feed item. Any pi
 - Preserve the README's light, concise voice and its existing Irish/British spelling style.
 
 ## Development And Validation
+
+### Before Starting New Features
+
+Before making any file edits for a new feature, prompt the user to decide whether it is a standalone release or part of a larger release, and whether to use an existing release branch, create a release branch, or work on a separate feature branch. Read-only inspection is allowed first so the prompt can include a useful recommendation. Wait for the user's decision before editing files anywhere or creating/switching branches for that feature; silence does not settle the choice. If the user has already explicitly agreed the release scope and branch arrangement for that feature in the current conversation, follow that decision without asking again.
+
+Use [Preparing NovaNet Releases](UPDATING.md#preparing-novanet-releases) as the default process: combine planned changes on one release branch, with separate feature branches optional for substantial, independent, concurrent, or separately reviewed work. A single development branch can serve as the release branch for a small release. Only completed, validated releases reach `main`.
 
 ### Release Versioning
 

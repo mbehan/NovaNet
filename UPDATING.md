@@ -7,13 +7,13 @@ Fork NovaNet, personalise `site/`, and take updates when you want them. Publish 
 | Files | Owner and update behaviour |
 | --- | --- |
 | `site/script.js`, `site/style.css`, `site/assets/openmoji/` | Shared implementation. Sync fork brings in changes; custom edits may need conflict resolution. |
-| `site/VERSION`, root welcome `index.html`, product docs, `demo/`, maintenance and optional hosting workflows | Shared release files. Examples change without changing personal content. |
+| `site/VERSION`, root welcome `index.html`, product docs, `demo/`, `scripts/update-site.py` | Shared release files. Examples change without changing personal content. |
 | `site/index.html` | Your page shell, initially supplied by NovaNet. Keep its upstream baseline fixed after release; clients preserve your custom markup. |
 | `site/config.json`, `site/posts.json`, `site/feeds/` | Your settings, ordered posts, and generated output. NovaNet supplies initial files with an empty feed, then leaves them fixed upstream. |
 | `site/assets/site/` and other personal media outside shared icons | Your site. NovaNet must not add or change files at personal paths after release. |
 | `site/CNAME` and other host-specific files or personal pages | Optional personal files. Preserve them during updates. |
 
-All files remain tracked in your fork. No copying or path editing is needed during setup. Changing posts or config does not change `site/VERSION`. A complete website export contains the contents of `site/`; it does not need the surrounding docs, tools, workflows, or demos.
+All files remain tracked in your fork. No copying or path editing is needed during setup. Changing posts or config does not change `site/VERSION`. A complete website export contains the contents of `site/`; it does not need the surrounding docs, tools, or demos.
 
 Keeping initial personal files fixed is an upstream maintenance rule. Do not regenerate the initial feeds, refresh the supplied profile photo, add settings to the initial config, or revise the initial shell in ordinary releases. Evolve sample data and alternate designs in `demo/`, and optional setting defaults in shared code. Required changes need explicit release instructions for owners or clients rather than overwriting personal files.
 
@@ -23,7 +23,7 @@ Clients update managed metadata, font and favicon links in the site's existing H
 
 1. Save and commit your work. Read the changes since the `site/VERSION` you currently use in [CHANGELOG.md](CHANGELOG.md), including any HTML changes, data migrations, or feed regeneration requirements. If working locally, push your changes and bring the GitHub branch up to date first.
 2. In your fork on GitHub, choose **Sync fork > Update branch**. This adopts upstream `main`, not an individual release tag. If GitHub reports conflicts, resolve them through its pull-request workflow or work locally; preserve your personal changes.
-3. Complete any required migration or regeneration before publishing. A conforming client prepares the final static files; the current optional helper is `python3 scripts/update-site.py`. The website needs no generator during deployment. The optional Pages workflow uploads the completed `site/` as-is.
+3. Complete any required migration or regeneration before publishing. A conforming client prepares the final static files; the current optional helper is `python3 scripts/update-site.py`. The website needs no generator during deployment. Your host or external publishing tool publishes the completed contents of `site/`.
 4. Preview the feed, relevant details, media, and layout. Commit any required follow-up files, then publish as usual.
 
 Compatible renderer or style fixes may need no additional steps. A release changing generated feed behaviour requires regenerating both feeds even if `posts.json` is unchanged. A new optional setting should work through defaults until you choose to configure it.
@@ -43,7 +43,7 @@ Start with a clean working tree, then:
 ```sh
 git fetch upstream --tags
 git switch -c update-novanet
-git merge --no-ff --no-commit v0.2.0
+git merge --no-ff --no-commit v0.3.0
 ```
 
 Use the release you want in place of `v0.2.0`; it must have been published and tagged. Resolve conflicts and complete the release's instructions before committing. Keep the merge commit when integrating the update branch so future updates retain NovaNet ancestry. An archive or template-created repository without that history needs an explicit initial migration rather than this normal merge recipe.
@@ -67,8 +67,19 @@ For a site with unrelated history, such as the older mbehan.com deployment, star
 
 ## Preparing NovaNet Releases
 
-Shared work is developed and reviewed on branches. Merge completed, validated releases into `main`; avoid publishing intermediate implementation commits there. Update `site/VERSION`, the client spec, README and changelog together, and annotate the release tag. Keep released tags fixed.
+GitHub's Sync fork follows `main`, so keep work for an unfinished release on development branches. Only merge the completed, validated release into `main`, so site owners receive the combined changes together.
+
+Before starting a new feature, agree whether it is a standalone release or part of a larger release, and which branch will hold it. Agents must prompt for that decision before making any file edits for the feature, unless the arrangement has already been explicitly agreed in the current conversation.
+
+The default process for a release containing several changes is:
+
+1. Create a release branch from `main`, for example `release/0.3.0`, or use the existing branch for that release. It holds the combined work until publication.
+2. Develop small, related changes directly on the release branch. Use separate feature branches for substantial or independent changes, concurrent work, separate review, or features that might be postponed. Merge each completed feature into the release branch. Branch dependent features from the release branch containing their prerequisites; independent features can start from `main`.
+3. Validate the combined release, including interactions between features and an update into a personalised descendant repository. Once the scope is settled, choose the version for the combined changes and align `site/VERSION`, the client specification's heading/version declaration, the README release reference, and the changelog. Before `1.0.0`, any new feature or contract change requires a minor release; a release containing only compatible fixes and documentation clarifications uses a patch release.
+4. Merge the completed release branch into `main` and create an annotated `vX.Y.Z` tag on the resulting release commit. Keep released tags fixed.
+
+Separate branches per feature are optional. For a small release developed sequentially, one development branch can serve as the release branch; no additional integration branch is required. Features intended for a later release stay outside the current release branch.
 
 Every release states whether existing HTML needs changes, whether data needs migration, and whether generated output needs refreshing. Validate an update against a personalised repository retaining NovaNet history, checking that Sync fork's equivalent merge preserves personal files and that the completed static site works. Include customised HTML in that check.
 
-The current updater remains a temporary manual convenience until clients implement metadata/feed generation; the maintenance Action handles demos only. The optional GitHub Pages workflow publishes complete files without generating them. Other hosts can deploy `site/` directly. Neither workflow is part of the client file-editing contract.
+The current updater remains a temporary manual convenience until clients implement metadata/feed generation. Refresh demo output locally with `python3 scripts/update-site.py --site-dir demo` and review it before merging a release. Hosting setup and publishing belong to the chosen host or external tooling, outside the client file-editing contract.

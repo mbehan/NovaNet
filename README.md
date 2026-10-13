@@ -16,7 +16,7 @@ Everything your website needs lives in [site/](site/), with an empty feed ready 
 
 Opening the repository root shows a welcome page with links to your site, the demos, and setup guidance.
 
-For **GitHub Pages**, choose **Settings → Pages → GitHub Actions** and use the included publishing workflow. It uploads only `site/`, as-is. [Other static hosts work too](MANUAL_EDITING.md#publishing).
+Hosting setup and publishing are handled by your chosen host or external tooling. See the [manual guide](MANUAL_EDITING.md#publishing) for the folder to publish.
 
 ## Make It Your Own
 
@@ -51,7 +51,7 @@ Read [CHANGELOG.md](CHANGELOG.md), then use GitHub's **Sync fork → Update bran
 
 ## Versioning
 
-The current release is **0.2.0**, tagged as `v0.2.0`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together.
+The current release is **0.3.0**, tagged as `v0.3.0`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together.
 
 Before `1.0.0`, patches are compatible fixes and documentation changes; minor releases add features and may break contracts. After `1.0.0`, breaking changes require a major release. Release notes explain required changes, and released tags stay fixed. Keep `site/VERSION` unchanged when posting or editing your config.
 

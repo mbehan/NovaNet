@@ -1,8 +1,8 @@
-# NovaNet 0.2.0 Client Application Specification
+# NovaNet 0.3.0 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.2.0`, for NovaNet `v0.2.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.3.0`, for NovaNet `v0.3.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -245,6 +245,8 @@ Clients MUST explain name versus handle and allow using either identity. A name-
 
 Profile links MUST be editable, reorderable, and removable without affecting unrelated links. Clients SHOULD allow importing/replacing the profile photo and preparing the favicon variants externally. New assets follow section 7. Empty favicon paths mean no configured icon; generated favicon links do not use the browser's profile-photo fallback.
 
+Links to the website's `feeds/rss.xml` and `feeds/feed.json` appear as text links in the page footer, without their optional emoji. They remain configured in `profile.links`, retaining their labels, destinations, and relative order. The renderer recognises site-relative URLs and absolute URLs for those feeds at the configured public site URL or current preview URL. Other profile links stay in the sidebar alongside the location badge. Clients MUST NOT relocate feed-link data or add duplicate links to reproduce this presentation.
+
 ### 8.3 Feature Switches
 
 All values in `features` below MUST be JSON booleans. Turning a feature off MUST retain the related post data so it can be turned on again.
@@ -276,6 +278,10 @@ Clients MUST support editing the following current theme groups. They SHOULD off
 | `theme.postColors` | Ordered array of non-empty CSS colour strings. One colour gives a uniform card background. An empty array uses the renderer's single fallback colour, currently `#f8d66d`. |
 
 Clients MUST validate new values against their corresponding CSS property instead of accepting only hex colours or numeric sizes. They MUST NOT inject values as arbitrary stylesheet source. Values depending on custom CSS variables MAY need the owner's stylesheet to preview correctly. Some settings, such as `feedHeading`, style optional page markup and may have no visible effect in the current page shell.
+
+The sidebar's `profileHeading` and `profileHeadingMobile` sizes are upper bounds, capped at `2.2rem` by the shared stylesheet. Smaller configured sizes are honoured. An identity without whitespace stays on one line and reduces its font size further when necessary to fit the available width; identities with whitespace may wrap. Clients SHOULD reflect this behaviour in previews and MUST retain the complete identity text.
+
+When the profile card is above the feed on smaller screens, its photo stays on the left and its heading, bio, and details stay on the right, aligned to the top. The photo scales down on narrow screens. Without a profile photo, the text uses the full card width.
 
 Clients SHOULD check readable text/background contrast in previews and show main and small-screen layouts. They MUST NOT promise a per-post colour choice: card colours are selected by the website and remembered per browser session, with related colours derived for follow-ups. The snippet wrap state is also a reader interaction, not a theme or post setting.
 

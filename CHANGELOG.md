@@ -2,6 +2,18 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.3.0 — 13 October 2026
+
+- Remove the demo-maintenance and GitHub Pages publishing Actions. Demo output is prepared and reviewed locally; hosting setup and publishing belong to external tooling or the chosen host.
+- Document how to combine changes on a release branch, when separate feature branches help, and the agent requirement to agree release scope and branching before editing files for a new feature.
+- Narrow the desktop sidebar to the profile photo's width plus its existing padding and border, with the photo filling the inner width.
+- Cap profile headings at `2.2rem`. Identities without whitespace stay on one line and shrink further when needed to fit; smaller configured heading sizes remain supported.
+- Move configured RSS and JSON Feed links to a footer row of text links, with compact OpenMoji attribution. Keep the location badge and other profile links in the sidebar; existing config needs no migration.
+- Keep the mobile profile photo to the left of the handle, bio, and details at every width, with both columns aligned to the top. Scale the photo down on narrower screens; profiles without a photo use the full card width.
+- Label filtered counts as “post” or “posts” instead of “feed item” or “feed items”.
+
+**Updating:** Sites using the supplied Pages workflow need their own publishing integration before adopting this release. No required HTML changes, post/config data migrations, or feed regeneration. Feed links remain configured in `profile.links`; single-word profile headings now fit one line and heading sizes are capped at `2.2rem`. Refresh changed demo inputs locally with `python3 scripts/update-site.py --site-dir demo` during development.
+
 ## 0.2.0 — 12 October 2026
 
 - Put the complete deployable website in `site/`: page, shared renderer/styles, version, icons, initial config, empty posts/feeds, and profile/favicon assets. Forks personalise that folder and deploy its contents, without copying starter files or editing paths.
