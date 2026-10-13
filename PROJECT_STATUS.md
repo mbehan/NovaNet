@@ -58,6 +58,10 @@ Chrome smoke checks passed for default and alternate-design feed/detail views, r
 
 The source cleanup was checked against the previous renderer with ad hoc comparisons of mixed content, previews, tokens, emoji, pinning, threading, filtering, pagination, and details. Twenty desktop/mobile browser views retained their text, links, card sizes, controls, and site styles. Page metadata and both generated feeds stayed byte-for-byte identical, and browser checks passed for the shared mouse/keyboard navigation path.
 
+NovaNet 0.3.0 removes the supplied GitHub Actions workflows and documents release branches with optional feature branches. The desktop sidebar now fits the profile photo; mobile profiles keep the photo beside top-aligned text. Profile headings are capped at `2.2rem`, with single-word identities fitted to one line. Configured feed links appear as footer text links, and filtered counts use “post” or “posts”. No HTML or data migration or feed regeneration is required; owners using the removed Pages workflow need their own publishing integration.
+
+Release checks covered version alignment, all seven JSON files, local media and documentation references, HTML mounts, Python/JavaScript syntax, unchanged demo output after regeneration, and frozen initial personal files. A real Git merge into an isolated personalised descendant preserved 81 personal files byte-for-byte, including custom HTML and an owner hosting workflow. Nine combined Chrome checks covered both demos, filtering, thread details, and the personalised site's desktop/mobile feed, pagination, code detail, and subpath hosting; there were no runtime exceptions or horizontal overflow. Serving only the website returned 404 for repository docs, scripts, and demos. These were ad hoc checks, not an in-repository automated suite.
+
 ## Important Historical Decisions
 
 ### Static And Dependency-Light
