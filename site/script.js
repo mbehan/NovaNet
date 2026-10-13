@@ -58,8 +58,8 @@ const defaultConfig = {
       base: "20px",
       baseMobile: "18px",
       feedLabel: "0.78rem",
-      profileHeading: "clamp(2.2rem, 3.7vw, 3.2rem)",
-      profileHeadingMobile: "clamp(2.1rem, 11vw, 3.6rem)",
+      profileHeading: "2.2rem",
+      profileHeadingMobile: "2.2rem",
       feedHeading: "clamp(2.2rem, 6vw, 4.5rem)",
       profileBody: "1.15rem",
       control: "1rem",
@@ -132,6 +132,7 @@ const filterReturnPage = currentFilterReturnPage();
 
 postsElement.addEventListener("click", handlePostClick);
 postsElement.addEventListener("keydown", handlePostKeydown);
+window.addEventListener("resize", updateProfileHeadingSize);
 
 loadSiteData()
   .then((data) => {
@@ -289,16 +290,39 @@ function renderProfile(config) {
   const photo = config.assets.profilePhoto
     ? `<img class="profile-photo" alt="${escapeHtml(profile.photoAlt || "")}" src="${escapeHtml(config.assets.profilePhoto)}">`
     : "";
-  const heading = profile.handle || profile.name
-    ? `<h1>${escapeHtml(profile.handle || profile.name)}</h1>`
+  const identity = profile.handle || profile.name || "";
+  const headingClass = /\s/.test(identity) ? "" : ' class="profile-heading-single-line"';
+  const heading = identity
+    ? `<h1${headingClass}>${escapeHtml(identity)}</h1>`
     : "";
   const bio = profile.bio ? `<p>${inlineMarkdownHtml(profile.bio)}</p>` : "";
-  const details = profileDetailsTemplate(profile);
+  const details = profileDetailsTemplate(profile, config);
 
-  profileElement.innerHTML = `${photo}${heading}${bio}${details}`;
+  const content = `${heading}${bio}${details}`;
+  profileElement.classList.toggle("profile-card-with-photo", Boolean(photo));
+  profileElement.innerHTML = `${photo}${content ? `<div class="profile-content">${content}</div>` : ""}`;
+  updateProfileHeadingSize();
+  // An external font may change the width of the same handle after rendering.
+  document.fonts?.ready.then(updateProfileHeadingSize);
 }
 
-function profileDetailsTemplate(profile) {
+// Keep a single-word identity intact, reducing its size only when it cannot fit.
+function updateProfileHeadingSize() {
+  const heading = profileElement?.querySelector(".profile-heading-single-line");
+  if (!heading) {
+    return;
+  }
+
+  heading.style.removeProperty("font-size");
+  const availableWidth = heading.clientWidth;
+  const textWidth = heading.scrollWidth;
+  if (availableWidth > 0 && textWidth > availableWidth) {
+    const fontSize = parseFloat(getComputedStyle(heading).fontSize);
+    heading.style.fontSize = `${fontSize * availableWidth / textWidth}px`;
+  }
+}
+
+function profileDetailsTemplate(profile, config) {
   const rows = [];
 
   if (profile.location) {
@@ -308,6 +332,7 @@ function profileDetailsTemplate(profile) {
   const links = Array.isArray(profile.links) ? profile.links : [];
   const linkMarkup = links
     .filter((link) => link && link.url && link.label)
+    .filter((link) => !isFeedLink(link, config))
     .map((link) => {
       const icon = link.emoji ? `${uiEmojiTemplate(link.emoji, "")} ` : "";
       return `<a href="${escapeHtml(link.url)}">${icon}${escapeHtml(link.label)}</a>`;
@@ -323,14 +348,40 @@ function profileDetailsTemplate(profile) {
     : "";
 }
 
+// Recognise our feeds by URL, keeping their configured labels and destinations.
+function isFeedLink(link, config) {
+  try {
+    const url = new URL(link.url, document.baseURI);
+    const bases = [document.baseURI];
+    if (config.site.url) {
+      bases.push(`${config.site.url.replace(/\/+$/, "")}/`);
+    }
+    return bases.some((base) => ["feeds/rss.xml", "feeds/feed.json"].some((path) => {
+      const feedUrl = new URL(path, base);
+      return url.origin === feedUrl.origin && url.pathname === feedUrl.pathname;
+    }));
+  } catch {
+    return false;
+  }
+}
+
 function renderFooter(config) {
   if (!footerElement) {
     return;
   }
 
-  footerElement.innerHTML = config.features.openmoji
-    ? `All emojis designed by <a href="https://openmoji.org/">OpenMoji</a> - the open-source emoji and icon project. License: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.`
+  const links = Array.isArray(config.profile.links) ? config.profile.links : [];
+  const feedLinks = links
+    .filter((link) => link && link.url && link.label && isFeedLink(link, config))
+    .map((link) => `<a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a>`)
+    .join("");
+  const feeds = feedLinks
+    ? `<nav class="footer-feed-links" aria-label="Feeds">${feedLinks}</nav>`
     : "";
+  const attribution = config.features.openmoji
+    ? `<p class="footer-attribution">Emoji artwork by <a href="https://openmoji.org/">OpenMoji</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>`
+    : "";
+  footerElement.innerHTML = `${feeds}${attribution}`;
 }
 
 // Feed and detail cards share the same content templates.
@@ -687,7 +738,7 @@ function feedFilterTemplate(count) {
   const filterIcon = iconFilter || "";
   const filterLabel = emojiLabelForIcon(filterIcon) || "icon";
   const icon = inlineIconHtml(filterIcon);
-  const label = `${count} ${count === 1 ? "feed item" : "feed items"}`;
+  const label = `${count} ${count === 1 ? "post" : "posts"}`;
   const clearUrl = feedPageUrl(filterReturnPage, { includeFilter: false });
 
   return `

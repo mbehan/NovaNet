@@ -4,9 +4,9 @@
 
 NovaNet is a configurable static blog and short-post feed. Its goal is to offer the quick posting experience associated with social media while publishing to a website the user owns, without an algorithm, platform lock-in, database, or application server.
 
-The current release is **0.2.0**, preserved by its annotated `v0.2.0` tag, with a self-contained deployable `site/` and separate demos. The first versioned release remains available as `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
+The current release is **0.3.0**, preserved by its annotated `v0.3.0` tag, with a self-contained deployable `site/` and separate demos. Previous releases remain available as `v0.2.0` and `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
 
-The intended beginner workflow is to fork the repository, configure it, publish it with GitHub Pages, and post through the companion iOS app. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
+The intended beginner workflow is to fork the repository, configure it, publish the completed `site/` contents through a static host or external tooling, and post through the companion iOS app. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
 
 ## Repository Direction
 
@@ -38,7 +38,7 @@ NovaNet currently provides:
 - A complete deployable `site/` with shared code, version, icons, a standard page shell, initial config, empty posts/feeds, and profile/favicon assets. Forks personalise and publish that folder directly; no starter copying or path edits are needed. Initial personal files are kept fixed upstream after release to preserve fork updates. Demos remain outside deployment and use the shared code in `site/`; the alternate demonstrates a light Space Grotesk design with small corner radii.
 - Vendored OpenMoji SVGs for post, interface, and inline emoji, with CC BY-SA attribution in the rendered footer.
 - Untitled RSS and JSON Feed entries generated from `posts.json`.
-- A standard-library Python updater defaulting to `site/`, with `--site-dir` for other folders, and a maintenance Action for demo output only. An optional GitHub Pages workflow uploads and publishes `site/` without processing; other hosts can serve the completed folder directly.
+- A standard-library Python updater defaulting to `site/`, with `--site-dir` for other folders. Demo output is refreshed and reviewed locally. Hosting setup and publishing, including GitHub Pages integration, belong to external tooling or the chosen host; NovaNet supplies no GitHub Actions workflows.
 - A concise README centred on the intended companion iOS app workflow, configuration, and updates. Optional file setup, JSON editing, local previewing, and script use live in `MANUAL_EDITING.md`; app setup and posting instructions remain future work.
 - A versioned client application specification covering all six content-block types, post creation/editing/deletion, threads, configuration editing, external enrichment, and complete static-file preparation. Clients take over managed HTML metadata and feed generation, assuming no Action and the future removal of `update-site.py`. Operations finish when files are ready to preview or publish; authentication and publishing integrations are outside scope. It defines a default thread-deletion policy and permits explicit alternatives.
 
@@ -46,7 +46,7 @@ The NovaNet demos share nine generic posts covering all six content-block types,
 
 The deployment boundary is `site/`. Docs, tools, demos, and retained unused demo media remain outside it. Clients select that website directory (or an exported website root); media paths remain website-relative. The initial personal files are frozen upstream after release, with evolving examples kept under `demo/`. The starter-copy setup has been removed before the 0.2.0 release. A static welcome `index.html` remains at the repository root as a friendly fallback, linking to the real site, both demos, and current setup guidance; it is not part of the normal website deployment.
 
-The folder layout passed ad hoc checks for JSON, Python/JavaScript syntax, HTML/documentation links, local media, personal metadata generation, and repeatable output. All 4,354 tracked media/icon files and the shared renderer/stylesheet retained their contents. Nine desktop/mobile Chrome views covered the empty site at a subpath and as an isolated deployment, both demos, threaded detail, and code highlighting/wrapping. A first-post/detail check passed, and the isolated server returned 404 for repository guides, scripts, and demos. A temporary Git merge preserved customised HTML, config, posts, feeds, profile assets, extra personal media, and ancestry while adopting shared code/version changes. Workflow YAML and shell syntax passed locally; the new Pages workflow has not been executed on GitHub. There is no in-repository test suite.
+The folder layout passed ad hoc checks for JSON, Python/JavaScript syntax, HTML/documentation links, local media, personal metadata generation, and repeatable output. All 4,354 tracked media/icon files and the shared renderer/stylesheet retained their contents. Nine desktop/mobile Chrome views covered the empty site at a subpath and as an isolated deployment, both demos, threaded detail, and code highlighting/wrapping. A first-post/detail check passed, and the isolated server returned 404 for repository guides, scripts, and demos. A temporary Git merge preserved customised HTML, config, posts, feeds, profile assets, extra personal media, and ancestry while adopting shared code/version changes. The 0.2.0 workflow YAML and shell syntax passed locally; its Pages workflow had not been executed on GitHub before release. There is no in-repository test suite.
 
 The root welcome page passed Chrome checks at 1365, 768, 390, and 320px with JavaScript disabled, including local links, no horizontal overflow, and keyboard focus/navigation to the actual site.
 
@@ -57,6 +57,10 @@ Snippet text now defaults to `0.85rem`, adjustable through `theme.fontSizes.code
 Chrome smoke checks passed for default and alternate-design feed/detail views, reply click and keyboard navigation, related colours, hidden emoji/handles, filtering, grouped pagination, pinned replies, media, and mobile layouts. Ad hoc checks confirmed browser/feed agreement for missing and cyclic parent relationships, escaped related links, and regenerated feed output. Detail cards use the same styling as feed cards, with keyboard focus indicators and an accessible current-post marker.
 
 The source cleanup was checked against the previous renderer with ad hoc comparisons of mixed content, previews, tokens, emoji, pinning, threading, filtering, pagination, and details. Twenty desktop/mobile browser views retained their text, links, card sizes, controls, and site styles. Page metadata and both generated feeds stayed byte-for-byte identical, and browser checks passed for the shared mouse/keyboard navigation path.
+
+NovaNet 0.3.0 removes the supplied GitHub Actions workflows and documents release branches with optional feature branches. The desktop sidebar now fits the profile photo; mobile profiles keep the photo beside top-aligned text. Profile headings are capped at `2.2rem`, with single-word identities fitted to one line. Configured feed links appear as footer text links, and filtered counts use “post” or “posts”. No HTML or data migration or feed regeneration is required; owners using the removed Pages workflow need their own publishing integration.
+
+Release checks covered version alignment, all seven JSON files, local media and documentation references, HTML mounts, Python/JavaScript syntax, unchanged demo output after regeneration, and frozen initial personal files. A real Git merge into an isolated personalised descendant preserved 81 personal files byte-for-byte, including custom HTML and an owner hosting workflow. Nine combined Chrome checks covered both demos, filtering, thread details, and the personalised site's desktop/mobile feed, pagination, code detail, and subpath hosting; there were no runtime exceptions or horizontal overflow. Serving only the website returned 404 for repository docs, scripts, and demos. These were ad hoc checks, not an in-repository automated suite.
 
 ## Important Historical Decisions
 
@@ -107,6 +111,7 @@ The following existed in earlier versions and should not be treated as unfinishe
 - Local-to-remote post synchronisation scripts.
 - Cloudflare `dist` builds and deployment-specific redirects.
 - npm command wrappers and Node-based publishing pipelines.
+- The demo-maintenance and GitHub Pages publishing Actions supplied in 0.2.0. Demo output is now maintained locally; hosting integrations belong to external tooling or the chosen host.
 - Automatic link-preview fetching, video-poster generation, photo metadata stripping, and OpenMoji downloading.
 - Automatic Swift syntax-highlight generation.
 - Cache-busting asset stamps.
@@ -120,7 +125,6 @@ The following existed in earlier versions and should not be treated as unfinishe
 - The demo contains substantial retained personal media no longer referenced by its sample data; the move did not prune it.
 - There is no top-level NovaNet licence file. OpenMoji's CC BY-SA attribution is present, but the licence for NovaNet itself remains undecided.
 - There is no automated browser test suite or local schema validator. Moving validation to external posting tools was intentional, but malformed hand-edited JSON is still a risk.
-- GitHub Pages is the documented beginner path, while the current personal deployment historically used Cloudflare Pages. Deployment-specific behavior should not leak back into the NovaNet core.
 
 ## Outstanding Work
 
@@ -139,7 +143,7 @@ Local checks covered all post/media contracts and unchanged shared release files
 ### Documentation And Generated Output
 
 - Add the companion iOS app setup, authentication, and posting workflow when those details are ready.
-- Review and implement the file-editing requirements in [CLIENT_APPLICATION_SPEC.md](CLIENT_APPLICATION_SPEC.md), choosing file access/export, metadata/feed generation, highlighter/language set, media preparation, and preview. Clients must prepare all static output without the Action or updater; remove those existing maintenance tools once replacement client generation is available and validated. The specification is written; client implementation and any app-specific authentication/publishing documentation remain separate work.
+- Review and implement the file-editing requirements in [CLIENT_APPLICATION_SPEC.md](CLIENT_APPLICATION_SPEC.md), choosing file access/export, metadata/feed generation, highlighter/language set, media preparation, and preview. Clients must prepare all static output without the updater; remove that helper once replacement client generation is available and validated. The specification is written; client implementation and any app-specific authentication/publishing documentation remain separate work.
 
 ### Deferred TODOs
 
