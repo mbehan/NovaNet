@@ -4,20 +4,13 @@
 
 NovaNet is a configurable static blog and short-post feed. Its goal is to offer the quick posting experience associated with social media while publishing to a website the user owns, without an algorithm, platform lock-in, database, or application server.
 
-The current release is **0.3.0**, preserved by its annotated `v0.3.0` tag, with a self-contained deployable `site/` and separate demos. Previous releases remain available as `v0.2.0` and `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
+The current release is **0.3.1**, preserved by its annotated `v0.3.1` tag, with a self-contained deployable `site/` and separate demos. Previous releases remain available as `v0.3.0`, `v0.2.0`, and `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
 
 The intended beginner workflow is to fork the repository, configure it, publish the completed `site/` contents through a static host or external tooling, and post through the companion iOS app. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
 
 ## Repository Direction
 
-The NovaNet repository's `main` branch is the product and the source of truth for all shared development. It was seeded from the former `generic` branch of the mbehan.com repository.
-
-The mbehan.com deployment now follows NovaNet v0.2.0. Its new `main` descends from the release, with personal files in `site/`; the old remote history is preserved as `legacy-before-novanet-v0.2.0` and in a local Git bundle. The existing GitHub repository is not automatically a GitHub-listed fork, so it takes updates through its `upstream` remote. Shared implementation work belongs in NovaNet first.
-
-Historical branches in the mbehan.com repository (retained for reference, not the current implementation):
-
-- `personal-generic-syntax` is an intermediate migration of personal content onto the generic architecture.
-- `cms` is an abandoned version of the old local authoring system and is not an active product direction.
+The NovaNet repository's `main` branch is the product and the source of truth for all shared development. Consumer sites are independent projects and take published updates through the normal Sync fork or tagged-merge process. Their deployment setup, migration history, and maintenance belong in their own projects. Product release validation uses temporary personalised fixtures built from NovaNet releases and fictional site data.
 
 ## Current NovaNet Implementation
 
@@ -62,6 +55,8 @@ NovaNet 0.3.0 removes the supplied GitHub Actions workflows and documents releas
 
 Release checks covered version alignment, all seven JSON files, local media and documentation references, HTML mounts, Python/JavaScript syntax, unchanged demo output after regeneration, and frozen initial personal files. A real Git merge into an isolated personalised descendant preserved 81 personal files byte-for-byte, including custom HTML and an owner hosting workflow. Nine combined Chrome checks covered both demos, filtering, thread details, and the personalised site's desktop/mobile feed, pagination, code detail, and subpath hosting; there were no runtime exceptions or horizontal overflow. Serving only the website returned 404 for repository docs, scripts, and demos. These were ad hoc checks, not an in-repository automated suite.
 
+NovaNet 0.3.1 clarifies that consumer sites are independent projects using the standard update paths. Product release fixtures use fictional site data. This patch updates documentation and the release version; the website implementation and data retain their 0.3.0 contents.
+
 ## Important Historical Decisions
 
 ### Static And Dependency-Light
@@ -92,7 +87,7 @@ Site identity, profile content, feature switches, labels, and most design tokens
 
 ### OpenMoji
 
-NovaNet vendors all standard OpenMoji SVGs instead of requiring an import step when posts introduce new emoji. This increases repository size but makes posting and static deployment predictable. Custom named OpenMoji support was removed from NovaNet, though it remains in the older personal deployment for imported content.
+NovaNet vendors all standard OpenMoji SVGs instead of requiring an import step when posts introduce new emoji. This increases repository size but makes posting and static deployment predictable. Custom named OpenMoji support was removed from NovaNet.
 
 ### Feeds Without Invented Titles
 
@@ -128,17 +123,10 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ## Outstanding Work
 
-### Product Convergence
-
-The mbehan.com migration is complete and deployed through Cloudflare Pages with `site` as the output directory and no build command. The 65 published posts and config matched the old checkout; one additional remote Markdown/photo post was imported, giving 66 posts. Existing IDs, source order, text, threads, and personal asset URLs were preserved. All 53 highlighted snippets now carry exact-source tokens; 28 Objective-C language values were corrected, and the single custom YouTube icon became 🔗. Legacy generated snippet/icon files and the root Markdown import path are no longer used. The old app must adopt the client file contract before it can post to this deployment.
-
-Local checks covered all post/media contracts and unchanged shared release files. Chrome checks passed for desktop/mobile feeds, pagination, threads, syntax highlighting/wrapping, filters, and video. The live HTML, config, posts, renderer, stylesheet, VERSION, and both feeds matched the validated migration byte-for-byte; live highlighted detail also passed. Deployment-specific instructions and migration details live in mbehan.com's `SITE_NOTES.md`.
-
 ### Updates For NovaNet-Powered Sites
 
 - The preferred workflow is documented in [UPDATING.md](UPDATING.md): fork, personalise `site/`, and use Sync fork for completed releases on `main`. Tagged local merges remain available. Clients and static hosting do not require Git.
-- Site-owned HTML keeps metadata and customisations out of upstream merges. Required shell-contract changes need breaking releases and explicit migration instructions. There are no existing NovaNet consumers requiring a 0.1.0 migration; the 0.2.0 layout is the starting point for initial adoption.
-- NovaNet v0.2.0 is tagged and published. mbehan.com has been recreated from that release with its personal data; retain its ancestry and archive when taking future updates.
+- Site-owned HTML keeps metadata and customisations out of upstream merges. Required shell-contract changes need breaking releases and explicit migration instructions. Each consumer follows the changelog for its installed version when taking an update.
 
 ### Documentation And Generated Output
 
