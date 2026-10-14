@@ -2,6 +2,16 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.4.0 — 15 October 2026
+
+- Replace recursive inline Markdown with a small dependency-free grammar for single-asterisk emphasis, plain-label inline links, and single-backtick code. Apply the same rules to paragraphs, quotes, and profile bios.
+- Keep formatting within one line. Underscores, bold, repeated delimiter runs, nesting, image syntax, and invalid expressions remain literal rather than partially formatting their contents.
+- Decode explicit punctuation escapes in valid text expressions, preserve literal inline code, support balanced parentheses in link destinations, and retain HTML escaping and the safe-protocol allowlist.
+- Use only ASCII whitespace for delimiter checks and trimming, with LF and CR as expression boundaries. Unicode text and combining marks retain their source characters.
+- Document the decision and provide 114 shared conformance examples for browser and independently implemented client parsers. Keep client-side code highlighting responsibilities unchanged.
+
+**Updating:** No required HTML changes or JSON-shape migration. Review paragraph/quote text and profile bios: `_emphasis_` is now literal, link labels are plain text, and multiline or nested expressions no longer format. Rewrite any formatting you want to retain using the supported grammar, then regenerate **both feeds**, even when source data is unchanged. Clients must support 0.4.0's grammar before preparing output for this release. Initial personal files remain fixed upstream.
+
 ## 0.3.2 — 14 October 2026
 
 - Specify the lightweight inline Markdown parser's exact rules and add shared source/HTML conformance fixtures for website and client implementations.

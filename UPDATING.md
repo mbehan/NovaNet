@@ -43,10 +43,10 @@ Start with a clean working tree, then:
 ```sh
 git fetch upstream --tags
 git switch -c update-novanet
-git merge --no-ff --no-commit v0.3.2
+git merge --no-ff --no-commit v0.4.0
 ```
 
-Use the release you want in place of `v0.3.2`; it must have been published and tagged. Resolve conflicts and complete the release's instructions before committing. Keep the merge commit when integrating the update branch so future updates retain NovaNet ancestry. An archive or template-created repository without that history needs an explicit initial migration rather than this normal merge recipe.
+Use the release you want in place of `v0.4.0`; it must have been published and tagged. Resolve conflicts and complete the release's instructions before committing. Keep the merge commit when integrating the update branch so future updates retain NovaNet ancestry. An archive or template-created repository without that history needs an explicit initial migration rather than this normal merge recipe.
 
 ## HTML Compatibility
 
