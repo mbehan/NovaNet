@@ -57,6 +57,10 @@ Release checks covered version alignment, all seven JSON files, local media and 
 
 NovaNet 0.3.1 clarifies that consumer sites are independent projects using the standard update paths. Product release fixtures use fictional site data. This patch updates documentation and the release version; the website implementation and data retain their 0.3.0 contents.
 
+NovaNet 0.3.2 specifies the existing inline Markdown parser's exact behaviour and supplies 85 shared source/HTML fixtures. The temporary Python feed helper now uses the browser's whitespace character set for emphasis and link-destination trimming. Existing HTML and post/config data need no migration; affected sites regenerate feeds as described in the changelog.
+
+Release checks passed for version alignment, JSON, local media and documentation references, HTML mounts, Python/JavaScript syntax, unchanged demo output after regeneration, and frozen initial personal files. All 85 fixtures and 124 additional whitespace cases agree between browser and feed parsing, including an exhaustive Unicode whitespace-set comparison. A release merge into a temporary fictional descendant preserved 16 personal files byte-for-byte and release ancestry; regeneration corrected all four original whitespace discrepancies in paragraph/quote content and produced repeatable RSS and JSON feeds. HTTP checks verified its customised shell, implementation files, fictional media, version, and feeds, with repository guides, scripts, and demos excluded. In-app browser smoke checks were unavailable because of a tooling configuration error; this release does not change the website renderer or stylesheet. These were ad hoc checks, not an in-repository automated suite.
+
 ## Important Historical Decisions
 
 ### Static And Dependency-Light
