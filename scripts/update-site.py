@@ -196,7 +196,8 @@ def content_block_html(block: dict, site: dict) -> str:
 
     if block_type == "code":
         language = block.get("language") or ""
-        return f'  <pre><code class="language-{attr_escape(language)}">{code_content_html(block)}</code></pre>'
+        language_class = f' class="language-{attr_escape(language)}"' if language else ""
+        return f'  <pre><code{language_class}>{code_content_html(block)}</code></pre>'
 
     return ""
 
@@ -389,7 +390,7 @@ def normalized_content_blocks(post: dict) -> list[dict]:
         elif block_type == "code":
             normalized.append({
                 "type": "code",
-                "language": block.get("language") or "swift",
+                "language": block.get("language") or "",
                 "code": block.get("code") or "",
                 "tokens": block.get("tokens"),
             })

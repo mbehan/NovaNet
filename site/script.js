@@ -1025,12 +1025,14 @@ function isMarkdownLineEnd(value) {
 }
 
 function codeSnippetTemplate(snippet) {
-  const language = snippet.language || "swift";
-  const label = escapeHtml(snippet.label || language);
+  const language = snippet.language || "";
+  const label = escapeHtml(snippet.label || language || "Code");
+  const languageData = language ? ` data-language="${escapeHtml(language)}"` : "";
+  const languageClass = language ? ` class="language-${escapeHtml(language)}"` : "";
   const content = codeContentHtml(snippet);
 
   return `
-    <figure class="post-code" data-language="${escapeHtml(language)}">
+    <figure class="post-code"${languageData}>
       <figcaption class="post-code-header">
         <span class="post-code-label">${label}</span>
         <button class="post-code-wrap-toggle" type="button" data-code-wrap hidden
@@ -1042,7 +1044,7 @@ function codeSnippetTemplate(snippet) {
           </svg>
         </button>
       </figcaption>
-      <pre><code class="language-${escapeHtml(language)}">${content}</code></pre>
+      <pre><code${languageClass}>${content}</code></pre>
     </figure>
   `;
 }
@@ -1238,7 +1240,7 @@ function normalizeContentBlocks(value) {
     if (block.type === "code") {
       return [{
         type: "code",
-        language: block.language || "swift",
+        language: block.language || "",
         label: block.label,
         code: block.code || "",
         tokens: block.tokens

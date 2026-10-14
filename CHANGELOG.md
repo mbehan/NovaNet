@@ -2,6 +2,14 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.4.1 — 15 October 2026
+
+- Stop assuming Swift for code blocks with an omitted or empty language. Show the supplied label, otherwise the language, otherwise the generic heading “Code”.
+- Omit language-specific HTML attributes in the website and generated feeds when the language is unspecified. Keep syntax highlighting independent of these fields.
+- Clarify that clients should supply a language and may supply a display label.
+
+**Updating:** No required HTML changes or post/config data migrations. If any code blocks omit `language` or use an empty value, regenerate **both feeds** to remove the previous assumed Swift class. Add an explicit `language` only when it accurately describes the code. Initial personal files remain fixed upstream.
+
 ## 0.4.0 — 15 October 2026
 
 - Replace recursive inline Markdown with a small dependency-free grammar for single-asterisk emphasis, plain-label inline links, and single-backtick code. Apply the same rules to paragraphs, quotes, and profile bios.
