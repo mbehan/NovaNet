@@ -22,6 +22,13 @@ CODE_TOKEN_TYPES = {
     "keyword", "call", "property", "type", "string", "number",
     "comment", "dotAccess", "preprocessing",
 }
+# Match the browser's ECMAScript whitespace for inline Markdown, not Python's
+# broader isspace()/strip() rules. Keep in step with the client specification.
+MARKDOWN_WHITESPACE = (
+    "\t\n\v\f\r \u00a0\u1680"
+    "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
+    "\u2028\u2029\u202f\u205f\u3000\ufeff"
+)
 
 
 def main() -> None:
@@ -294,7 +301,7 @@ def parse_markdown_link(source: str, start_index: int) -> dict | None:
         return None
 
     label = source[start_index + 1:label_end]
-    href = source[label_end + 2:href_end].strip()
+    href = source[label_end + 2:href_end].strip(MARKDOWN_WHITESPACE)
     if not label or not is_safe_markdown_href(href):
         return None
 
@@ -312,7 +319,7 @@ def parse_markdown_emphasis(source: str, start_index: int, marker: str) -> dict 
             return None
 
         text = source[start_index + 1:end_index]
-        if text.strip() and source[end_index - 1] != "\\" and can_close_markdown_emphasis(source, end_index, marker):
+        if text.strip(MARKDOWN_WHITESPACE) and source[end_index - 1] != "\\" and can_close_markdown_emphasis(source, end_index, marker):
             return {"text": text, "end_index": end_index + 1}
 
         end_index += 1
@@ -321,7 +328,7 @@ def parse_markdown_emphasis(source: str, start_index: int, marker: str) -> dict 
 def can_open_markdown_emphasis(source: str, index: int, marker: str) -> bool:
     previous = source[index - 1:index]
     next_character = source[index + 1:index + 2]
-    if not next_character or next_character.isspace():
+    if not next_character or next_character in MARKDOWN_WHITESPACE:
         return False
     return marker != "_" or not is_word_character(previous)
 
@@ -329,7 +336,7 @@ def can_open_markdown_emphasis(source: str, index: int, marker: str) -> bool:
 def can_close_markdown_emphasis(source: str, index: int, marker: str) -> bool:
     previous = source[index - 1:index]
     next_character = source[index + 1:index + 2]
-    if not previous or previous.isspace():
+    if not previous or previous in MARKDOWN_WHITESPACE:
         return False
     return marker != "_" or not is_word_character(next_character)
 

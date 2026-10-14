@@ -4,7 +4,7 @@
 
 NovaNet is a configurable static blog and short-post feed. Its goal is to offer the quick posting experience associated with social media while publishing to a website the user owns, without an algorithm, platform lock-in, database, or application server.
 
-The current release is **0.3.1**, preserved by its annotated `v0.3.1` tag, with a self-contained deployable `site/` and separate demos. Previous releases remain available as `v0.3.0`, `v0.2.0`, and `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
+The current release is **0.3.2**, preserved by its annotated `v0.3.2` tag, with a self-contained deployable `site/` and separate demos. Previous releases remain available as `v0.3.1`, `v0.3.0`, `v0.2.0`, and `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
 
 The intended beginner workflow is to fork the repository, configure it, publish the completed `site/` contents through a static host or external tooling, and post through the companion iOS app. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
 
