@@ -38,7 +38,7 @@ If you'd like sample posts, copy `demo/posts.json` over `site/posts.json` and co
 
 Put new posts at the top; NovaNet follows the file's order. Give each post a unique `id` and keep it when editing, so its link stays the same. JSON needs double quotes and no trailing commas or comments. To empty the feed, use `[]`.
 
-Mix paragraphs, quotes, images, videos, links, and code in a post's `content` array. The [sample posts](demo/posts.json) show each type. Text supports `[links](https://example.com)`, `*emphasis*`, and inline code in backticks.
+Mix paragraphs, quotes, images, videos, links, and code in a post's `content` array. The [sample posts](demo/posts.json) show each type. Text supports `[plain-label links](https://example.com)`, `*emphasis*`, and single-backtick inline code. Keep each expression on one line. Formatting is flat: link labels are plain text, and emphasis cannot contain links or code. Underscores, bold, repeated delimiters, and incomplete expressions remain literal. Use a backslash to escape formatting punctuation. The [client specification](CLIENT_APPLICATION_SPEC.md#41-paragraphs-and-quotes) and [fixtures](fixtures/inline-markdown.json) define the complete grammar.
 
 A few options, added alongside `id`:
 

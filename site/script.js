@@ -872,161 +872,140 @@ function paragraphTextHtml(value) {
   return inlineMarkdownHtml(value).replace(/\r?\n/g, "<br>");
 }
 
-// Read only the supported inline syntax. Ordinary text always stays escaped.
-// Keep these rules in step with scripts/update-site.py so feeds read the same way.
+// Flat inline Markdown: consume complete expressions, then render plain contents.
+// Keep the grammar and fixtures in step with update-site.py and client parsers.
 function inlineMarkdownHtml(value) {
   const source = String(value || "");
   let html = "";
   let text = "";
   let index = 0;
-
   const flushText = () => {
-    if (!text) {
-      return;
-    }
-
     html += inlineEmojiHtml(text);
     text = "";
   };
 
   while (index < source.length) {
-    const character = source[index];
-
-    if (character === "\\" && isEscapableMarkdownCharacter(source[index + 1])) {
+    if (source[index] === "\\" && isEscapableMarkdownCharacter(source[index + 1])) {
       text += source[index + 1];
       index += 2;
       continue;
     }
 
-    if (character === "`") {
-      const code = parseMarkdownCodeSpan(source, index);
-
-      if (code) {
-        flushText();
-        html += `<code>${escapeHtml(code.text)}</code>`;
-        index = code.endIndex;
-        continue;
-      }
+    const image = source[index] === "!" && source[index + 1] === "[";
+    let expression;
+    if (image || source[index] === "[") {
+      expression = parseMarkdownLink(source, index + (image ? 1 : 0));
+    } else if (source[index] === "`" || source[index] === "*") {
+      expression = parseMarkdownDelimited(source, index, source[index]);
     }
 
-    if (character === "[") {
-      const link = parseMarkdownLink(source, index);
-
-      if (link) {
-        flushText();
-        html += markdownLinkHtml(link.label, link.href);
-        index = link.endIndex;
-        continue;
+    if (!expression) {
+      text += source[index++];
+      continue;
+    }
+    if (image || expression.type === "text") {
+      text += image ? source.slice(index, expression.endIndex) : expression.text;
+    } else {
+      flushText();
+      if (expression.type === "code") {
+        html += `<code>${escapeHtml(expression.text)}</code>`;
+      } else if (expression.type === "emphasis") {
+        html += `<em>${inlineEmojiHtml(expression.text)}</em>`;
+      } else {
+        const target = /^https?:\/\//i.test(expression.href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+        html += `<a href="${escapeHtml(expression.href)}"${target}>${inlineEmojiHtml(expression.text)}</a>`;
       }
     }
-
-    if (character === "*" || character === "_") {
-      const emphasis = parseMarkdownEmphasis(source, index, character);
-
-      if (emphasis) {
-        flushText();
-        html += `<em>${inlineMarkdownHtml(emphasis.text)}</em>`;
-        index = emphasis.endIndex;
-        continue;
-      }
-    }
-
-    text += character;
-    index += 1;
+    index = expression.endIndex;
   }
-
   flushText();
   return html;
 }
 
-function parseMarkdownCodeSpan(source, startIndex) {
-  const endIndex = source.indexOf("`", startIndex + 1);
-
-  if (endIndex === -1) {
-    return null;
-  }
-
-  return {
-    text: source.slice(startIndex + 1, endIndex),
-    endIndex: endIndex + 1
-  };
+function literalMarkdownExpression(source, start, endIndex) {
+  return { type: "text", text: source.slice(start, endIndex), endIndex };
 }
 
-function parseMarkdownLink(source, startIndex) {
-  const labelEnd = source.indexOf("]", startIndex + 1);
-
-  if (labelEnd === -1 || source[labelEnd + 1] !== "(") {
-    return null;
-  }
-
-  const hrefEnd = source.indexOf(")", labelEnd + 2);
-
-  if (hrefEnd === -1) {
-    return null;
-  }
-
-  const label = source.slice(startIndex + 1, labelEnd);
-  const href = source.slice(labelEnd + 2, hrefEnd).trim();
-
-  if (!label || !isSafeMarkdownHref(href)) {
-    return null;
-  }
-
-  return {
-    label,
-    href,
-    endIndex: hrefEnd + 1
-  };
+function markdownDelimiterEnd(source, start, marker) {
+  let end = start;
+  while (source[end] === marker) end += 1;
+  return end;
 }
 
-function parseMarkdownEmphasis(source, startIndex, marker) {
-  if (!canOpenMarkdownEmphasis(source, startIndex, marker)) {
-    return null;
-  }
-
-  let endIndex = startIndex + 1;
-
-  while ((endIndex = source.indexOf(marker, endIndex)) !== -1) {
-    const text = source.slice(startIndex + 1, endIndex);
-
-    if (text.trim() && source[endIndex - 1] !== "\\" && canCloseMarkdownEmphasis(source, endIndex, marker)) {
-      return {
-        text,
-        endIndex: endIndex + 1
-      };
+function parseMarkdownDelimited(source, start, marker) {
+  const openingEnd = markdownDelimiterEnd(source, start, marker);
+  const width = openingEnd - start;
+  let index = openingEnd;
+  let text = "";
+  let valid = width === 1;
+  while (index < source.length && !isMarkdownLineEnd(source[index])) {
+    const character = source[index];
+    if (marker === "*" && character === "\\" && isEscapableMarkdownCharacter(source[index + 1])) {
+      text += source[index + 1];
+      index += 2;
+    } else if (character === marker) {
+      const end = markdownDelimiterEnd(source, index, marker);
+      if (end - index === width) {
+        valid = valid && text.length > 0 && (marker === "`" || (
+          !isMarkdownWhitespace(text[0]) && !isMarkdownWhitespace(text[text.length - 1])
+        ));
+        return valid
+          ? { type: marker === "`" ? "code" : "emphasis", text, endIndex: end }
+          : literalMarkdownExpression(source, start, end);
+      }
+      valid = false;
+      text += source.slice(index, end);
+      index = end;
+    } else if (marker === "*" && (character === "`" || character === "[")) {
+      // An inner expression is opaque, including any stars it contains.
+      const inner = character === "`"
+        ? parseMarkdownDelimited(source, index, "`")
+        : parseMarkdownLink(source, index);
+      valid = false;
+      text += source.slice(index, inner.endIndex);
+      index = inner.endIndex;
+    } else {
+      text += character;
+      index += 1;
     }
-
-    endIndex += 1;
   }
-
-  return null;
+  return literalMarkdownExpression(source, start, index);
 }
 
-function canOpenMarkdownEmphasis(source, index, marker) {
-  const previous = source[index - 1] || "";
-  const next = source[index + 1] || "";
-
-  if (!next || /\s/.test(next)) {
-    return false;
+function readMarkdownBrackets(source, start, open, close) {
+  let index = start + 1;
+  let depth = 1;
+  let text = "";
+  let nested = false;
+  while (index < source.length && !isMarkdownLineEnd(source[index])) {
+    const character = source[index++];
+    if (character === "\\" && isEscapableMarkdownCharacter(source[index])) {
+      text += source[index++];
+      continue;
+    }
+    if (character === open) {
+      depth += 1;
+      nested = true;
+    } else if (character === close && --depth === 0) {
+      return { text, nested, closed: true, endIndex: index };
+    }
+    text += character;
   }
-
-  return marker !== "_" || !isWordCharacter(previous);
+  return { text, nested, closed: false, endIndex: index };
 }
 
-function canCloseMarkdownEmphasis(source, index, marker) {
-  const previous = source[index - 1] || "";
-  const next = source[index + 1] || "";
-
-  if (!previous || /\s/.test(previous)) {
-    return false;
+function parseMarkdownLink(source, start) {
+  const label = readMarkdownBrackets(source, start, "[", "]");
+  if (!label.closed || source[label.endIndex] !== "(") {
+    return literalMarkdownExpression(source, start, label.endIndex);
   }
-
-  return marker !== "_" || !isWordCharacter(next);
-}
-
-function markdownLinkHtml(label, href) {
-  const target = /^https?:\/\//i.test(href) ? ` target="_blank" rel="noopener noreferrer"` : "";
-  return `<a href="${escapeHtml(href)}"${target}>${inlineMarkdownHtml(label)}</a>`;
+  const destination = readMarkdownBrackets(source, label.endIndex, "(", ")");
+  const href = destination.text.replace(/^[\t-\r ]+|[\t-\r ]+$/g, "");
+  if (!destination.closed || label.nested || !label.text.replace(/[\t-\r ]/g, "")
+      || /[\t-\r ]/.test(href) || !isSafeMarkdownHref(href)) {
+    return literalMarkdownExpression(source, start, destination.endIndex);
+  }
+  return { type: "link", text: label.text, href, endIndex: destination.endIndex };
 }
 
 function isSafeMarkdownHref(value) {
@@ -1034,11 +1013,15 @@ function isSafeMarkdownHref(value) {
 }
 
 function isEscapableMarkdownCharacter(value) {
-  return ["*", "_", "`", "[", "]", "(", ")", "\\"].includes(value);
+  return ["*", "`", "[", "]", "(", ")", "\\"].includes(value);
 }
 
-function isWordCharacter(value) {
-  return /[A-Za-z0-9]/.test(value || "");
+function isMarkdownWhitespace(value) {
+  return ["\t", "\n", "\v", "\f", "\r", " "].includes(value);
+}
+
+function isMarkdownLineEnd(value) {
+  return value === "\n" || value === "\r";
 }
 
 function codeSnippetTemplate(snippet) {

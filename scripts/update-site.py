@@ -22,13 +22,8 @@ CODE_TOKEN_TYPES = {
     "keyword", "call", "property", "type", "string", "number",
     "comment", "dotAccess", "preprocessing",
 }
-# Match the browser's ECMAScript whitespace for inline Markdown, not Python's
-# broader isspace()/strip() rules. Keep in step with the client specification.
-MARKDOWN_WHITESPACE = (
-    "\t\n\v\f\r \u00a0\u1680"
-    "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
-    "\u2028\u2029\u202f\u205f\u3000\ufeff"
-)
+# The flat grammar uses ASCII whitespace and LF/CR expression boundaries.
+MARKDOWN_WHITESPACE = "\t\n\v\f\r "
 
 
 def main() -> None:
@@ -235,115 +230,132 @@ def paragraph_text_html(value: str, site: dict) -> str:
 
 
 def inline_markdown_html(value: str, site: dict) -> str:
+    """Consume flat expressions before emitting escaped HTML; never recurse."""
     source = str(value or "")
     html = []
     text = []
     index = 0
 
     def flush_text() -> None:
-        if text:
-            html.append(text_escape("".join(text)))
-            text.clear()
+        html.append(text_escape("".join(text)))
+        text.clear()
 
     while index < len(source):
         character = source[index]
-
         if character == "\\" and is_escapable_markdown_character(source[index + 1:index + 2]):
             text.append(source[index + 1])
             index += 2
             continue
 
-        if character == "`":
-            code = parse_markdown_code_span(source, index)
-            if code:
-                flush_text()
-                html.append(f"<code>{text_escape(code['text'])}</code>")
-                index = code["end_index"]
-                continue
+        image = source[index:index + 2] == "!["
+        expression = None
+        if image or character == "[":
+            expression = parse_markdown_link(source, index + int(image))
+        elif character in "`*":
+            expression = parse_markdown_delimited(source, index, character)
 
-        if character == "[":
-            link = parse_markdown_link(source, index)
-            if link:
-                flush_text()
-                html.append(markdown_link_html(link["label"], link["href"], site))
-                index = link["end_index"]
-                continue
-
-        if character in ["*", "_"]:
-            emphasis = parse_markdown_emphasis(source, index, character)
-            if emphasis:
-                flush_text()
-                html.append(f"<em>{inline_markdown_html(emphasis['text'], site)}</em>")
-                index = emphasis["end_index"]
-                continue
-
-        text.append(character)
-        index += 1
+        if expression is None:
+            text.append(character)
+            index += 1
+            continue
+        if image or expression["type"] == "text":
+            text.append(source[index:expression["end_index"]] if image else expression["text"])
+        else:
+            flush_text()
+            content = text_escape(expression["text"])
+            if expression["type"] == "code":
+                html.append(f"<code>{content}</code>")
+            elif expression["type"] == "emphasis":
+                html.append(f"<em>{content}</em>")
+            else:
+                href = expression["href"]
+                target = ' target="_blank" rel="noopener noreferrer"' if re.match(r"^https?://", href, re.IGNORECASE) else ""
+                html.append(f'<a href="{attr_escape(feed_href(href, site))}"{target}>{content}</a>')
+        index = expression["end_index"]
 
     flush_text()
     return "".join(html)
 
 
-def parse_markdown_code_span(source: str, start_index: int) -> dict | None:
-    end_index = source.find("`", start_index + 1)
-    if end_index == -1:
-        return None
-    return {"text": source[start_index + 1:end_index], "end_index": end_index + 1}
+def literal_markdown_expression(source: str, start: int, end: int) -> dict:
+    return {"type": "text", "text": source[start:end], "end_index": end}
 
 
-def parse_markdown_link(source: str, start_index: int) -> dict | None:
-    label_end = source.find("]", start_index + 1)
-    if label_end == -1 or source[label_end + 1:label_end + 2] != "(":
-        return None
-
-    href_end = source.find(")", label_end + 2)
-    if href_end == -1:
-        return None
-
-    label = source[start_index + 1:label_end]
-    href = source[label_end + 2:href_end].strip(MARKDOWN_WHITESPACE)
-    if not label or not is_safe_markdown_href(href):
-        return None
-
-    return {"label": label, "href": href, "end_index": href_end + 1}
+def markdown_delimiter_end(source: str, start: int, marker: str) -> int:
+    while source[start:start + 1] == marker:
+        start += 1
+    return start
 
 
-def parse_markdown_emphasis(source: str, start_index: int, marker: str) -> dict | None:
-    if not can_open_markdown_emphasis(source, start_index, marker):
-        return None
+def parse_markdown_delimited(source: str, start: int, marker: str) -> dict:
+    opening_end = markdown_delimiter_end(source, start, marker)
+    width = opening_end - start
+    index = opening_end
+    text = []
+    valid = width == 1
+    while index < len(source) and source[index] not in "\r\n":
+        character = source[index]
+        if marker == "*" and character == "\\" and is_escapable_markdown_character(source[index + 1:index + 2]):
+            text.append(source[index + 1])
+            index += 2
+        elif character == marker:
+            end = markdown_delimiter_end(source, index, marker)
+            if end - index == width:
+                content = "".join(text)
+                valid = valid and bool(content) and (marker == "`" or (
+                    content[0] not in MARKDOWN_WHITESPACE and content[-1] not in MARKDOWN_WHITESPACE
+                ))
+                return ({"type": "code" if marker == "`" else "emphasis", "text": content, "end_index": end}
+                        if valid else literal_markdown_expression(source, start, end))
+            valid = False
+            text.append(source[index:end])
+            index = end
+        elif marker == "*" and character in "`[":
+            # Inner expressions are opaque, including any stars they contain.
+            inner = (parse_markdown_delimited(source, index, "`") if character == "`"
+                     else parse_markdown_link(source, index))
+            valid = False
+            text.append(source[index:inner["end_index"]])
+            index = inner["end_index"]
+        else:
+            text.append(character)
+            index += 1
+    return literal_markdown_expression(source, start, index)
 
-    end_index = start_index + 1
-    while True:
-        end_index = source.find(marker, end_index)
-        if end_index == -1:
-            return None
 
-        text = source[start_index + 1:end_index]
-        if text.strip(MARKDOWN_WHITESPACE) and source[end_index - 1] != "\\" and can_close_markdown_emphasis(source, end_index, marker):
-            return {"text": text, "end_index": end_index + 1}
-
-        end_index += 1
-
-
-def can_open_markdown_emphasis(source: str, index: int, marker: str) -> bool:
-    previous = source[index - 1:index]
-    next_character = source[index + 1:index + 2]
-    if not next_character or next_character in MARKDOWN_WHITESPACE:
-        return False
-    return marker != "_" or not is_word_character(previous)
-
-
-def can_close_markdown_emphasis(source: str, index: int, marker: str) -> bool:
-    previous = source[index - 1:index]
-    next_character = source[index + 1:index + 2]
-    if not previous or previous in MARKDOWN_WHITESPACE:
-        return False
-    return marker != "_" or not is_word_character(next_character)
+def read_markdown_brackets(source: str, start: int, opening: str, closing: str) -> dict:
+    index = start + 1
+    depth = 1
+    text = []
+    nested = False
+    while index < len(source) and source[index] not in "\r\n":
+        character = source[index]
+        index += 1
+        if character == "\\" and is_escapable_markdown_character(source[index:index + 1]):
+            text.append(source[index])
+            index += 1
+            continue
+        if character == opening:
+            depth += 1
+            nested = True
+        elif character == closing:
+            depth -= 1
+            if depth == 0:
+                return {"text": "".join(text), "nested": nested, "closed": True, "end_index": index}
+        text.append(character)
+    return {"text": "".join(text), "nested": nested, "closed": False, "end_index": index}
 
 
-def markdown_link_html(label: str, href: str, site: dict) -> str:
-    target = ' target="_blank" rel="noopener noreferrer"' if re.match(r"^https?://", href, re.IGNORECASE) else ""
-    return f'<a href="{attr_escape(feed_href(href, site))}"{target}>{inline_markdown_html(label, site)}</a>'
+def parse_markdown_link(source: str, start: int) -> dict:
+    label = read_markdown_brackets(source, start, "[", "]")
+    if not label["closed"] or source[label["end_index"]:label["end_index"] + 1] != "(":
+        return literal_markdown_expression(source, start, label["end_index"])
+    destination = read_markdown_brackets(source, label["end_index"], "(", ")")
+    href = destination["text"].strip(MARKDOWN_WHITESPACE)
+    if (not destination["closed"] or label["nested"] or not label["text"].strip(MARKDOWN_WHITESPACE)
+            or any(character in MARKDOWN_WHITESPACE for character in href) or not is_safe_markdown_href(href)):
+        return literal_markdown_expression(source, start, destination["end_index"])
+    return {"type": "link", "text": label["text"], "href": href, "end_index": destination["end_index"]}
 
 
 def feed_href(href: str, site: dict) -> str:
@@ -354,15 +366,11 @@ def feed_href(href: str, site: dict) -> str:
 
 
 def is_safe_markdown_href(value: str) -> bool:
-    return bool(re.match(r"^(https?://|mailto:|/(?!/)|#)", value or "", re.IGNORECASE))
+    return bool(re.match(r"^(https?://|mailto:|/(?!/)|#)", value or "", re.IGNORECASE | re.ASCII))
 
 
 def is_escapable_markdown_character(value: str) -> bool:
-    return value in ["*", "_", "`", "[", "]", "(", ")", "\\"]
-
-
-def is_word_character(value: str) -> bool:
-    return bool(re.match(r"[A-Za-z0-9]", value or ""))
+    return value in ["*", "`", "[", "]", "(", ")", "\\"]
 
 
 def normalized_content_blocks(post: dict) -> list[dict]:

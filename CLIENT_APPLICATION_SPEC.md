@@ -1,8 +1,8 @@
-# NovaNet 0.3.2 Client Application Specification
+# NovaNet 0.4.0 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.3.2`, for NovaNet `v0.3.2`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.4.0`, for NovaNet `v0.4.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -89,64 +89,54 @@ Clients MUST allow adding, removing, and reordering blocks within a post without
 
 ### 4.1 Paragraphs And Quotes
 
-Supported formatting is `[label](https://example.com)`, `*emphasis*`, `_emphasis_`, and inline code in backticks. A newline is stored as an actual newline in the string and serialised as `\n` in JSON. Literal backslashes, quotes, and other characters MUST be escaped by a JSON serializer, not by manually building JSON strings.
+NovaNet inline Markdown supports `*emphasis*`, `[label](https://example.com)`, and inline code enclosed by single backticks. It applies to paragraph and quote text and the website's `profile.bio`. Formatting is flat and confined to one line. Link labels are plain text. Underscore emphasis, bold, headings, lists, images, HTML, and nested formatting are unsupported.
 
-Inline link destinations accepted by NovaNet are `http://`, `https://`, `mailto:`, a single-leading-slash path such as `/about`, and a fragment such as `#section`. Protocol-relative `//example.com`, `javascript:`, and `data:` links are not accepted. The lightweight parser is not full Markdown: it does not interpret headings, bold text, lists, arbitrary HTML, or nested parentheses in link URLs. Clients SHOULD use absolute HTTPS URLs for portable links, especially on sites hosted below a repository path.
+Clients MUST store literal source text, not rendered HTML or pre-escaped entities. Newlines remain actual characters, serialised as `\n` or `\r` by a JSON serializer. A rich editor MUST only offer formatting it can faithfully encode in this grammar. Quote attribution can be written in the text or another paragraph; there is no separate attribution field.
 
-Clients MUST store literal source text, not rendered HTML or pre-escaped entities. A rich editor MUST only offer formatting it can faithfully encode in this format. Quote attribution can be written in the text or another paragraph; there is no separate attribution field.
+This deliberately small, dependency-free grammar replaces the recursive parser from 0.3.x. It uses familiar Markdown notation without claiming CommonMark compatibility. The [recorded decision](docs/decisions/inline-markdown.md) explains the requirements and tradeoffs.
 
 #### 4.1.1 Inline Markdown Parsing
 
-This section defines the existing lightweight parser, including its delimiter limitations. Clients MUST use these rules for generated feed content and any independently implemented preview of paragraph or quote text. The website also uses this inline parser for `profile.bio`. A general Markdown library's defaults or independent regular-expression substitutions do not define equivalent behaviour.
+Clients MUST follow these rules for generated feeds and any independent previews. Scan source from left to right, attempting a backslash escape, a code expression, a link expression (including unsupported image syntax beginning `![`), then an emphasis expression. Ordinary characters accumulate as text. Expressions are consumed whole before rendering; there is no recursive rendering.
 
-Parse the literal source from left to right. At each position, attempt the following operations in order: a backslash escape, a code span at a backtick, a link at `[`, then emphasis at `*` or `_`. A successful operation consumes its entire source range. Otherwise, append only the current character to ordinary text and advance one character; later characters are still parsed normally. Failed constructs MUST NOT be discarded or treated as an opaque range. For example, `[*word*](javascript:x)` becomes `[<em>word</em>](javascript:x)`.
+A **line boundary** is LF or CR. Stop expression searches before either character or at the end of the string. The inline stage preserves all line endings. **Whitespace** for delimiter checks and trimming is only ASCII U+0009–U+000D and U+0020. Other Unicode whitespace is ordinary text. Implementations MUST use these character definitions rather than their platform's defaults, and recognise ASCII delimiters even when followed by combining characters.
 
-Ordinary text MUST be HTML-escaped. Literal HTML and existing entity spellings are text, not input HTML: `<b>&amp;</b>` becomes `&lt;b&gt;&amp;amp;&lt;/b&gt;`. Attribute values MUST also be escaped, including quotes. The browser escapes `&`, `<`, `>`, `"`, and `'` as `&amp;`, `&lt;`, `&gt;`, `&quot;`, and `&#39;`; equivalent safe entity spellings are acceptable, and quotes may remain literal in text nodes as in the current feed generator. Emoji substitution is a separate website display feature, not Markdown syntax; feeds retain Unicode emoji.
-
-For these rules, **word character** means only ASCII `A`–`Z`, `a`–`z`, or `0`–`9`. Underscores and non-ASCII letters are not word characters. **Whitespace** and **trim** follow the browser's ECMAScript `\s` and `String.trim()` character set: U+0009–U+000D, U+0020, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, and U+FEFF. Trim removes these characters only at the beginning and end. Clients MUST NOT substitute their platform's broader or narrower whitespace or word-character definitions.
-
-| Construct | Required parsing behaviour |
+| Construct | Parsing and rendering |
 | --- | --- |
-| Backslash escape | The precise escapable set is `*`, `_`, `\`, `[`, `]`, `(`, `)`, and U+0060 (backtick). When followed by one of these, consume the pair and append the second character as literal text, without reconsidering it as a delimiter. Before any other character, or at end of input, retain the backslash. There is no backslash-newline continuation. |
-| Inline code | An unescaped opening backtick consumes through the **first** subsequent backtick. Backslashes do not protect that closing backtick. Escape the enclosed text and emit `<code>…</code>` without interpreting escapes, emphasis, links, or emoji inside it. Preserve enclosed whitespace, including newlines; an empty span is valid. Runs of backticks have no special meaning and are processed as single delimiters. Without a closing backtick, the opening one is literal and scanning continues. |
-| Link boundaries | At an unescaped `[`, find the **first** subsequent `]`, even if preceded by a backslash or inside code. It must be immediately followed by `(`, with no intervening whitespace. Then find the **first** subsequent `)`, also regardless of preceding backslashes. No balanced-bracket or balanced-parenthesis search is performed. Nested parentheses in destinations are not supported; an opening `(` is retained in the destination and the first `)` closes it. |
-| Link acceptance | The raw label between `[` and `]` must be non-empty; a whitespace-only label is accepted and is not trimmed. Trim the raw destination before checking its prefix, without regard to case: `http://`, `https://`, `mailto:`, `/` not followed by another `/`, or `#`. This is a prefix check, not full URL validation: for example, `https://` and `#` pass. Empty destinations, ordinary relative paths, protocol-relative URLs, and other schemes fail. Do not unescape, entity-decode, percent-decode, or otherwise rewrite the destination before this check. |
-| Link rendering | Recursively parse the raw label with these same inline rules. The destination keeps its backslashes and other literal characters after trimming, then receives HTML attribute escaping. Emit `<a href="…">…</a>`; HTTP/HTTPS destinations additionally have `target="_blank" rel="noopener noreferrer"`. Browser output retains the trimmed destination; feed output resolves leading-slash paths against the configured public base URL as specified in section 9.3. |
-| Opening emphasis | An unescaped `*` or `_` can open only when a next character exists and is not whitespace. Additionally, `_` cannot open immediately after a word character. `*` has no word-boundary restriction. |
-| Closing emphasis | Search forward for the **same single marker**, choosing the first candidate for which the enclosed source is non-empty after trimming, the immediately preceding source character is neither whitespace nor a backslash, and, for `_` only, the following character is not a word character. End of input satisfies that last boundary condition. Skip ineligible candidates and continue searching. The backslash check considers only the immediately preceding character, regardless of the number of consecutive backslashes. |
-| Emphasis rendering | Recursively parse the enclosed raw source and emit `<em>…</em>`. Do not trim that source before rendering. The outer closing-marker search operates on raw text: it does not skip code spans, links, or inner emphasis and does not balance nested markers. |
+| Backslash escape | Outside code, a backslash escapes only `*`, U+0060 (backtick), `[`, `]`, `(`, `)`, and `\`. Consume both characters and append the second literally. Before any other character, or at end of input, retain the backslash. Escapes apply inside valid emphasis and link labels/destinations. Invalid expressions retain their original source, including backslashes. |
+| Delimiter runs | Count the entire contiguous run of `*` or backticks at the opener. Search for a closing run of exactly the same length on that line; other run lengths do not close it. Runs longer than one character are unsupported and render their entire expression literally, including any apparent formatting inside. |
+| Inline code | A matched pair of single backticks emits `<code>…</code>`. Its content is literal: preserve spaces, tabs, escapes, and Unicode; apply no Markdown or emoji substitution. A differing-length backtick run inside makes the expression unsupported and literal. Backslashes do not escape code delimiters. |
+| Emphasis | A matched pair of single `*` characters emits `<em>…</em>` when decoded content is non-empty and its first and last characters are not whitespace. Escape sequences decode to literal text. A differing-length star run, or an unescaped backtick or `[`, makes the expression unsupported. When searching for its close, consume such code/bracket expressions as units, so their stars cannot close the outer expression. Emphasis can occur inside a word; underscores have no delimiter role. |
+| Link label | Starting at `[`, find the matching unescaped `]` on the same line using bracket depth. Decode escapes. Any unescaped nested `[` makes the link unsupported. The label must be non-empty after whitespace trimming, but rendering preserves its surrounding whitespace. Asterisks and backticks in a label are literal text. The `]` must be immediately followed by `(`. |
+| Link destination | Find the matching unescaped `)` using parenthesis depth, on the same line. Balanced nested parentheses are supported as URL characters. Decode escapes and trim whitespace at both ends; any remaining whitespace makes the link invalid. Do not decode entities or percent escapes. Link titles are unsupported. |
+| Link acceptance | Accept destinations with an ASCII case-insensitive prefix of `http://`, `https://`, `mailto:`, a single leading `/`, or `#`. Reject empty destinations, ordinary relative paths, protocol-relative `//`, and other schemes. This is a prefix allowlist, not full URL validation. Clients SHOULD author absolute HTTPS URLs for portable links. |
+| Link rendering | Emit `<a href="…">escaped plain label</a>`. HTTP/HTTPS destinations additionally have `target="_blank" rel="noopener noreferrer"`. Feed output resolves leading-slash paths against the public base URL as described in section 9.3. |
+| Image syntax | `![label](destination)` is unsupported. Consume the following bracket/link expression and retain the whole original source as literal text, without creating a link from its label. |
+| Invalid or incomplete expression | Emit the original consumed source as escaped text. A closed but invalid expression consumes through its closing delimiter. An unclosed expression consumes through the end of its line. A bracket label without the immediately following `(` consumes through its `]`. Resume scanning after that range; its contents MUST NOT be reconsidered as formatting. |
 
-Recursive rendering supports nesting when those raw boundary searches permit it, such as `*outer _inner_ outer*` producing `<em>outer <em>inner</em> outer</em>`. There is no separate strong-emphasis syntax or CommonMark delimiter algorithm. Same-marker nesting and doubled markers follow the first-eligible-close rule: `*outer *inner* outer*` produces `<em>outer *inner</em> outer*`, and `**bold**` produces `<em>*bold</em>*`. A marker inside apparent code or a link label can close an outer emphasis span before that inner construct is parsed. Clients MUST preserve these outcomes rather than infer the author's intended nesting.
+Ordinary and decoded text MUST be HTML-escaped. Literal HTML and entity spellings are text: `<b>&amp;</b>` becomes `&lt;b&gt;&amp;amp;&lt;/b&gt;`. Attribute values MUST also escape quotes. Equivalent safe entity spellings are acceptable. Emoji substitution is a separate website display feature for ordinary text, emphasis, and plain link labels; feeds retain Unicode emoji.
 
-The inline stage preserves line endings. For paragraph and quote blocks, the browser subsequently replaces each LF or CRLF with `<br>`; the feed generator uses `<br>` followed by a formatting newline and indentation. A lone CR is retained. This conversion happens after inline rendering, including within inline code. Profile bios use the inline stage without this paragraph line-break conversion. Clients MUST preserve source strings on save regardless of their rendered output.
+For paragraph and quote blocks, replace each LF or CRLF after inline rendering with `<br>`; the feed helper additionally writes formatting whitespace after the break. A lone CR is retained. Profile bios use the inline stage without this paragraph line-break conversion. Source strings MUST remain unchanged when saved.
 
 #### 4.1.2 Inline Markdown Conformance Fixtures
 
-The shared source/output table is [fixtures/inline-markdown.json](fixtures/inline-markdown.json). It is a normative set of examples of section 4.1.1, intended for both website and independently implemented client parsers; it is data, not an automated test suite or a client runtime dependency. Clients MUST verify their Markdown generation and any independent Markdown preview parser against these cases for the NovaNet releases they support.
+[fixtures/inline-markdown.json](fixtures/inline-markdown.json) is the normative source/output table for this grammar. Clients MUST verify feed generation and any independent preview parser against the fixtures for the NovaNet release they support. The fixtures are data, not a client runtime dependency.
 
-Each case has a stable `id`, a literal JSON `source` string, and expected inline `html`. Decode JSON escapes once before parsing: `\\` in the fixture encodes one source backslash, and `\n` encodes an actual LF. Expected fragments omit paragraph/quote wrappers and the later line-break conversion. Website checks disable OpenMoji substitution. Feed checks use the fixture's `feedBaseUrl`, comparing against `feedHtml` when present and otherwise `html`; overrides account for leading-slash link resolution. Safe equivalent HTML escaping and attribute serialisation are acceptable, but text, whitespace, element nesting, link destinations, and link attributes MUST agree. Tests MUST NOT let a browser repair malformed nesting before comparison, since that can conceal parsing differences.
-
-The Python helper uses the explicit whitespace character set from section 4.1.1 instead of Python's default `isspace()` and `strip()` rules. Fixtures for U+0085 and U+FEFF cover the difference between these definitions so website and feed parsing remain consistent.
-
-Representative cases below use a code fence so backticks, backslashes, and literal HTML remain visible; the JSON file contains the complete table.
+Each case has an `id`, a literal JSON `source`, and expected inline `html`. Decode JSON once. Expected fragments omit paragraph/quote wrappers and the later line-break conversion. Website checks disable OpenMoji. Feed checks use `feedBaseUrl`, comparing against `feedHtml` when present and otherwise `html`. Safe equivalent escaping and attribute serialisation are acceptable, but text, whitespace, element nesting, link destinations, and link attributes MUST agree. Compare fragments before a browser can repair malformed HTML nesting.
 
 ```text
-Source                       Expected inline HTML
-word_with_underscores         word_with_underscores
-word*inside*word              word<em>inside</em>word
-* leading*                   * leading*
-*trailing *                  *trailing *
-*one\* two*                   <em>one* two</em>
-\q                           \q
-`a\*b`                       <code>a\*b</code>
-``                           <code></code>
-[a\](#x)                     <a href="#x">a\</a>
-[x](#a\)tail)                 <a href="#a\">x</a>tail)
-[x](#a(b)c)                   <a href="#a(b">x</a>c)
-[x](  #section  )            <a href="#section">x</a>
-[*label*](#x)                 <a href="#x"><em>label</em></a>
-[*label*](javascript:x)       [<em>label</em>](javascript:x)
-**bold**                     <em>*bold</em>*
+Source                          Expected inline HTML
+*emphasis*                      <em>emphasis</em>
+word*inside*word                 word<em>inside</em>word
+_word_                          _word_
+**bold**                        **bold**
+* leading*                      * leading*
+*one\* two*                      <em>one* two</em>
+`a\*b`                          <code>a\*b</code>
+``x``                           ``x``
+[*label*](#x)                    <a href="#x">*label*</a>
+[*label*](javascript:x)          [*label*](javascript:x)
+[x](#a(b)c)                      <a href="#a(b)c">x</a>
 ```
 
 ### 4.2 Code And Syntax Highlighting
