@@ -2,6 +2,13 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.3.2 — 14 October 2026
+
+- Specify the lightweight inline Markdown parser's exact rules and add shared source/HTML conformance fixtures for website and client implementations.
+- Match the feed helper's Markdown whitespace checks and destination trimming to the browser, including U+FEFF, U+0085, and U+001C–U+001F.
+
+**Updating:** No required HTML changes or post/config data migrations. Regenerate feeds if paragraph or quote text contains these characters near emphasis delimiters or link-destination boundaries.
+
 ## 0.3.1 — 13 October 2026
 
 - Remove deployment-specific references and guidance. Treat consumer sites as independent projects using the standard update paths; build product release fixtures from NovaNet releases and fictional site data.
