@@ -1,8 +1,8 @@
-# NovaNet 0.4.0 Client Application Specification
+# NovaNet 0.4.1 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.4.0`, for NovaNet `v0.4.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.4.1`, for NovaNet `v0.4.1`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -141,7 +141,7 @@ _word_                          _word_
 
 ### 4.2 Code And Syntax Highlighting
 
-`code` is always the canonical plain source. Clients MUST preserve spaces, tabs, blank lines, and line endings, and MUST NOT HTML-escape or reformat code while saving it. Language is independent of highlighting: any language can be stored as plain code. Clients SHOULD write an explicit language identifier because the current renderer defaults an omitted or empty language to `swift`. `label` overrides the displayed language label; it does not select a highlighter.
+`code` is always the canonical plain source. Clients MUST preserve spaces, tabs, blank lines, and line endings, and MUST NOT HTML-escape or reformat code while saving it. Language is independent of highlighting: any language can be stored as plain code. Clients SHOULD write an explicit language identifier and MAY supply a `label`. The website heading uses a non-empty `label`, otherwise a non-empty `language`, otherwise `Code`. `label` is plain display text; it does not select a highlighter. Omitted or empty language means unspecified: the website and feeds omit language-specific HTML attributes rather than assume a language. Generated feeds do not include the displayed label.
 
 Full-featured clients MUST offer syntax highlighting for their advertised language set and a plain-code option for any language. Highlighter selection and processing belong entirely in the client or an external authoring tool. Each client MUST document its supported languages and highlighter choice. Unsupported languages or failed highlighting MUST still permit completing the operation with unchanged plain source and `tokens` omitted.
 
@@ -412,7 +412,7 @@ Feed content is an HTML `<article>` containing the full supported content blocks
 | --- | --- |
 | `paragraph` | `<p>` containing safe inline Markdown and line breaks. |
 | `quote` | `<blockquote>` containing safe inline Markdown and line breaks. |
-| `code` | `<pre><code>` with a `language-...` class, literal escaped source, and only valid allowlisted token spans. Omitted/empty language defaults to `swift`, as in the renderer. |
+| `code` | `<pre><code>` with a `language-...` class only when a non-empty language is supplied, literal escaped source, and only valid allowlisted token spans. Omitted/empty language remains unspecified. The displayed label is omitted. |
 | `image` | An image inside a paragraph, with absolute `src` and escaped `alt`. |
 | `video` | A paragraph with a link to the absolute video URL; text is `alt` or `Video`. No embedded player or poster is required in feeds. |
 | `link` | A paragraph with a link to `url`; text is `title` or the URL. Rich preview metadata is not embedded in feeds. |
