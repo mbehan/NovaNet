@@ -1,8 +1,8 @@
-# NovaNet 0.4.1 Client Application Specification
+# NovaNet 0.4.2 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.4.1`, for NovaNet `v0.4.1`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.4.2`, for NovaNet `v0.4.2`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -31,11 +31,13 @@ Clients MUST retain the static deployment model. They MUST NOT require NovaNet t
 
 The repository's `site/` folder is the complete deployable website. Every file path in this specification is relative to that website root: for example, repository `site/posts.json` is website `posts.json`. Clients opening a repository MUST select `site/`; clients opening an exported website work directly with its root. Deployment MUST include the contents of the website folder, not the surrounding repository's guides, tools, or demos.
 
-A fresh fork includes a working shell, initial config, empty posts and feeds, personal profile/favicon placeholders, shared code, icons, and `VERSION`. No starter-copy operation or path rewrite is required. Clients MUST preserve existing files and apply personal settings to the selected website, preparing managed metadata and feeds for its public URL before treating setup as complete. They MUST NOT overwrite files with examples just because posts are empty or the URL is still a placeholder. Importing demo posts is an explicit optional operation.
+A copied release website or fresh fork includes a working shell, initial config, empty posts and feeds, personal profile/favicon placeholders, shared code, icons, and `VERSION`. Copying the complete `site/` folder is supported without Git history or path rewriting. Forks need no additional starter-copy operation. Clients MUST preserve existing files and apply personal settings to the selected website, preparing managed metadata and feeds for its public URL before treating setup as complete. They MUST NOT overwrite files with examples just because posts are empty or the URL is still a placeholder. Importing demo posts is an explicit optional operation.
 
 Upstream keeps the initial personal files fixed after release so fork updates do not conflict with ordinary posting or configuration. Examples evolve in `demo/`, which is outside the published website. Clients MUST NOT edit demo files unless that directory was explicitly selected as the example being edited. New personal assets SHOULD use `assets/site/`; existing valid paths outside shared assets remain supported. Clients MUST NOT overwrite `assets/openmoji/` during ordinary post/config edits.
 
-Creating a separate website or complete export MUST include its shell, renderer, stylesheet, `VERSION`, referenced assets and shared icons when used, config, posts, and prepared feeds. A client MAY copy the release's `site/` contents for explicit new-site creation; existing sites MUST NOT be reinitialised when opened. Authentication and publishing remain optional integrations outside this file contract.
+New-site creation is optional; clients can conform to this specification by working with existing sites only. Clients that offer new-site creation MAY bundle a copy of a supported NovaNet release's `site/` folder or offer cloning of the NovaNet repository and select its `site/` folder. Neither approach is required.
+
+Creating a separate website or complete export MUST include its shell, renderer, stylesheet, `VERSION`, referenced assets and shared icons when used, config, posts, and prepared feeds. New-site creation MUST be an explicit operation; existing sites MUST NOT be reinitialised when opened. Authentication and publishing remain optional integrations outside this file contract.
 
 ## 2. Opening A Site's Files
 

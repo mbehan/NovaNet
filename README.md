@@ -8,11 +8,11 @@ The website itself is plain HTML, CSS and JavaScript and you can host it anywher
 
 ## Get Started Quickly
 
-1. **Fork this repository** to make your own copy and keep access to NovaNet updates.
+1. **Copy the `site/` folder** from a [published release](https://github.com/mbehan/NovaNet/releases) into a folder of your own. Download and extract the release source archive; no Git or GitHub account is needed. Forking or cloning the repository is another supported option, useful for Git-based updates.
 2. **Make it yours.** Edit `site/config.json` with your name, bio, links, and photos. Set `site.url` to your public website address, including any path such as `/NovaNet`.
 3. **Prepare and publish your site.** The app will prepare page metadata and feeds. Until that workflow is ready, the [manual guide](MANUAL_EDITING.md#setup) explains how to finish setup and preview. Publish the contents of `site/` to your static host.
 
-Everything your website needs lives in [site/](site/), with an empty feed ready for your first post. The sample posts and alternate designs stay in `demo/`; guides and development tools stay outside the published site. No copying or path edits needed.
+Everything your website needs lives in [site/](site/), with an empty feed ready for your first post. The sample posts and alternate designs stay in `demo/`; guides and development tools stay outside the published site. The copied folder can have any name and needs no path edits. Keep all its files, including `VERSION` and asset licence credits.
 
 Opening the repository root shows a welcome page with links to your site, the demos, and setup guidance.
 
@@ -45,13 +45,13 @@ Prefer working with files yourself? You can [hand-edit posts and generate feeds 
 
 ## Taking Updates
 
-Your posts, config, HTML, and media live in `site/` in your fork. NovaNet keeps these initial personal files fixed upstream and evolves its examples separately, so updates leave your content alone.
+Your posts, config, HTML, and media belong to you, whether you copied the folder or forked the repository.
 
-Read [CHANGELOG.md](CHANGELOG.md), then use GitHub's **Sync fork → Update branch**. Complete any listed follow-up steps and preview before publishing. [UPDATING.md](UPDATING.md) explains the details.
+Read [CHANGELOG.md](CHANGELOG.md) for changes since your folder's `VERSION`. Copied sites can adopt shared files from a newer release while preserving personal files; forks can use GitHub's **Sync fork → Update branch**. Both paths include any listed follow-up steps and a preview before publishing. [UPDATING.md](UPDATING.md) explains both workflows.
 
 ## Versioning
 
-The current release is **0.4.1**, tagged as `v0.4.1`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together.
+The current release is **0.4.2**, tagged as `v0.4.2`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together.
 
 Before `1.0.0`, patches are compatible fixes and documentation changes; minor releases add features and may break contracts. After `1.0.0`, breaking changes require a major release. Release notes explain required changes, and released tags stay fixed. Keep `site/VERSION` unchanged when posting or editing your config.
 

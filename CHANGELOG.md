@@ -2,6 +2,14 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.4.2 — 17 October 2026
+
+- Document copying the complete `site/` folder from a release as a first-class setup path, alongside forking or cloning. No Git or GitHub account is required for a copied website.
+- Explain setup, standalone metadata/feed preparation, previewing, and updates for copied websites while preserving personal files and custom HTML.
+- Clarify that clients may optionally create new sites by bundling a supported release's `site/` folder or offering repository cloning. Clients working only with existing sites can still conform to the specification.
+
+**Updating:** Documentation and repository welcome-page patch. No required website HTML changes, post/config data migrations, or feed regeneration. Shared website rendering and styling are unchanged; initial personal files remain fixed upstream.
+
 ## 0.4.1 — 15 October 2026
 
 - Stop assuming Swift for code blocks with an omitted or empty language. Show the supplied label, otherwise the language, otherwise the generic heading “Code”.

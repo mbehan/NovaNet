@@ -4,18 +4,19 @@ The companion iOS app is the intended posting workflow. If you prefer editing fi
 
 ## Setup
 
-Start with a fork of NovaNet and clone it. Work from the repository folder with Python 3; no extra packages are needed. On Windows, use `py` in place of `python3`.
+Download and extract a [published release](https://github.com/mbehan/NovaNet/releases), then copy its entire `site/` folder wherever you want to keep your website. You can rename it, for example to `my-website`. Forking or cloning the repository is also supported, but neither Git nor a GitHub account is required.
+
+The instructions below use `site/` for your website folder; substitute your chosen path if you copied or renamed it. The folder already contains the complete website: shell, shared code, empty posts and feeds, profile/favicon assets, icons, and `VERSION`.
 
 1. Edit `site/config.json`: set your profile, asset paths, and `site.url`. Use your final public address, including a subpath if present, rather than the temporary preview address.
-2. Refresh the page's metadata and both feeds:
+2. Prepare the page metadata and both feeds with a conforming client or the standalone helper. For manual editing, keep `scripts/update-site.py` from the release download outside your website folder. With Python 3, run:
 
    ```sh
-   python3 scripts/update-site.py
+   python3 /path/to/update-site.py --site-dir /path/to/my-website
    ```
 
-3. [Preview](#previewing), then commit and push the completed files and [publish](#publishing).
-
-`site/` already contains a working shell, shared code, an empty feed, and profile/favicon assets. It is the complete website; no other files  are needed.
+   No extra packages or other repository files are needed by the helper. On Windows, use `py` in place of `python3`. If working in a full repository checkout, `python3 scripts/update-site.py` selects its `site/` folder by default.
+3. [Preview](#previewing), then [publish](#publishing) the completed files. Commit and push if you use Git; uploading the files directly works too.
 
 If you'd like sample posts, copy `demo/posts.json` over `site/posts.json` and copy all of `demo/assets/site/` into `site/assets/site/` too. Run the updater again.
 
@@ -54,14 +55,14 @@ Add your media files under `site/assets/site/` and use paths such as `assets/sit
 After creating, editing, or deleting posts, or changing config, run:
 
 ```sh
-python3 scripts/update-site.py
+python3 /path/to/update-site.py --site-dir /path/to/my-website
 ```
 
 This updates static page metadata, fonts, favicons, and both feeds. Save and publish those files alongside your JSON and media.
 
 ## Publishing
 
-Publish the **contents of `site/`** as your website root. On a host with a publish-directory setting, choose `site`; leave the build command empty. For an upload-based host, upload that folder's contents.
+Publish the **contents of `site/`** as your website root. On a host with a publish-directory setting, choose your website folder (`site` in a full checkout); leave the build command empty. For an upload-based host, upload that folder's contents.
 
 Configure hosting and publishing through your host or external tooling, including any GitHub Pages integration. NovaNet supplies the completed website files; hosting integrations belong outside this repository.
 
@@ -69,7 +70,15 @@ Use your public URL in config, including any hosting subpath; the folder name `s
 
 ## Previewing
 
-Start a static file server from the repository folder:
+For a copied website, serve your folder directly:
+
+```sh
+python3 -m http.server 8000 --directory /path/to/my-website
+```
+
+Open [localhost:8000](http://localhost:8000). No surrounding repository is needed.
+
+For a full checkout, start a static file server from the repository folder:
 
 ```sh
 python3 -m http.server 8000
