@@ -1,6 +1,8 @@
 # Updating Your NovaNet Site
 
-Start by forking or cloning [novanet-template](https://github.com/mbehan/novanet-template), or by downloading its release files. The complete website lives at that repository's root. Copying NovaNet's `site/` folder from a product release also remains supported. Personalise your website and take updates when you want them. Publish only the website folder's contents. Copy-based updates need no Git history; forks can use Sync fork or tagged merges.
+The standard way to start a NovaNet website is to **fork [novanet-template](https://github.com/mbehan/novanet-template)** on GitHub. The complete website lives at that repository's root, and your fork can take updates through **Sync fork** or tagged merges. Personalise your website and take updates when you want them. Publish only the website folder's contents.
+
+Downloading the template release files or copying NovaNet's `site/` folder remains a supported manual alternative; copy-based updates need no Git history. Forking or cloning the main NovaNet product repository is an advanced/developer option with a `site/` website layout. Existing product forks retain that layout and their existing update path.
 
 ## Who Owns Which Files?
 

@@ -4,7 +4,9 @@ The companion iOS app is the intended posting workflow. If you prefer editing fi
 
 ## Setup
 
-Fork or clone [novanet-template](https://github.com/mbehan/novanet-template), or download and extract one of its [published releases](https://github.com/mbehan/novanet-template/releases). The website files are at its repository root, ready to personalise. Alternatively, download a [NovaNet product release](https://github.com/mbehan/NovaNet/releases) and copy its entire `site/` folder wherever you want to keep your website. Downloaded files need neither Git nor a GitHub account.
+Start by **forking [novanet-template](https://github.com/mbehan/novanet-template)** on GitHub. Choose **Fork** to create your website repository and retain the upstream relationship for **Sync fork** updates. The website files are at your fork's root, ready to personalise.
+
+For manual setup without a GitHub account, download and extract a [template release](https://github.com/mbehan/novanet-template/releases), or copy the entire `site/` folder from a [NovaNet product release](https://github.com/mbehan/NovaNet/releases). Advanced/developer option: fork or clone the main NovaNet product repository when you need its implementation, demos, and tools together; its website lives under `site/`.
 
 The instructions below use `site/` for your website folder; omit that prefix in a template checkout, or substitute your chosen path if you copied or renamed it. The folder already contains the complete website: shell, shared code, empty posts and feeds, profile/favicon assets, icons, and `VERSION`. Guides, demos, and `scripts/update-site.py` live in the product repository and its releases, outside the template.
 

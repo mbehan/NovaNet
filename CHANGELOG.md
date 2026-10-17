@@ -4,7 +4,7 @@ NovaNet and its client application specification share a release version. Each `
 
 ## Unreleased
 
-- Direct new forks and clones to `novanet-template`, which distributes the released website files at its repository root, starting with a matching `v0.4.2` tag.
+- Make forking `novanet-template` the standard way to start a website. It distributes the released website files at its repository root, starting with a matching `v0.4.2` tag. Describe forking or cloning the main product repository as an advanced/developer option.
 - Require matching template synchronisation, annotated tags, release notes, and publication checks for future product releases. Clarify website-root selection for clients and preserve the update path for existing product forks.
 
 **Updating:** Distribution and documentation changes only. No required website HTML changes, post/config migrations, or feed regeneration. Existing sites keep their current layout and upstream.

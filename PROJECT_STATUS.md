@@ -6,7 +6,7 @@ NovaNet is a configurable static blog and short-post feed. Its goal is to offer 
 
 The current release is **0.4.2**, preserved by its annotated `v0.4.2` tag, with a self-contained deployable `site/` and separate demos. Previous releases remain available as `v0.4.1`, `v0.4.0`, `v0.3.2`, `v0.3.1`, `v0.3.0`, `v0.2.0`, and `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
 
-The intended beginner workflow is to fork, clone, or download [novanet-template](https://github.com/mbehan/novanet-template), configure its root-level website, publish the completed files through a static host or external tooling, and post through the companion iOS app. Copying a product release's `site/` folder also remains supported. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
+The standard beginner workflow is to fork [novanet-template](https://github.com/mbehan/novanet-template), configure its root-level website, publish the completed files through a static host or external tooling, and post through the companion iOS app. Forking or cloning the main NovaNet product repository is an advanced/developer option. Downloading template files or copying a product release's `site/` folder remains supported for manual setup. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
 
 ## Repository Direction
 

@@ -8,13 +8,15 @@ The website itself is plain HTML, CSS and JavaScript and you can host it anywher
 
 ## Get Started Quickly
 
-1. **Fork or clone [novanet-template](https://github.com/mbehan/novanet-template)** to start your website. It contains only the website files at the repository root. You can also download its [release archive](https://github.com/mbehan/novanet-template/releases), or copy `site/` from a [NovaNet product release](https://github.com/mbehan/NovaNet/releases); downloaded files need no Git or GitHub account.
+1. **Fork [novanet-template](https://github.com/mbehan/novanet-template)** on GitHub to create your website repository. Choose **Fork** so you can take future updates with **Sync fork**. Your new repository contains the complete website at its root.
 2. **Make it yours.** Edit `config.json` in your website folder with your name, bio, links, and photos. Set `site.url` to your public website address, including any path such as `/my-website`.
 3. **Prepare and publish your site.** The app will prepare page metadata and feeds. Until that workflow is ready, the [manual guide](MANUAL_EDITING.md#setup) explains how to finish setup and preview. Publish your website folder's contents to your static host; for `novanet-template`, that is the repository root.
 
 Everything your website needs lives in [site/](site/), with an empty feed ready for your first post. The sample posts and alternate designs stay in `demo/`; guides and development tools stay outside the published site. The copied folder can have any name and needs no path edits. Keep all its files, including `VERSION` and asset licence credits.
 
 This repository is for NovaNet development and documentation. The template receives the same website files and matching release tags, starting at `v0.4.2`. Paths below use this product's `site/` layout; omit that prefix in a template checkout.
+
+Advanced/developer option: fork or clone this NovaNet product repository to work on the shared implementation, demos, or tools; its website lives in `site/`. For manual setup without GitHub, download the [template release files](https://github.com/mbehan/novanet-template/releases) or copy `site/` from a [product release](https://github.com/mbehan/NovaNet/releases). See the [manual guide](MANUAL_EDITING.md#setup) for those alternatives.
 
 Opening the repository root shows a welcome page with links to your site, the demos, and setup guidance.
 
@@ -47,7 +49,7 @@ Prefer working with files yourself? You can [hand-edit posts and generate feeds 
 
 ## Taking Updates
 
-Your posts, config, HTML, and media belong to you, whether you copied the folder or forked the repository.
+Your posts, config, HTML, and media belong to you, whether you forked the template or copied the website files.
 
 Read [CHANGELOG.md](CHANGELOG.md) for changes since your folder's `VERSION`. Copied sites can adopt shared files from a newer release while preserving personal files; template forks can use GitHub's **Sync fork → Update branch** against `novanet-template`. Existing product forks keep their current upstream and `site/` layout. All paths include any listed follow-up steps and a preview before publishing. [UPDATING.md](UPDATING.md) explains the workflows.
 
