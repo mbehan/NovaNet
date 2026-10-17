@@ -94,6 +94,8 @@ Copied sites use the shared-file replacement and preservation workflow in UPDATI
 
 Every release also synchronises the tagged product's `site/` tree to `novanet-template` and creates the same annotated `vX.Y.Z` tag there, starting with `v0.4.2`. Follow [Synchronising The Website Template](UPDATING.md#synchronising-the-website-template): preserve template history and housekeeping, verify exact path/content parity, and publish matching tags and GitHub releases when publication is authorised. Include the product's migration requirements in the template release notes. A release handoff must state if either repository remains unpublished. Never merge the product repository into the template or add product-only files there. Validate future updates against a fictional personalised descendant of the previous template release as well as the existing product/copy fixtures.
 
+Documentation-only patches follow the same rule: advance product `site/VERSION` and template root `VERSION`, and publish matching tags even when the rest of the website is unchanged. Release notes must make that limited change and any migration requirements clear.
+
 ### Local Checks
 
 Serve the repository over HTTP because the browser fetches JSON files:

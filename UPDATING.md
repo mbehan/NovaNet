@@ -105,6 +105,8 @@ The current updater remains a temporary manual convenience until clients impleme
 
 The public destination is [mbehan/novanet-template](https://github.com/mbehan/novanet-template), normally checked out beside this repository. NovaNet remains the source of truth. The template has independent Git history with ordinary release commits; never merge product history into it, recreate its branch for each export, or rewrite published tags. Its first release is `v0.4.2`; no historical template tags are implied.
 
+Synchronise every product release, including documentation-only patches. When website code and starter data are unchanged, only the template's `VERSION` needs to advance; commit that change and create the matching annotated tag. This keeps release notes, tags, and installed versions aligned in both repositories. Do not skip a template version just because its runtime files are unchanged.
+
 1. Verify both repositories' remotes, branches, working trees, and remote tags. Preserve unfinished work. Fetch product releases and template `main`/tags; fast-forward the clean template checkout to its remote before exporting. Select the completed, annotated product `vX.Y.Z` tag and confirm its `site/VERSION` equals `X.Y.Z`. Export from that tag, never an unfinished working tree. For the first `v0.4.2` baseline, also confirm the tagged files match the requested current website.
 2. Extract only the tag's `site/` tree into a temporary directory. For example, from the product checkout, choose an unused absolute temporary archive path and destination folder, then run:
 

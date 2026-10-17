@@ -2,12 +2,13 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
-## Unreleased
+## 0.4.3 — 18 October 2026
 
 - Make forking `novanet-template` the standard way to start a website. It distributes the released website files at its repository root, starting with a matching `v0.4.2` tag. Describe forking or cloning the main product repository as an advanced/developer option.
 - Require matching template synchronisation, annotated tags, release notes, and publication checks for future product releases. Clarify website-root selection for clients and preserve the update path for existing product forks.
+- Keep template tags and `VERSION` aligned with every product release, including documentation-only patches.
 
-**Updating:** Distribution and documentation changes only. No required website HTML changes, post/config migrations, or feed regeneration. Existing sites keep their current layout and upstream.
+**Updating:** Distribution and documentation patch; the only change within the deployable website is `VERSION` moving to `0.4.3`. No required website HTML changes, post/config migrations, or feed regeneration. Existing sites keep their current layout and upstream.
 
 ## 0.4.2 — 17 October 2026
 
