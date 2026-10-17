@@ -4,12 +4,12 @@ The companion iOS app is the intended posting workflow. If you prefer editing fi
 
 ## Setup
 
-Download and extract a [published release](https://github.com/mbehan/NovaNet/releases), then copy its entire `site/` folder wherever you want to keep your website. You can rename it, for example to `my-website`. Forking or cloning the repository is also supported, but neither Git nor a GitHub account is required.
+Fork or clone [novanet-template](https://github.com/mbehan/novanet-template), or download and extract one of its [published releases](https://github.com/mbehan/novanet-template/releases). The website files are at its repository root, ready to personalise. Alternatively, download a [NovaNet product release](https://github.com/mbehan/NovaNet/releases) and copy its entire `site/` folder wherever you want to keep your website. Downloaded files need neither Git nor a GitHub account.
 
-The instructions below use `site/` for your website folder; substitute your chosen path if you copied or renamed it. The folder already contains the complete website: shell, shared code, empty posts and feeds, profile/favicon assets, icons, and `VERSION`.
+The instructions below use `site/` for your website folder; omit that prefix in a template checkout, or substitute your chosen path if you copied or renamed it. The folder already contains the complete website: shell, shared code, empty posts and feeds, profile/favicon assets, icons, and `VERSION`. Guides, demos, and `scripts/update-site.py` live in the product repository and its releases, outside the template.
 
 1. Edit `site/config.json`: set your profile, asset paths, and `site.url`. Use your final public address, including a subpath if present, rather than the temporary preview address.
-2. Prepare the page metadata and both feeds with a conforming client or the standalone helper. For manual editing, keep `scripts/update-site.py` from the release download outside your website folder. With Python 3, run:
+2. Prepare the page metadata and both feeds with a conforming client or the standalone helper. For manual editing, keep `scripts/update-site.py` from the matching product release download outside your website folder. With Python 3, run:
 
    ```sh
    python3 /path/to/update-site.py --site-dir /path/to/my-website
@@ -62,7 +62,7 @@ This updates static page metadata, fonts, favicons, and both feeds. Save and pub
 
 ## Publishing
 
-Publish the **contents of `site/`** as your website root. On a host with a publish-directory setting, choose your website folder (`site` in a full checkout); leave the build command empty. For an upload-based host, upload that folder's contents.
+Publish your **website folder's contents** as your website root. On a host with a publish-directory setting, choose the repository root for a template checkout, or `site` for a product checkout; leave the build command empty. For an upload-based host, upload that folder's contents.
 
 Configure hosting and publishing through your host or external tooling, including any GitHub Pages integration. NovaNet supplies the completed website files; hosting integrations belong outside this repository.
 
@@ -70,7 +70,7 @@ Use your public URL in config, including any hosting subpath; the folder name `s
 
 ## Previewing
 
-For a copied website, serve your folder directly:
+For a template checkout, run `python3 -m http.server 8000` from its repository root. For a copied website, serve your folder directly:
 
 ```sh
 python3 -m http.server 8000 --directory /path/to/my-website

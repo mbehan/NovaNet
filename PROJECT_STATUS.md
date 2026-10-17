@@ -6,11 +6,13 @@ NovaNet is a configurable static blog and short-post feed. Its goal is to offer 
 
 The current release is **0.4.2**, preserved by its annotated `v0.4.2` tag, with a self-contained deployable `site/` and separate demos. Previous releases remain available as `v0.4.1`, `v0.4.0`, `v0.3.2`, `v0.3.1`, `v0.3.0`, `v0.2.0`, and `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
 
-The intended beginner workflow is to copy the release's `site/` folder (or optionally fork the repository), configure it, publish the completed `site/` contents through a static host or external tooling, and post through the companion iOS app. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
+The intended beginner workflow is to fork, clone, or download [novanet-template](https://github.com/mbehan/novanet-template), configure its root-level website, publish the completed files through a static host or external tooling, and post through the companion iOS app. Copying a product release's `site/` folder also remains supported. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
 
 ## Repository Direction
 
 The NovaNet repository's `main` branch is the product and the source of truth for all shared development. Consumer sites are independent projects and take published updates through copy-based updates, Sync fork, or tagged merges. Their deployment setup, migration history, and maintenance belong in their own projects. Product release validation uses temporary personalised fixtures built from NovaNet releases and fictional site data.
+
+The `novanet-template` distribution receives only the tagged product's `site/` contents at its root, plus `.gitignore` and its existing licence. It starts at `v0.4.2` and future releases receive the same annotated version tags and corresponding GitHub releases. [The release procedure](UPDATING.md#synchronising-the-website-template) covers exact export parity, retained template ancestry, migration notes, and publication checks. Existing product forks keep their upstream and `site/` layout; no consumer migration is implied.
 
 ## Current NovaNet Implementation
 
@@ -28,7 +30,7 @@ NovaNet currently provides:
 - Stable per-session post colours, avoidance of consecutive duplicate colours in the main feed, and configurable hover effects.
 - Multi-image feed galleries, full detail media, video posters/playback, and link-preview cards.
 - Configuration of site/profile data, assets, feature flags, interface labels, fonts, colours, type sizes, shadows, and radii.
-- A complete deployable `site/` with shared code, version, icons, a standard page shell, initial config, empty posts/feeds, and profile/favicon assets. Owners can copy that folder or personalise it directly in a fork; no path edits are needed. Initial personal files are kept fixed upstream after release to preserve fork updates. Demos remain outside deployment and use the shared code in `site/`; the alternate demonstrates a light Space Grotesk design with small corner radii.
+- A complete deployable `site/` with shared code, version, icons, a standard page shell, initial config, empty posts/feeds, and profile/favicon assets. Owners can copy that folder or fork the template's root-level distribution; no path edits are needed. Initial personal files are kept fixed upstream after release to preserve fork updates. Demos remain outside deployment and use the shared code in `site/`; the alternate demonstrates a light Space Grotesk design with small corner radii.
 - Vendored OpenMoji SVGs for post, interface, and inline emoji, with CC BY-SA attribution in the rendered footer.
 - Untitled RSS and JSON Feed entries generated from `posts.json`.
 - A standard-library Python updater defaulting to `site/`, with `--site-dir` for other folders. Demo output is refreshed and reviewed locally. Hosting setup and publishing, including GitHub Pages integration, belong to external tooling or the chosen host; NovaNet supplies no GitHub Actions workflows.
@@ -135,7 +137,7 @@ The following existed in earlier versions and should not be treated as unfinishe
 
 ### Updates For NovaNet-Powered Sites
 
-- The supported workflows are documented in [UPDATING.md](UPDATING.md): copy `site/` and adopt shared files from published releases, or fork and use Sync fork/tagged merges. Setup, clients, static hosting, and copy-based updates do not require Git.
+- The supported workflows are documented in [UPDATING.md](UPDATING.md): copy website files and adopt shared files from published releases, or fork `novanet-template` and use Sync fork/tagged merges. Existing product forks remain supported. Setup, clients, static hosting, and copy-based updates do not require Git.
 - Site-owned HTML keeps metadata and customisations out of upstream merges. Required shell-contract changes need breaking releases and explicit migration instructions. Each consumer follows the changelog for its installed version when taking an update.
 
 ### Documentation And Generated Output

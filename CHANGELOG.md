@@ -2,6 +2,13 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## Unreleased
+
+- Direct new forks and clones to `novanet-template`, which distributes the released website files at its repository root, starting with a matching `v0.4.2` tag.
+- Require matching template synchronisation, annotated tags, release notes, and publication checks for future product releases. Clarify website-root selection for clients and preserve the update path for existing product forks.
+
+**Updating:** Distribution and documentation changes only. No required website HTML changes, post/config migrations, or feed regeneration. Existing sites keep their current layout and upstream.
+
 ## 0.4.2 — 17 October 2026
 
 - Document copying the complete `site/` folder from a release as a first-class setup path, alongside forking or cloning. No Git or GitHub account is required for a copied website.
