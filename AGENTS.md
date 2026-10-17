@@ -6,6 +6,8 @@ NovaNet is a configurable static website for publishing a personal short-post fe
 
 Consumer sites are independent projects. Shared product features and fixes are developed in NovaNet; each consumer chooses when to adopt published releases through the documented update process.
 
+Forking the public [novanet-template](https://github.com/mbehan/novanet-template) repository is the standard way to start a NovaNet website. Keep this as the primary setup path in README, welcome-page, and other onboarding guidance. Forking or cloning this product repository is an advanced/developer option. The template distributes only this product's released `site/` contents at its root, plus repository housekeeping (`.gitignore` and its existing `LICENSE`). It is a release destination, not another development source. Product documentation, demos, tools, and the root welcome page stay here.
+
 Treat the current code as authoritative. Historical workflows described in Git history or old conversations may have been deliberately removed.
 
 ## Architecture
@@ -23,7 +25,7 @@ Treat the current code as authoritative. Historical workflows described in Git h
 - Demo metadata and feeds are refreshed locally with `python3 scripts/update-site.py --site-dir demo` and reviewed before release. Do not regenerate the initial personal files upstream.
 - Hosting setup and publishing, including GitHub Pages integration, belong to external tooling or the chosen host. NovaNet supplies no GitHub Actions workflows. Clients or manual editors prepare all output before the completed contents of `site/` are published.
 
-Copying the complete `site/` folder from a release is a first-class supported setup path, with no Git, account, repository ancestry, or path rewriting required. Forks can personalise `site/` directly. Keep the website self-contained and support copy-based updates alongside Git workflows. File contracts use paths relative to the website folder, not the repository root. See [UPDATING.md](UPDATING.md) for ownership and update contracts.
+Fork `novanet-template` for normal setup, with the website at the repository root. Copying the complete `site/` folder from a release remains supported for manual or client-created sites, with no Git, account, repository ancestry, or path rewriting required; present it as an alternative after the standard fork workflow. Existing product forks can continue to personalise `site/`. Keep the website self-contained and support copy-based updates alongside Git workflows. File contracts use paths relative to the website folder. See [UPDATING.md](UPDATING.md) for ownership and update contracts.
 
 The production site has no application server, database, framework, npm dependency, or required JavaScript build step. It must remain deployable as static files.
 
@@ -90,6 +92,10 @@ Before `1.0.0`, use patch releases for compatible fixes and documentation clarif
 
 Copied sites use the shared-file replacement and preservation workflow in UPDATING.md. GitHub Sync fork is an optional Git-based update path and follows `main`. Develop shared changes on branches, then merge completed, validated releases to `main` with aligned version files and an annotated tag. Preserve merge ancestry when integrating updates into sites. Do not publish intermediate product commits to `main`. Git is required for this update workflow, not for ordinary client file editing or static hosting. Before releasing, exercise the merge on a temporary personalised descendant fixture, preserving custom HTML and site data. Build the fixture from a NovaNet release and fictional settings, posts, and media. Consumer repositories and deployments remain outside NovaNet's maintenance and release work.
 
+Every release also synchronises the tagged product's `site/` tree to `novanet-template` and creates the same annotated `vX.Y.Z` tag there, starting with `v0.4.2`. Follow [Synchronising The Website Template](UPDATING.md#synchronising-the-website-template): preserve template history and housekeeping, verify exact path/content parity, and publish matching tags and GitHub releases when publication is authorised. Include the product's migration requirements in the template release notes. A release handoff must state if either repository remains unpublished. Never merge the product repository into the template or add product-only files there. Validate future updates against a fictional personalised descendant of the previous template release as well as the existing product/copy fixtures.
+
+Documentation-only patches follow the same rule: advance product `site/VERSION` and template root `VERSION`, and publish matching tags even when the rest of the website is unchanged. Release notes must make that limited change and any migration requirements clear.
+
 ### Local Checks
 
 Serve the repository over HTTP because the browser fetches JSON files:
@@ -98,11 +104,13 @@ Serve the repository over HTTP because the browser fetches JSON files:
 python3 -m http.server 8000
 ```
 
-After changing `site/config.json` or `site/posts.json` in a personal fork, run:
+After changing `site/config.json` or `site/posts.json` in an existing personal product fork, run:
 
 ```sh
 python3 scripts/update-site.py
 ```
+
+Template forks have their website at the repository root and no bundled helper. Use a conforming client or the matching product release's helper with `--site-dir /path/to/template-fork`.
 
 Preview `/site/` when serving the repository, or serve only the website with `python3 -m http.server 8000 --directory site`. Preview examples at `/demo/index.html` and refresh them with `python3 scripts/update-site.py --site-dir demo`. In product releases, leave initial personal files fixed; use temporary copies outside the checkout for personalisation and fork/update validation.
 
