@@ -2,6 +2,13 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.5.0 — Unreleased
+
+- Complete release publication by pushing and verifying both repositories’ release branches and matching annotated tags. Create GitHub release pages only when explicitly requested; keep release and migration notes in the product changelog and template annotated tag.
+- Link manual downloads to repository tags so source archives remain available without release pages.
+
+**Updating:** These documentation changes require no website HTML changes, data migrations, or feed regeneration. Further v0.5.0 changes and their requirements will be recorded here before release.
+
 ## 0.4.5 — 4 November 2026
 
 - Use the supplied JPG silhouette as the starter website's profile image. Remove the superseded SVG placeholder.
