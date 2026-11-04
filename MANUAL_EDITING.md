@@ -4,7 +4,7 @@ The companion iOS app is the intended posting workflow. If you prefer editing fi
 
 ## Setup
 
-Start by **forking [novanet-template](https://github.com/mbehan/novanet-template)** on GitHub. Choose **Fork** to create your website repository and retain the upstream relationship for **Sync fork** updates. The website files are at your fork's root, ready to personalise.
+Open **[novanet-template](https://github.com/mbehan/novanet-template)** on GitHub and choose **Use this template → Create a new repository**. Choose an owner, repository name, and visibility, then create it from the default branch. Your independent repository has the complete website at its root, ready to personalise. It has its own history; take future releases through the [copy-based update process](UPDATING.md#updating-a-template-created-or-copied-website).
 
 For manual setup without a GitHub account, download and extract a [template release](https://github.com/mbehan/novanet-template/releases), or copy the entire `site/` folder from a [NovaNet product release](https://github.com/mbehan/NovaNet/releases). Advanced/developer option: fork or clone the main NovaNet product repository when you need its implementation, demos, and tools together; its website lives under `site/`.
 

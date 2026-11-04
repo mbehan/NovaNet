@@ -1,6 +1,6 @@
 # Updating Your NovaNet Site
 
-The standard way to start a NovaNet website is to **fork [novanet-template](https://github.com/mbehan/novanet-template)** on GitHub. The complete website lives at that repository's root, and your fork can take updates through **Sync fork** or tagged merges. Personalise your website and take updates when you want them. Publish only the website folder's contents.
+The standard way to start a NovaNet website is to open **[novanet-template](https://github.com/mbehan/novanet-template)** on GitHub and choose **Use this template → Create a new repository**. The complete website lives at your new repository's root. Your repository has independent history and takes updates through the [copy-based process below](#updating-a-template-created-or-copied-website). Personalise your website and take updates when you want them. Publish only the website folder's contents. [GitHub's template guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) explains repository creation.
 
 Downloading the template release files or copying NovaNet's `site/` folder remains a supported manual alternative; copy-based updates need no Git history. Forking or cloning the main NovaNet product repository is an advanced/developer option with a `site/` website layout. Existing product forks retain that layout and their existing update path.
 
@@ -8,7 +8,7 @@ Downloading the template release files or copying NovaNet's `site/` folder remai
 
 | Files | Owner and update behaviour |
 | --- | --- |
-| `site/script.js`, `site/style.css`, `site/assets/openmoji/` | Shared implementation. Sync fork brings in changes; custom edits may need conflict resolution. |
+| `site/script.js`, `site/style.css`, `site/assets/openmoji/` | Shared implementation. Adopt these files from a published release; merge any custom edits. Existing forks can also use upstream merges. |
 | `site/VERSION`, root welcome `index.html`, product docs, `demo/`, `scripts/update-site.py` | Shared release files. Examples change without changing personal content. |
 | `site/index.html` | Your page shell, initially supplied by NovaNet. Keep its upstream baseline fixed after release; clients preserve your custom markup. |
 | `site/config.json`, `site/posts.json`, `site/feeds/` | Your settings, ordered posts, and generated output. NovaNet supplies initial files with an empty feed, then leaves them fixed upstream. |
@@ -21,7 +21,9 @@ Keeping initial personal files fixed is an upstream maintenance rule. Do not reg
 
 Clients update managed metadata, font and favicon links in the site's existing HTML, preserving custom markup. Shared rendering and styling arrive through JavaScript and CSS. An updated demo page does not replace your page.
 
-## Updating A Copied Website
+## Updating A Template-Created Or Copied Website
+
+This is the standard update path for repositories created with **Use this template**, downloaded template files, and copied product websites. Template creation starts a new history, so GitHub's **Sync fork** and ordinary upstream tag merges do not apply to these repositories. Keeping the site in Git still lets you review and commit updates on a separate branch.
 
 1. Back up your complete website and read its `VERSION`. Download and extract the desired [template release](https://github.com/mbehan/novanet-template/releases) or product release, then read the [product changelog](CHANGELOG.md) for every intervening release, including required HTML changes, data migrations, and output regeneration. Template files are at the archive root; product website files are under `site/`.
 2. Compare the old release, the new release, and your own files. Adopt the new `script.js`, `style.css`, and complete `assets/openmoji/` directory, merging any edits you made to shared files. Replace only the shared icon directory when removing obsolete shared icons; preserve personal assets elsewhere. Keep bundled attribution and licence files.
@@ -31,10 +33,12 @@ Clients update managed metadata, font and favicon links in the site's existing H
 
 No upstream remote, GitHub fork relationship, or NovaNet commit ancestry is needed. Keep an unmodified copy of your installed release outside the website if you customise shared code; it makes later comparisons easier. You can keep a copied site in your own Git repository without importing NovaNet history.
 
-## Updating A Fork: Sync Fork
+## Updating An Existing Fork: Sync Fork
+
+This section is for sites that already have a GitHub fork relationship. New sites should use **Use this template** and the copy-based process above. Existing forks keep their upstream and website layout; no migration is required by this setup change.
 
 1. Save and commit your work. Read the changes since your website's `VERSION` in [CHANGELOG.md](CHANGELOG.md), including any HTML changes, data migrations, or feed regeneration requirements. Template release notes link to the matching product release and repeat its required follow-up steps. If working locally, push your changes and bring the GitHub branch up to date first.
-2. In your fork on GitHub, choose **Sync fork > Update branch**. For new sites, upstream is `novanet-template`. This adopts upstream `main`, not an individual release tag. If GitHub reports conflicts, resolve them through its pull-request workflow or work locally; preserve your personal changes.
+2. In your fork on GitHub, choose **Sync fork > Update branch**. Existing template forks use `novanet-template` as upstream; product forks use NovaNet. This adopts upstream `main`, not an individual release tag. If GitHub reports conflicts, resolve them through its pull-request workflow or work locally; preserve your personal changes.
 3. Complete any required migration or regeneration before publishing. A conforming client prepares the final static files; the current optional helper comes from the matching product release and runs as `python3 /path/to/update-site.py --site-dir /path/to/my-website`. The website needs no generator during deployment. Your host or external publishing tool publishes the completed website root.
 4. Preview the feed, relevant details, media, and layout. Commit any required follow-up files, then publish as usual.
 
@@ -42,11 +46,11 @@ Compatible renderer or style fixes may need no additional steps. A release chang
 
 If pushing to your hosting branch deploys immediately, use a separate update/preview branch or temporarily pause automatic deployment for releases requiring further steps. Syncing code alone does not make an incomplete migration ready to publish.
 
-Existing forks of the product repository retain their NovaNet upstream and `site/` layout; their included helper can still run as `python3 scripts/update-site.py`. Do not change their upstream to the template or merge the two histories without a separate, deliberate migration. GitHub's **Use this template** flow creates a repository without the template's merge ancestry; those sites use the copy-based update process unless they deliberately establish an ancestry-based workflow.
+Existing forks of the product repository retain their NovaNet upstream and `site/` layout; their included helper can still run as `python3 scripts/update-site.py`. Do not change their upstream to the template or merge the two histories without a separate, deliberate migration.
 
 ## Choosing A Particular Release
 
-Owners who want to stay on a particular release can fetch and merge its tag locally instead of syncing to `main`. Configure `upstream` once if it is not already present:
+For template-created or copied sites, download the desired published release and follow the copy-based process above. The following Git workflow is only for sites that already share ancestry with their upstream. Those owners can fetch and merge a tag locally instead of syncing to `main`. Configure `upstream` once if it is not already present:
 
 ```sh
 git remote add upstream https://github.com/mbehan/novanet-template.git
@@ -81,7 +85,7 @@ For a site with unrelated history, copy the template release's website files (or
 
 ## Preparing NovaNet Releases
 
-GitHub's Sync fork follows `main`, so keep work for an unfinished release on development branches. Only merge the completed, validated release into product `main`, and then synchronise the tagged website to template `main`, so site owners receive the combined changes together.
+GitHub's **Use this template** copies the default branch, and existing forks can sync `main`, so keep work for an unfinished release on development branches. Only merge the completed, validated release into product `main`, and then synchronise the tagged website to template `main`, so new sites and updating owners receive completed releases.
 
 Before starting a new feature, agree whether it is a standalone release or part of a larger release, and which branch will hold it. Agents must prompt for that decision before making any file edits for the feature, unless the arrangement has already been explicitly agreed in the current conversation.
 
@@ -97,7 +101,7 @@ Separate branches per feature are optional. For a small release developed sequen
 
 Every release states whether existing HTML needs changes, whether data needs migration, and whether generated output needs refreshing. Build a temporary personalised repository from a NovaNet release, using fictional settings, posts, media, and customised HTML while retaining NovaNet history. Validate that Sync fork's equivalent merge preserves those personal files and that the completed static site works. Also validate a copied `site/` outside any repository: prepare fictional config/posts and output, preview it in isolation, and exercise the copy-based upgrade while preserving personal files. Keep actual consumer repositories and deployments separate from product release validation.
 
-For releases after the initial template baseline, also build a fictional personalised descendant of the previous template tag. Merge the proposed template release into it, checking root-level HTML, config, ordered posts, feeds, media, host files, and ancestry. Apply the release's required migrations and preview the complete website at its root. These fixtures must not use actual consumer repositories or data.
+For releases after the initial template baseline, also copy the previous template tag's website into a new temporary repository with independent history, matching **Use this template**. Personalise it with fictional root-level HTML, config, ordered posts, feeds, media, and host files, then exercise the copy-based upgrade to the proposed template release. Verify personal files and the site's own history are preserved without importing template ancestry. Apply required migrations and preview the complete website at its root. Retain a personalised descendant merge fixture for existing template forks as well. These fixtures must not use actual consumer repositories or data.
 
 The current updater remains a temporary manual convenience until clients implement metadata/feed generation. Refresh demo output locally with `python3 scripts/update-site.py --site-dir demo` and review it before merging a release. Hosting setup and publishing belong to the chosen host or external tooling, outside the client file-editing contract.
 
@@ -116,7 +120,7 @@ Synchronise every product release, including documentation-only patches. When we
    ```
 
 3. Copy that complete exported tree into the template root. Include hidden website files and all shared assets and licence credits. Remove formerly exported paths absent from the new tree after reviewing the source release's changes. Preserve `.git/`, the template's `.gitignore`, and its existing `LICENSE`; do not use a blanket deletion against the repository root. Do not copy product docs, demos, scripts, or the product root welcome page, and do not regenerate initial personal files.
-4. Review the full template diff. Verify every exported path, Git file mode, and file byte matches the tagged product `site/` tree, and that no extra tracked files exist apart from `.gitignore` and `LICENSE`. Confirm root `VERSION`, parse JSON/feeds, check local asset references, and preview the template over HTTP at the root. A metadata-only release with unchanged website code needs proportionate parity/version checks. For later releases, complete the personalised template merge fixture described above before publication.
+4. Review the full template diff. Verify every exported path, Git file mode, and file byte matches the tagged product `site/` tree, and that no extra tracked files exist apart from `.gitignore` and `LICENSE`. Confirm root `VERSION`, parse JSON/feeds, check local asset references, and preview the template over HTTP at the root. A metadata-only release with unchanged website code needs proportionate parity/version checks. For later releases, complete the independent template-created update fixture and existing-fork merge fixture described above before publication.
 5. Commit the reviewed files on template `main`, preserving all earlier template commits, then create an annotated `vX.Y.Z` tag there. Its tag name and root `VERSION` match the product; its commit hash naturally differs. Include the source product tag and commit in the template commit/tag message. If a matching tag already exists, verify it rather than moving it; stop on any mismatch.
 6. When publication is within the user's authorised scope, push each repository's intended branch and exact release tag, then create a GitHub release in each repository with the same `vX.Y.Z` version. Do not push unrelated tags or publish unfinished product work. Template release notes link to `https://github.com/mbehan/NovaNet/releases/tag/vX.Y.Z` and repeat all required HTML changes, migrations, and output regeneration. Fetch and inspect both remote tags after publication, verify the exported website contents, and check that both release pages exist. If only preparation was requested, leave local commits and tags ready for review and report publication as pending.
 
