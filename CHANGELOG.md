@@ -4,9 +4,9 @@ NovaNet and its client application specification share a release version. Each `
 
 ## 0.4.5 — 4 November 2026
 
-- Use the supplied JPG silhouette as the starter website's profile image. Retain the previous SVG for compatibility with existing references.
+- Use the supplied JPG silhouette as the starter website's profile image. Remove the superseded SVG placeholder.
 
-**Updating:** No required HTML changes, data migrations, or feed regeneration. This explicitly requested starter-asset refresh changes the initial config and adds `assets/site/profile-placeholder.jpg`; existing sites must preserve their own config and personal assets. Existing forks may need to resolve a `config.json` merge conflict by keeping their profile settings. Adopting the new placeholder is optional: copy the JPG and set `assets.profilePhoto` to `assets/site/profile-placeholder.jpg`. Shared rendering and styling are unchanged.
+**Updating:** No required HTML changes, data migrations, or feed regeneration. This pre-rollout starter-asset refresh changes the initial config, adds `assets/site/profile-placeholder.jpg`, and removes the old SVG. There are no deployed users requiring migration. Shared rendering and styling are unchanged.
 
 ## 0.4.4 — 4 November 2026
 
