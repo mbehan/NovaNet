@@ -10,7 +10,7 @@ The standard beginner workflow is to open [novanet-template](https://github.com/
 
 ## Next Release
 
-`release/0.5.0` starts from `v0.4.5` and holds the next combined release. Its first change makes GitHub release pages optional, with the product changelog and template annotated tag carrying release and migration notes. Version declarations remain at the published version until the combined release is prepared.
+`release/0.5.0` starts from `v0.4.5` and holds the next combined release. Its first change makes GitHub release pages optional, with the product changelog and template annotated tag carrying release and migration notes. Thread follow-ups now display their own emoji through the normal renderer and filter controls, and the divider before follow-up cards is removed. Ad hoc rendering checks passed across 16 feed/detail, OpenMoji, emoji-visibility, and filtering combinations, including nested follow-ups, absent emojis, and follow-up filter clicks. JavaScript syntax and diff checks passed; a visual browser preview remains outstanding. Version declarations remain at the published version until the combined release is prepared.
 
 ## Repository Direction
 

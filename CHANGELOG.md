@@ -6,8 +6,9 @@ NovaNet and its client application specification share a release version. Each `
 
 - Complete release publication by pushing and verifying both repositories’ release branches and matching annotated tags. Create GitHub release pages only when explicitly requested; keep release and migration notes in the product changelog and template annotated tag.
 - Link manual downloads to repository tags so source archives remain available without release pages.
+- Show each follow-up’s own post emoji, including the usual feed filter control, instead of a fixed thread icon. Remove the horizontal divider before follow-up cards in feed and detail views.
 
-**Updating:** These documentation changes require no website HTML changes, data migrations, or feed regeneration. Further v0.5.0 changes and their requirements will be recorded here before release.
+**Updating:** These changes require no website HTML changes, data migrations, or feed regeneration. Further v0.5.0 changes and their requirements will be recorded here before release.
 
 ## 0.4.5 — 4 November 2026
 

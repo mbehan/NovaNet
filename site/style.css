@@ -354,7 +354,6 @@ a {
   min-width: 0;
   margin-top: 0;
   padding-top: 0.9rem;
-  border-top: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .post-thread-child {
@@ -378,18 +377,7 @@ a {
   width: 2.85rem;
   height: 2.85rem;
   border-radius: calc(var(--emoji-radius) * 0.6);
-}
-
-.post-thread-reply-icon {
-  color: inherit;
-  font-family: var(--font-family);
   font-size: 1.55rem;
-  font-weight: 900;
-}
-
-.post-thread-reply-icon img {
-  width: 70%;
-  height: 70%;
 }
 
 .post-thread-child .post-body {
@@ -1110,9 +1098,6 @@ a {
   .post-thread-child .post-emoji {
     width: 2.55rem;
     height: 2.55rem;
-  }
-
-  .post-thread-reply-icon {
     font-size: 1.4rem;
   }
 

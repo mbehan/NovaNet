@@ -572,9 +572,7 @@ function postTemplate(post, index, isLink, colorOverride, options = {}) {
     options.embeddedChild && isLink ? "post-thread-child-link" : ""
   ].filter(Boolean).join(" ");
   const postEmoji = showPostEmoji
-    ? options.embeddedChild
-      ? threadReplyIconTemplate()
-      : emojiTemplate(post, isLink && siteConfig.features.filterByEmoji !== false)
+    ? emojiTemplate(post, isLink && siteConfig.features.filterByEmoji !== false)
     : "";
   const postHandle = showPostHandle
     ? `<div class="handle">${escapeHtml(profileHandle())}</div>`
@@ -1421,20 +1419,6 @@ function emojiTemplate(post, isFilterable = false) {
   return `
     <div class="post-emoji">
       ${filename ? `<img src="${escapeHtml(sharedAssetPath)}openmoji/${filename}.svg" alt="${escapedLabel}">` : escapeHtml(iconKey)}
-    </div>
-  `;
-}
-
-function threadReplyIconTemplate() {
-  const icon = "🧵";
-  const filename = useOpenMoji() ? openMojiFilename(icon) : "";
-  const iconMarkup = filename
-    ? `<img src="${escapeHtml(sharedAssetPath)}openmoji/${filename}.svg" alt="">`
-    : escapeHtml(icon);
-
-  return `
-    <div class="post-emoji post-thread-reply-icon" role="img" aria-label="${escapeHtml(labelText("threadReply"))}">
-      ${iconMarkup}
     </div>
   `;
 }
