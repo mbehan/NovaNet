@@ -75,6 +75,10 @@ NovaNet 0.4.4 makes **Use this template → Create a new repository** the standa
 
 Release checks passed for aligned version declarations, all eight JSON files, both RSS feeds, 49 local documentation links/anchors, and welcome-page links. Four temporary fictional fixtures exercised a product descendant merge, an existing template-fork merge, an independent template-created repository's copy-based update, and a copied website outside Git. Each preserved all 15 personal files byte-for-byte, including customised HTML, ordered posts, config, feeds, media, a personal page, and hosting configuration. HTTP previews served the completed websites and excluded product documentation. Merge ancestry and independent repository history were checked separately. These were ad hoc release checks; website rendering, styles, starter data, and generated feeds are unchanged.
 
+NovaNet 0.4.5 prepares an explicitly requested starter-image refresh: the initial config selects the new JPG silhouette, while the old SVG remains available for existing references. Existing owners preserve their settings and assets; using the new placeholder is optional. No HTML changes, data migrations, or feed regeneration are required.
+
+Ad hoc checks passed for JSON/RSS parsing, the configured profile asset, and unchanged demo output after regeneration. Four fictional release fixtures exercised product/template descendant merges and independent-template/copied-site updates, preserving all 15 personal files in each fixture and their applicable history. Merge fixtures preserved customised config when adopting the starter change. HTTP previews verified the completed fixtures and deployment boundary. The JPG was inspected directly; browser rendering checks were unavailable because no browser surface was connected. Product and template publication remain pending.
+
 ## Important Historical Decisions
 
 ### Static And Dependency-Light
