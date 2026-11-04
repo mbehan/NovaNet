@@ -73,6 +73,8 @@ NovaNet 0.4.3 introduced the fork-first setup guidance and documented matching t
 
 NovaNet 0.4.4 makes **Use this template → Create a new repository** the standard setup path. The resulting independent repository takes shared updates through the copy-based process; existing forks retain their upstream and layout. Setup, client, welcome-page, and release-validation guidance agree on that distinction. The deployable website changes only `VERSION`, with a matching template version and tag. No required HTML changes, data migrations, or feed regeneration.
 
+Release checks passed for aligned version declarations, all eight JSON files, both RSS feeds, 49 local documentation links/anchors, and welcome-page links. Four temporary fictional fixtures exercised a product descendant merge, an existing template-fork merge, an independent template-created repository's copy-based update, and a copied website outside Git. Each preserved all 15 personal files byte-for-byte, including customised HTML, ordered posts, config, feeds, media, a personal page, and hosting configuration. HTTP previews served the completed websites and excluded product documentation. Merge ancestry and independent repository history were checked separately. These were ad hoc release checks; website rendering, styles, starter data, and generated feeds are unchanged.
+
 ## Important Historical Decisions
 
 ### Static And Dependency-Light
