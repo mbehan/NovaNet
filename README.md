@@ -55,7 +55,7 @@ Read [CHANGELOG.md](CHANGELOG.md) for changes since your folder's `VERSION`. Rep
 
 ## Versioning
 
-The current release is **0.4.4**, tagged as `v0.4.4`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
+The current release is **0.4.5**, tagged as `v0.4.5`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
 
 Before `1.0.0`, patches are compatible fixes and documentation changes; minor releases add features and may break contracts. After `1.0.0`, breaking changes require a major release. Release notes explain required changes, and released tags stay fixed. Keep `site/VERSION` unchanged when posting or editing your config.
 

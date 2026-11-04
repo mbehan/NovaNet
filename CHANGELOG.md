@@ -2,6 +2,12 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.4.5 — 4 November 2026
+
+- Use the supplied JPG silhouette as the starter website's profile image. Retain the previous SVG for compatibility with existing references.
+
+**Updating:** No required HTML changes, data migrations, or feed regeneration. This explicitly requested starter-asset refresh changes the initial config and adds `assets/site/profile-placeholder.jpg`; existing sites must preserve their own config and personal assets. Existing forks may need to resolve a `config.json` merge conflict by keeping their profile settings. Adopting the new placeholder is optional: copy the JPG and set `assets.profilePhoto` to `assets/site/profile-placeholder.jpg`. Shared rendering and styling are unchanged.
+
 ## 0.4.4 — 4 November 2026
 
 - Make **Use this template → Create a new repository** on `novanet-template` the standard setup path, creating an independent website repository. Align setup, client, welcome-page, and maintenance guidance.
