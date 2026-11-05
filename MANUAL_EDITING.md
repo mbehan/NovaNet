@@ -22,6 +22,10 @@ The instructions below use `site/` for your website folder; omit that prefix in 
 
 If you'd like sample posts, copy `demo/posts.json` over `site/posts.json` and copy all of `demo/assets/site/` into `site/assets/site/` too. Run the updater again.
 
+## Theme Colours
+
+See [Theme Colours](docs/theme-colours.md) for configurable colour roles and the 0.4.x migration. Review the text/background pairs when changing a palette.
+
 ## Editing Posts
 
 `site/posts.json` is an ordered array. This complete file creates one post:

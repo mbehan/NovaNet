@@ -44,23 +44,27 @@
     "fontFamily": "\"Space Grotesk\", system-ui, sans-serif",
     "fontStylesheet": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap",
     "colors": {
-      "background": "#f5f2eb",
-      "backgroundDeep": "#ebe7de",
-      "panel": "#fffdf9",
-      "profilePanel": "#e3ebe7",
-      "text": "#20342f",
-      "muted": "#5e6b63",
-      "postText": "#20342f",
+      "pageBackground": "#f5f2eb",
+      "pageText": "#20342f",
+      "surfaceBackground": "#e3ebe7",
       "accent": "#284d9e",
-      "line": "rgba(32, 52, 47, 0.14)",
       "controlBackground": "#fffdf9",
-      "controlBackgroundHover": "#d0ddd6",
-      "controlText": "#20342f",
-      "mediaOverlayBackground": "rgba(32, 52, 47, 0.86)",
-      "mediaOverlayText": "#fffdf9",
-      "shadow": "0 8px 24px rgba(32, 52, 47, 0.04)",
-      "postShadow": "0 0 0 1px rgba(32, 52, 47, 0.10), 0 4px 12px rgba(32, 52, 47, 0.03)",
-      "postHoverShadow": "0 0 0 1px rgba(40, 77, 158, 0.35), 0 8px 24px rgba(32, 52, 47, 0.07)"
+      "controlHoverBackground": "#d0ddd6",
+      "postText": "#20342f",
+      "postSurfaceBackground": "#ffffff",
+      "inverseBackground": "#20342f",
+      "inverseText": "#fffdf9",
+      "syntaxKeyword": "#ffb4a9",
+      "syntaxType": "#9ed2ff",
+      "syntaxLiteral": "#c9e8ff",
+      "syntaxComment": "#acbdb3",
+      "syntaxMeta": "#ffc98f"
+    },
+    "shadows": {
+      "surface": "0 8px 24px rgba(32, 52, 47, 0.04)",
+      "post": "0 0 0 1px rgba(32, 52, 47, 0.10), 0 4px 12px rgba(32, 52, 47, 0.03)",
+      "postHover": "0 0 0 1px rgba(40, 77, 158, 0.35), 0 8px 24px rgba(32, 52, 47, 0.07)",
+      "content": "0 4px 12px rgba(32, 52, 47, 0.10)"
     },
     "fontSizes": {
       "base": "18px",
@@ -92,7 +96,7 @@
       "linkPreviewImage": "4px",
       "control": "6px"
     },
-    "postColors": [
+    "postBackgrounds": [
       "#fffdf9"
     ]
   },

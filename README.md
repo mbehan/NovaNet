@@ -35,7 +35,9 @@ Most changes only need `site/config.json`:
 | `features` | Emoji artwork, filtering, and hover effects |
 | `labels` | Button labels and other interface wording |
 
-Try a different `theme.postColors` list, or set `theme.radii.card` to `"8px"` for smaller corners. Leave `profile.handle` empty to show your name instead. Replace the placeholder silhouette with your own photo and update `profile.photoAlt` to describe it.
+Try a different `theme.postBackgrounds` list, or set `theme.radii.card` to `"8px"` for smaller corners. Leave `profile.handle` empty to show your name instead. Replace the placeholder silhouette with your own photo and update `profile.photoAlt` to describe it.
+
+Theme colours use page, post and inverse background/text pairs. Secondary colours derive from those roles; syntax colours and shadows are configurable too. See [theme colours and migration](docs/theme-colours.md) for the relationships and 0.4.x mapping.
 
 Compare the [default config](demo/config.json) and [alternate config](demo/config_alternate.json) for two different looks using the same code and posts: colourful and playful, or light and quiet. You can [preview both demos](MANUAL_EDITING.md#previewing) before setting up your own site.
 

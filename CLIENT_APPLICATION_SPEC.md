@@ -319,11 +319,19 @@ Clients MUST support editing the following current theme groups. They SHOULD off
 | `theme.colorScheme` | CSS colour-scheme string; simple controls SHOULD offer `light` and `dark`. This does not automatically select a new colour palette. |
 | `theme.fontFamily` | CSS font-family string, including fallback fonts. |
 | `theme.fontStylesheet` | Site-relative stylesheet path, absolute HTTP/HTTPS URL, or `""` for no external font stylesheet. Changing a font name alone does not download that font. |
-| `theme.colors` — colours | `background`, `backgroundDeep`, `panel`, `profilePanel`, `text`, `muted`, `postText`, `accent`, `line`, `controlBackground`, `controlBackgroundHover`, `controlText`, `mediaOverlayBackground`, `mediaOverlayText`. Values are CSS colour strings, including alpha colours. |
-| `theme.colors` — shadows | `shadow`, `postShadow`, `postHoverShadow`. Values are CSS box-shadow strings, including multi-shadow values and `none`. |
+| `theme.colors` | `pageBackground`, `pageText`, `surfaceBackground`, `accent`, `controlBackground`, `controlHoverBackground`, `postText`, `postSurfaceBackground`, `inverseBackground`, `inverseText`, `syntaxKeyword`, `syntaxType`, `syntaxLiteral`, `syntaxComment`, `syntaxMeta`. Values are non-empty CSS colour strings, including alpha colours. |
+| `theme.shadows` | `surface`, `post`, `postHover`, `content`. Values are CSS box-shadow strings, including multi-shadow values and `none`. |
 | `theme.fontSizes` | `base`, `baseMobile`, `feedLabel`, `profileHeading`, `profileHeadingMobile`, `feedHeading`, `profileBody`, `control`, `small`, `meta`, `badge`, `code`, `postBody`, `postBodyLong`, `postEmoji`, `postEmojiMobile`, `linkPreviewMeta`, `linkPreviewTitle`, `footer`. Values are CSS sizes such as `18px`, `0.85rem`, or `clamp(...)`, stored as strings. |
 | `theme.radii` | `card`, `profilePhoto`, `emoji`, `media`, `linkPreview`, `linkPreviewImage`, `control`. Values are CSS border-radius strings; `"0"` gives square corners. |
-| `theme.postColors` | Ordered array of non-empty CSS colour strings. One colour gives a uniform card background. An empty array uses the renderer's single fallback colour, currently `#f8d66d`. |
+| `theme.postBackgrounds` | Ordered array of non-empty CSS colour strings. One colour gives a uniform card background. A missing, empty or unusable array uses the renderer's default single background, currently `#f8d66d`. The first active palette entry also backs missing, empty-filter and load-error cards. |
+
+`pageText` is used on `pageBackground`, `surfaceBackground` and both control backgrounds. `postText` is used on every `postBackgrounds` entry and the tints derived from `postSurfaceBackground`. `inverseText` is used on `inverseBackground` for inline/block code and on its media-overlay tint. Clients MUST present these relationships together and preview contrast for every relevant background; equal starter values do not make `pageText` and `inverseText` interchangeable.
+
+Secondary text, borders, emoji/badge/link-preview backgrounds, hover treatments and reply backgrounds derive from the configured surface colours. Clients implementing independent previews MUST follow the [theme colour rules](docs/theme-colours.md#derived-colours), including CSS colour mixing rather than a hex-only white tint. A preview using the shared renderer inherits these rules directly. Selection uses `accent` on `pageBackground`; scrollbars use the corresponding page or inverse pair where the browser supports author styling. Native browser controls and intrinsic media/artwork colours are outside this palette.
+
+Syntax roles group the nine token classes: `syntaxKeyword` covers `keyword`, `call`, and `property`; `syntaxType` covers `type`; `syntaxLiteral` covers `string` and `number`; `syntaxComment` covers `comment`; `syntaxMeta` covers `dotAccess` and `preprocessing`. Untyped/plain code uses `inverseText`. Clients MUST support editing all five roles without changing token data. `theme.shadows.content` is shared by profile images, nested follow-ups, snippets and play badges; `surface` is for the profile panel, and `post`/`postHover` are for outer cards.
+
+**0.5.0 theme migration:** The former colour names are not runtime aliases. Clients MUST implement the [old-to-new mapping and merge review](docs/theme-colours.md#moving-from-04x) before upgrading a site's config. Merged values that differ require a visible preview or an explicit owner choice. Rename `postColors` to `postBackgrounds` without reordering it; move shadow strings out of `colors` into `shadows`; retain unrelated and unknown fields. Ordinary post/config edits MUST NOT silently perform a version upgrade. Unsupported clients MUST preserve the model unchanged or refuse the unsupported edit. Preparing migrated metadata uses `pageBackground`; feed colours and token data do not change.
 
 Clients MUST validate new values against their corresponding CSS property instead of accepting only hex colours or numeric sizes. They MUST NOT inject values as arbitrary stylesheet source. Values depending on custom CSS variables MAY need the owner's stylesheet to preview correctly. Some settings, such as `feedHeading`, style optional page markup and may have no visible effect in the current page shell.
 
@@ -382,7 +390,7 @@ Optional changes to NovaNet's example HTML need not be adopted. Required shell-c
 | `<html lang>` | `site.language`, falling back to `en`. Preserve other attributes. |
 | `<title>` | `site.title`, falling back to `Personal Website`. |
 | `<meta name="description">` | `site.description`, falling back to an empty string. |
-| `<meta name="theme-color">` | `theme.colors.backgroundDeep`, then `background`, then `#ffffff`. |
+| `<meta name="theme-color">` | `theme.colors.pageBackground`, otherwise `#292a2b`. |
 | RSS alternate-link title | Site title followed by ` RSS`. Keep its feed path. |
 | JSON Feed alternate-link title | Site title followed by ` JSON Feed`. Keep its feed path. |
 | `<link data-config-font>` stylesheet href | `theme.fontStylesheet`, or `data:text/css,` when empty or absent. |
@@ -571,6 +579,7 @@ These are requirements to test when implementing a client. They are not an exist
 | Previews | Automatic/none/first/all images and single/none code are handled per member, without truncating stored data or full detail/feed output. |
 | Config | Every listed section can be edited without dropping unknown keys. Arrays replace in order; name-only identity saves an empty handle; resetting overrides and clearing values have the expected distinct effects. |
 | Config effects | Site identity, profile links, assets, all feature flags, CSS strings, labels, mobile layouts, and OpenMoji attribution match the site's renderer. Fonts/favicons/head metadata update before the operation is complete. |
+| Theme colours and migration | Every colour/shadow role changes its intended surfaces in dark and light previews, including all nine token classes and error/empty states. A 0.4.x upgrade preserves palette order and unrelated fields, reviews differing merged values, moves shadow keys, and prepares the new theme metadata. Unsupported theme models are preserved or editing is blocked. |
 | Configuration preview | If supported, proposed settings render without changing saved site files; cancellation leaves them intact, and applying settings completes the normal config-save contract. |
 | File changes | Two editors changing different posts/settings can preserve both changes. Overlapping edits, deletion conflicts, reorder conflicts, and changed thread graphs are detected before replacing files. Derived output uses the final resolved data. |
 | Generated feeds | Both formats match section 9 for metadata, entry IDs, dates, summaries, block content, escaping, tokens, related links, and valid empty feeds. Editing config or deleting posts updates all affected output. |

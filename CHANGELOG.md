@@ -7,10 +7,11 @@ NovaNet and its client application specification share a release version. Each `
 - Complete release publication by pushing and verifying both repositories’ release branches and matching annotated tags. Create GitHub release pages only when explicitly requested; keep release and migration notes in the product changelog and template annotated tag.
 - Link manual downloads to repository tags so source archives remain available without release pages.
 - Show each follow-up’s own post emoji, including the usual feed filter control, instead of a fixed thread icon. Remove the horizontal divider before follow-up cards in feed and detail views.
-
 - Let later blocks in multi-block detail cards span the full inner width, with the emoji vertically centred beside the opening paragraph alone. Apply the layout to thread roots and follow-ups while preserving feed previews.
+- Consolidate colour configuration into semantic page, post and inverse surface/text roles. Make code, syntax colours, tints, shadows, selection and all rendered card states configurable; derive secondary colours from those roles. Rename the ordered palette to `theme.postBackgrounds` and move box shadows to `theme.shadows`.
+- Apply the selected theme before loading posts, support CSS colour formats in reply tints, and discard stale session/URL colour hints that are outside the active palette. Update starter/demo configs and client requirements.
 
-**Updating:** These changes require no website HTML changes, data migrations, or feed regeneration. Further v0.5.0 changes and their requirements will be recorded here before release.
+**Updating:** Required config migration: follow the [old-to-new theme mapping](docs/theme-colours.md#moving-from-04x), preserving personal settings and reviewing any distinct values that now share a role. Clients must support the 0.5.0 model before upgrading or editing these theme settings; old names are not aliases. Refresh managed HTML metadata so `theme-color` uses `theme.colors.pageBackground`. No structural HTML changes or feed regeneration are required for these changes. Do not replace personal configs or media with the starter. The initial starter config and its managed theme-colour value are intentionally migrated for the new contract. Further v0.5.0 changes and their requirements will be recorded here before release.
 
 ## 0.4.5 — 4 November 2026
 
