@@ -10,7 +10,7 @@ The standard beginner workflow is to open [novanet-template](https://github.com/
 
 ## Release 0.5.1
 
-NovaNet 0.5.1 restores top-aligned detail emojis, including thread roots and follow-ups, while retaining full-width content below the introduction. No config, HTML or feed migration is required from 0.5.0. Seven Chrome views verified top alignment for long/short posts and follow-ups, OpenMoji/native/hidden emojis and desktop/narrow layouts; full-width continuations and overflow checks passed.
+NovaNet 0.5.1 restores top-aligned detail emojis, including thread roots and follow-ups, while retaining full-width content below the introduction. No config, HTML or feed migration is required from 0.5.0. Seven Chrome views verified top alignment for long/short posts and follow-ups, OpenMoji/native/hidden emojis and desktop/narrow layouts; full-width continuations and overflow checks passed. Four v0.5.0 upgrade fixtures (product/template forks, an independent template-created repository and a copied website) preserved all 15 personal files byte-for-byte, retained the expected history, and passed HTTP/deployment-boundary checks. Final review confirmed that website changes are limited to CSS and VERSION, with aligned specification/readme declarations and valid JSON/feeds.
 
 ## Release 0.5.0
 
