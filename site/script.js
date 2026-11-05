@@ -521,8 +521,12 @@ function threadTemplate(posts, isLink, color, selectedPostId = "") {
   const parentLinkAttributes = isLink
     ? `data-post-id="${escapeHtml(rootPost.id)}" data-post-color="${escapeHtml(background)}" role="link" tabindex="0" aria-label="Open thread by ${escapeHtml(profileHandle())}"`
     : selectedPostId === rootPost.id ? 'aria-current="true"' : "";
+  const parentClassName = [
+    "post-thread-parent-main",
+    isLink ? "post-thread-parent-link" : detailLayoutClass(rootPost)
+  ].filter(Boolean).join(" ");
   const parentMarkup = `
-    <div class="post-thread-parent-main${isLink ? " post-thread-parent-link" : ""}" ${parentLinkAttributes}>
+    <div class="${parentClassName}" ${parentLinkAttributes}>
       ${postEmoji}
       <div class="post-content">
         <div class="post-meta">
@@ -558,6 +562,11 @@ function threadTemplate(posts, isLink, color, selectedPostId = "") {
   return `<article class="${className}" style="background: ${background}; --tilt: ${tilt}deg;">${parentMarkup}${childrenMarkup}</article>`;
 }
 
+// Multi-block detail cards keep the introduction beside the emoji, then span both columns.
+function detailLayoutClass(post, isPreview = false) {
+  return !isPreview && normalizeContentBlocks(post.content).length > 1 ? "post-detail-expanded" : "";
+}
+
 function postTemplate(post, index, isLink, colorOverride, options = {}) {
   const background = colorOverride || (!isLink && detailColor ? detailColor : getPostColor(post, index));
   const tilt = ((index % 5) - 2) * 0.35;
@@ -569,6 +578,7 @@ function postTemplate(post, index, isLink, colorOverride, options = {}) {
     showPostEmoji ? "" : "post-no-emoji",
     post.pinned ? "post-pinned" : "",
     options.embeddedChild ? "post-thread-child" : "",
+    detailLayoutClass(post, isLink),
     options.embeddedChild && isLink ? "post-thread-child-link" : ""
   ].filter(Boolean).join(" ");
   const postEmoji = showPostEmoji

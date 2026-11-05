@@ -620,6 +620,46 @@ a {
   margin-top: 1.15rem;
 }
 
+/* Detail blocks share the card grid so only the introduction reserves an emoji column. */
+.post-detail-expanded > .post-content,
+.post-detail-expanded > .post-content > .post-body {
+  display: contents;
+}
+
+.post-detail-expanded > .post-emoji {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+}
+
+.post-detail-expanded:has(> .post-content > .post-body > .post-paragraph:first-child) > .post-emoji {
+  grid-row: 2;
+}
+
+.post-detail-expanded > .post-content > .post-meta {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.post-detail-expanded > .post-content > .post-body > *,
+.post-detail-expanded > .post-content > .date {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.post-detail-expanded > .post-content > .post-body > .post-paragraph:first-child {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.post-detail-expanded.post-no-emoji > .post-content > .post-meta,
+.post-detail-expanded.post-no-emoji > .post-content > .post-body > .post-paragraph:first-child,
+.post-no-emoji .post-detail-expanded > .post-content > .post-meta,
+.post-no-emoji .post-detail-expanded > .post-content > .post-body > .post-paragraph:first-child {
+  grid-column: 1 / -1;
+}
+
 .read-more {
   display: inline-flex;
   margin-top: 0.85rem;

@@ -8,6 +8,8 @@ NovaNet and its client application specification share a release version. Each `
 - Link manual downloads to repository tags so source archives remain available without release pages.
 - Show each follow-up’s own post emoji, including the usual feed filter control, instead of a fixed thread icon. Remove the horizontal divider before follow-up cards in feed and detail views.
 
+- Let later blocks in multi-block detail cards span the full inner width, with the emoji vertically centred beside the opening paragraph alone. Apply the layout to thread roots and follow-ups while preserving feed previews.
+
 **Updating:** These changes require no website HTML changes, data migrations, or feed regeneration. Further v0.5.0 changes and their requirements will be recorded here before release.
 
 ## 0.4.5 — 4 November 2026

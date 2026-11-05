@@ -76,6 +76,8 @@ The site accepts `previewCode: false` as an alias for `none` and recognises prev
 
 ## 4. Content Blocks
 
+In multi-block detail views, the attribution stays above the opening paragraph or quote, with the post emoji vertically centred beside that paragraph or quote alone. Subsequent blocks use the full inner width of the card. The same layout applies to thread roots and follow-ups; feed preview layout is unchanged.
+
 Every block MUST have the exact `type` below. Required text and source fields MUST be strings and contain meaningful content. Optional fields, when present, MUST use the listed types. Repeating a type is supported: a post can contain several paragraphs, quotes, snippets, images, videos, or links.
 
 | `type` | Required fields | Optional fields | Client editing requirements |
