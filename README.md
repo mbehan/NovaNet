@@ -16,7 +16,7 @@ Everything your website needs lives in [site/](site/), with an empty feed ready 
 
 This repository is for NovaNet development and documentation. The template receives the same website files and matching release tags, starting at `v0.4.2`. Paths below use this product's `site/` layout; omit that prefix in a template checkout.
 
-Advanced/developer option: fork or clone this NovaNet product repository to work on the shared implementation, demos, or tools; its website lives in `site/`. For manual setup without GitHub, download the [template release files](https://github.com/mbehan/novanet-template/releases) or copy `site/` from a [product release](https://github.com/mbehan/NovaNet/releases). See the [manual guide](MANUAL_EDITING.md#setup) for those alternatives.
+Advanced/developer option: fork or clone this NovaNet product repository to work on the shared implementation, demos, or tools; its website lives in `site/`. For manual setup without GitHub, download the [template release files](https://github.com/mbehan/novanet-template/tags) or copy `site/` from a [product release](https://github.com/mbehan/NovaNet/tags). See the [manual guide](MANUAL_EDITING.md#setup) for those alternatives.
 
 Opening the repository root shows a welcome page with links to your site, the demos, and setup guidance.
 
@@ -35,7 +35,9 @@ Most changes only need `site/config.json`:
 | `features` | Emoji artwork, filtering, and hover effects |
 | `labels` | Button labels and other interface wording |
 
-Try a different `theme.postColors` list, or set `theme.radii.card` to `"8px"` for smaller corners. Leave `profile.handle` empty to show your name instead. Replace the placeholder silhouette with your own photo and update `profile.photoAlt` to describe it.
+Try a different `theme.postBackgrounds` list, or set `theme.radii.card` to `"8px"` for smaller corners. Leave `profile.handle` empty to show your name instead. Replace the placeholder silhouette with your own photo and update `profile.photoAlt` to describe it.
+
+Theme colours use page, post and inverse background/text pairs. Secondary colours derive from those roles; syntax colours and shadows are configurable too. See [theme colours and migration](docs/theme-colours.md) for the relationships and 0.4.x mapping.
 
 Compare the [default config](demo/config.json) and [alternate config](demo/config_alternate.json) for two different looks using the same code and posts: colourful and playful, or light and quiet. You can [preview both demos](MANUAL_EDITING.md#previewing) before setting up your own site.
 
@@ -55,9 +57,9 @@ Read [CHANGELOG.md](CHANGELOG.md) for changes since your folder's `VERSION`. Rep
 
 ## Versioning
 
-The current release is **0.4.5**, tagged as `v0.4.5`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
+The current release is **0.5.0**, tagged as `v0.5.0`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
 
-Before `1.0.0`, patches are compatible fixes and documentation changes; minor releases add features and may break contracts. After `1.0.0`, breaking changes require a major release. Release notes explain required changes, and released tags stay fixed. Keep `site/VERSION` unchanged when posting or editing your config.
+Before `1.0.0`, patches are compatible fixes and documentation changes; minor releases add features and may break contracts. After `1.0.0`, breaking changes require a major release. [CHANGELOG.md](CHANGELOG.md) records required changes, and released tags stay fixed. Publication consists of pushing and verifying both repositories’ release branches and annotated tags; GitHub release pages are optional. Keep `site/VERSION` unchanged when posting or editing your config.
 
 ## Credits
 

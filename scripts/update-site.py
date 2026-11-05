@@ -58,7 +58,7 @@ def apply_config(config: dict) -> None:
     site_description = config.get("site", {}).get("description") or ""
     site_language = config.get("site", {}).get("language") or "en"
     colors = config.get("theme", {}).get("colors", {})
-    theme_color = colors.get("backgroundDeep") or colors.get("background") or "#ffffff"
+    theme_color = colors.get("pageBackground") or "#292a2b"
     font_stylesheet = config.get("theme", {}).get("fontStylesheet") or "data:text/css,"
     assets = config.get("assets", {})
 

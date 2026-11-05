@@ -6,7 +6,7 @@ The companion iOS app is the intended posting workflow. If you prefer editing fi
 
 Open **[novanet-template](https://github.com/mbehan/novanet-template)** on GitHub and choose **Use this template → Create a new repository**. Choose an owner, repository name, and visibility, then create it from the default branch. Your independent repository has the complete website at its root, ready to personalise. It has its own history; take future releases through the [copy-based update process](UPDATING.md#updating-a-template-created-or-copied-website).
 
-For manual setup without a GitHub account, download and extract a [template release](https://github.com/mbehan/novanet-template/releases), or copy the entire `site/` folder from a [NovaNet product release](https://github.com/mbehan/NovaNet/releases). Advanced/developer option: fork or clone the main NovaNet product repository when you need its implementation, demos, and tools together; its website lives under `site/`.
+For manual setup without a GitHub account, download and extract a [template release](https://github.com/mbehan/novanet-template/tags), or copy the entire `site/` folder from a [NovaNet product release](https://github.com/mbehan/NovaNet/tags). Advanced/developer option: fork or clone the main NovaNet product repository when you need its implementation, demos, and tools together; its website lives under `site/`.
 
 The instructions below use `site/` for your website folder; omit that prefix in a template checkout, or substitute your chosen path if you copied or renamed it. The folder already contains the complete website: shell, shared code, empty posts and feeds, profile/favicon assets, icons, and `VERSION`. Guides, demos, and `scripts/update-site.py` live in the product repository and its releases, outside the template.
 
@@ -21,6 +21,10 @@ The instructions below use `site/` for your website folder; omit that prefix in 
 3. [Preview](#previewing), then [publish](#publishing) the completed files. Commit and push if you use Git; uploading the files directly works too.
 
 If you'd like sample posts, copy `demo/posts.json` over `site/posts.json` and copy all of `demo/assets/site/` into `site/assets/site/` too. Run the updater again.
+
+## Theme Colours
+
+See [Theme Colours](docs/theme-colours.md) for configurable colour roles and the 0.4.x migration. Review the text/background pairs when changing a palette.
 
 ## Editing Posts
 
