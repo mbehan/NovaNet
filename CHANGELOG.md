@@ -2,6 +2,12 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.5.1 — 5 November 2026
+
+- Restore top-aligned emojis in multi-block detail cards, matching shorter posts. Keep later content blocks spanning the full inner width. Apply the alignment to thread roots and follow-ups.
+
+**Updating:** No required HTML changes, config/data migrations or feed regeneration from 0.5.0. The 0.5.0 theme migration still applies when updating from 0.4.x.
+
 ## 0.5.0 — 5 November 2026
 
 - Complete release publication by pushing and verifying both repositories’ release branches and matching annotated tags. Create GitHub release pages only when explicitly requested; keep release and migration notes in the product changelog and template annotated tag.
