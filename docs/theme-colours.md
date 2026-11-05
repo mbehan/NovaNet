@@ -1,6 +1,6 @@
 # Theme Colours
 
-This is the theme model being prepared for NovaNet 0.5.0. Colours belong to semantic surfaces rather than individual widgets. All presentation colours in the deployable renderer and stylesheet come from these configurable values, their derived tints, or inheritance. Literal colours remain only in the documented default settings and matching pre-load CSS fallbacks.
+This is the theme model for NovaNet 0.5.0. Colours belong to semantic surfaces rather than individual widgets. All presentation colours in the deployable renderer and stylesheet come from these configurable values, their derived tints, or inheritance. Literal colours remain only in the documented default settings and matching pre-load CSS fallbacks.
 
 ## Backgrounds And Their Text
 
