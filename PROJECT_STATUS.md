@@ -4,9 +4,13 @@
 
 NovaNet is a configurable static blog and short-post feed. Its goal is to offer the quick posting experience associated with social media while publishing to a website the user owns, without an algorithm, platform lock-in, database, or application server.
 
-The current release is **0.5.1**, tagged `v0.5.1` in both repositories, with a self-contained deployable `site/` and separate demos. Previous releases remain available as `v0.5.0`, `v0.4.5`, `v0.4.4`, `v0.4.3`, `v0.4.2`, `v0.4.1`, `v0.4.0`, `v0.3.2`, `v0.3.1`, `v0.3.0`, `v0.2.0`, and `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
+The current release is **0.5.2**, tagged `v0.5.2` in both repositories, with a self-contained deployable `site/` and separate demos. Previous releases remain available as `v0.5.1`, `v0.5.0`, `v0.4.5`, `v0.4.4`, `v0.4.3`, `v0.4.2`, `v0.4.1`, `v0.4.0`, `v0.3.2`, `v0.3.1`, `v0.3.0`, `v0.2.0`, and `v0.1.0`. `site/VERSION` and the client application specification share the version. Release changes and migration notes belong in [CHANGELOG.md](CHANGELOG.md); tags preserve each release's implementation and specification together.
 
 The standard beginner workflow is to open [novanet-template](https://github.com/mbehan/novanet-template), choose **Use this template → Create a new repository**, configure its root-level website, publish the completed files through a static host or external tooling, and post through a compatible authoring client. The new repository has independent history and uses copy-based updates. Forking or cloning the main NovaNet product repository is an advanced/developer option. Downloading template files or copying a product release's `site/` folder remains supported for manual setup. Advanced users can edit `posts.json` directly, build other posting tools, or customise the HTML, CSS, and JavaScript while retaining the post-data contract.
+
+## Release 0.5.2
+
+The attribution and opening text use the same `0.45rem` introduction gap in short and multi-block detail cards. Separate block-gap variables preserve normal desktop/narrow and root/follow-up spacing below the introduction. A flexible second grid row puts any spare emoji height below the text rather than expanding the attribution row. Emojis remain top-aligned; the patch changes no config, post data, HTML contract or feeds.
 
 ## Release 0.5.1
 

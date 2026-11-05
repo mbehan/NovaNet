@@ -2,6 +2,13 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.5.2 — 5 November 2026
+
+- Match the attribution-to-opening-text spacing in short and multi-block detail cards at `0.45rem`, including follow-ups and narrow screens. Keep the usual spacing between later blocks and preserve top-aligned emojis.
+- Keep spare height from a tall emoji below short intro text, rather than stretching the attribution row.
+
+**Updating:** No required HTML changes, config/data migrations or feed regeneration from 0.5.0/0.5.1. The 0.5.0 theme migration still applies to upgrades from 0.4.x.
+
 ## 0.5.1 — 5 November 2026
 
 - Restore top-aligned emojis in multi-block detail cards, matching shorter posts. Keep later content blocks spanning the full inner width. Apply the alignment to thread roots and follow-ups.
