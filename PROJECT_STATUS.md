@@ -10,7 +10,7 @@ The standard beginner workflow is to open [novanet-template](https://github.com/
 
 ## Release 0.5.2
 
-The attribution and opening text use the same `0.45rem` introduction gap in short and multi-block detail cards. Separate block-gap variables preserve normal desktop/narrow and root/follow-up spacing below the introduction. A flexible second grid row puts any spare emoji height below the text rather than expanding the attribution row. Emojis remain top-aligned; the patch changes no config, post data, HTML contract or feeds.
+The attribution and opening text use the same `0.45rem` introduction gap in short and multi-block detail cards. Separate block-gap variables preserve normal desktop/narrow and root/follow-up spacing below the introduction. A flexible second grid row puts any spare emoji height below the text rather than expanding the attribution row. Emojis remain top-aligned; the patch changes no config, post data, HTML contract or feeds. Eleven Chrome views checked matching introduction gaps, one-line introductions beside tall emojis, full-width continuations, unchanged later-block gaps and no horizontal overflow across desktop/narrow, root/follow-up and OpenMoji/native/hidden-emoji layouts. Four fictional upgrades from 0.5.1 preserved all 15 personal files in each fixture and the expected merge or independent history; HTTP and deployment-boundary checks passed.
 
 ## Release 0.5.1
 
