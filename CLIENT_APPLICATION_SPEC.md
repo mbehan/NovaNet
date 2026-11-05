@@ -1,8 +1,8 @@
-# NovaNet 0.5.1 Client Application Specification
+# NovaNet 0.5.2 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.5.1`, for NovaNet `v0.5.1`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.5.2`, for NovaNet `v0.5.2`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -76,7 +76,7 @@ The site accepts `previewCode: false` as an alias for `none` and recognises prev
 
 ## 4. Content Blocks
 
-In multi-block detail views, the attribution stays above the opening paragraph or quote, and the post emoji stays aligned to the top of the introduction, matching shorter posts. Subsequent blocks use the full inner width of the card. The same layout applies to thread roots and follow-ups; feed preview layout is unchanged.
+In multi-block detail views, the attribution stays above the opening paragraph or quote, and the post emoji stays aligned to the top of the introduction, matching shorter posts. The attribution-to-opening-text gap is `0.45rem` in both short and multi-block posts, independently of spacing between later blocks. Subsequent blocks use the full inner width of the card. The same layout applies to thread roots and follow-ups; feed preview layout is unchanged.
 
 Every block MUST have the exact `type` below. Required text and source fields MUST be strings and contain meaningful content. Optional fields, when present, MUST use the listed types. Repeating a type is supported: a post can contain several paragraphs, quotes, snippets, images, videos, or links.
 
