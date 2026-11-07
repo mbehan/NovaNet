@@ -2,6 +2,14 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.6.0 — Unreleased
+
+- Separate text sizes into eleven primary settings with user-facing profile, bio, post, code and emoji names, plus optional advanced overrides. Derive supporting sizes from the primary values while preserving the starter's appearance.
+- Allow independent overrides for profile links, pagination, dates, pinned/code labels, footer/video labels, link previews, inline code and follow-up text/native emoji. Give gallery counts their own `2.55rem` default, independent of emoji settings. Remove unused `feedHeading` styling/configuration.
+- Require text-size editors to distinguish primary and advanced settings, explain affected text, preserve automatic defaults and explicit overrides, and offer reset-to-automatic. Migrate both demos while retaining their existing sizes.
+
+**Updating:** Required config migration from 0.5.x: follow [Text Sizes](docs/text-sizes.md#migrating-from-05x), preserving personal values and unknown fields. Snapshot the old object: old `postBody` becomes `postText`, while old `postBodyLong` becomes new `postBody`. Preserve distinct supporting sizes and the previous gallery count with optional overrides. Old names are not aliases. Custom CSS using old `--font-size-*` variables needs corresponding updates; custom `.feed-heading h2` markup needs owner-supplied styles. No required HTML mount changes, post-data migration, metadata refresh or feed regeneration. The initial starter config is intentionally migrated for this contract change; do not replace owners' configs with it. The 0.5.0 colour migration also applies to upgrades from 0.4.x. Product/template release publication is pending visual review.
+
 ## 0.5.2 — 5 November 2026
 
 - Match the attribution-to-opening-text spacing in short and multi-block detail cards at `0.45rem`, including follow-ups and narrow screens. Keep the usual spacing between later blocks and preserve top-aligned emojis.

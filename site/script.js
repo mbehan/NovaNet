@@ -59,25 +59,18 @@ const defaultConfig = {
       content: "0 8px 18px rgba(0, 0, 0, 0.16)"
     },
     fontSizes: {
-      base: "20px",
-      baseMobile: "18px",
-      feedLabel: "0.78rem",
+      defaultText: "20px",
+      defaultTextMobile: "18px",
       profileHeading: "2.2rem",
       profileHeadingMobile: "2.2rem",
-      feedHeading: "clamp(2.2rem, 6vw, 4.5rem)",
-      profileBody: "1.15rem",
-      control: "1rem",
-      small: "0.95rem",
-      meta: "1rem",
-      badge: "0.82rem",
+      profileBio: "1.15rem",
+      postText: "clamp(1.3rem, 2.6vw, 1.75rem)",
+      postBody: "clamp(1.02rem, 1.7vw, 1.22rem)",
+      supportingText: "1rem",
       code: "0.85rem",
-      postBody: "clamp(1.3rem, 2.6vw, 1.75rem)",
-      postBodyLong: "clamp(1.02rem, 1.7vw, 1.22rem)",
       postEmoji: "3.15rem",
       postEmojiMobile: "2.55rem",
-      linkPreviewMeta: "0.92rem",
-      linkPreviewTitle: "1.05rem",
-      footer: "0.9rem"
+      overrides: {}
     },
     radii: {
       card: "24px",
@@ -250,29 +243,56 @@ function applyTheme(theme) {
     "--link-preview-image-radius": radii.linkPreviewImage,
     "--control-radius": radii.control,
     "--font-family": theme.fontFamily,
-    "--font-size-base": fontSizes.base,
-    "--font-size-base-mobile": fontSizes.baseMobile,
-    "--font-size-feed-label": fontSizes.feedLabel,
+    "--font-size-default-text": fontSizes.defaultText,
+    "--font-size-default-text-mobile": fontSizes.defaultTextMobile,
     "--font-size-profile-heading": fontSizes.profileHeading,
     "--font-size-profile-heading-mobile": fontSizes.profileHeadingMobile,
-    "--font-size-feed-heading": fontSizes.feedHeading,
-    "--font-size-profile-body": fontSizes.profileBody,
-    "--font-size-control": fontSizes.control,
-    "--font-size-small": fontSizes.small,
-    "--font-size-meta": fontSizes.meta,
-    "--font-size-badge": fontSizes.badge,
-    "--font-size-code": fontSizes.code,
+    "--font-size-profile-bio": fontSizes.profileBio,
+    "--font-size-post-text": fontSizes.postText,
     "--font-size-post-body": fontSizes.postBody,
-    "--font-size-post-body-long": fontSizes.postBodyLong,
+    "--font-size-supporting-text": fontSizes.supportingText,
+    "--font-size-code": fontSizes.code,
     "--font-size-post-emoji": fontSizes.postEmoji,
-    "--font-size-post-emoji-mobile": fontSizes.postEmojiMobile,
-    "--font-size-link-preview-meta": fontSizes.linkPreviewMeta,
-    "--font-size-link-preview-title": fontSizes.linkPreviewTitle,
-    "--font-size-footer": fontSizes.footer
+    "--font-size-post-emoji-mobile": fontSizes.postEmojiMobile
   };
 
   for (const [name, value] of Object.entries(variables)) {
-    if (value) {
+    // A reset or invalid size falls back to CSS instead of retaining a previous preview.
+    if (name.startsWith("--font-size-")) {
+      root.style.removeProperty(name);
+    }
+    if (value && (!name.startsWith("--font-size-") || CSS.supports("font-size", value))) {
+      root.style.setProperty(name, value);
+    }
+  }
+
+  // Removing an override restores the stylesheet's proportional default.
+  const overrides = fontSizes.overrides || {};
+  const textOverrides = {
+    "--font-size-navigation-text": overrides.navigationText,
+    "--font-size-post-handle": overrides.postHandle,
+    "--font-size-profile-links": overrides.profileLinks,
+    "--font-size-pagination-text": overrides.paginationText,
+    "--font-size-post-date": overrides.postDate,
+    "--font-size-link-title": overrides.linkTitle,
+    "--font-size-link-description": overrides.linkDescription,
+    "--font-size-footer-text": overrides.footerText,
+    "--font-size-video-label": overrides.videoLabel,
+    "--font-size-pinned-label": overrides.pinnedLabel,
+    "--font-size-code-label": overrides.codeLabel,
+    "--font-size-feed-label": overrides.feedLabel,
+    "--font-size-gallery-count": overrides.galleryCount,
+    "--font-size-inline-code": overrides.inlineCode,
+    "--font-size-follow-up-text": overrides.followUpText,
+    "--font-size-follow-up-body": overrides.followUpBody,
+    "--font-size-follow-up-handle": overrides.followUpHandle,
+    "--font-size-follow-up-date": overrides.followUpDate,
+    "--font-size-follow-up-emoji": overrides.followUpEmoji,
+    "--font-size-follow-up-emoji-mobile": overrides.followUpEmojiMobile
+  };
+  for (const [name, value] of Object.entries(textOverrides)) {
+    root.style.removeProperty(name);
+    if (typeof value === "string" && CSS.supports("font-size", value)) {
       root.style.setProperty(name, value);
     }
   }
