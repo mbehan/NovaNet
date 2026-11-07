@@ -48,6 +48,26 @@ def main() -> None:
     print("Updated site metadata and feeds.")
 
 
+# Labels shared with generated metadata/feeds; keep these defaults in sync with script.js.
+DEFAULT_LABELS = {
+    "thread": "Thread",
+    "video": "Video",
+    "photoPost": "Photo post",
+    "videoPost": "Video post",
+    "postBy": "Post by {author}",
+    "rssTitle": "{title} RSS",
+    "jsonFeedTitle": "{title} JSON Feed",
+}
+
+
+def label_text(labels: dict, key: str, values: dict | None = None) -> str:
+    configured = labels.get(key)
+    template = configured if isinstance(configured, str) and configured else DEFAULT_LABELS.get(key, "")
+    values = values or {}
+    return re.sub(r"\{([A-Za-z][A-Za-z0-9]*)\}",
+                  lambda match: str(values[match[1]]) if match[1] in values else match[0], template)
+
+
 # Page metadata and generated feeds
 def apply_config(config: dict) -> None:
     """Update marked settings in index.html, leaving the rest of the page alone."""
@@ -66,8 +86,9 @@ def apply_config(config: dict) -> None:
     html = replace_tag_content(html, "title", text_escape(site_title))
     html = replace_meta_content(html, "description", site_description)
     html = replace_meta_content(html, "theme-color", theme_color)
-    html = replace_alternate_title(html, "application/rss+xml", f"{site_title} RSS")
-    html = replace_alternate_title(html, "application/feed+json", f"{site_title} JSON Feed")
+    labels = config.get("labels") or {}
+    html = replace_alternate_title(html, "application/rss+xml", label_text(labels, "rssTitle", {"title": site_title}))
+    html = replace_alternate_title(html, "application/feed+json", label_text(labels, "jsonFeedTitle", {"title": site_title}))
     html = replace_config_href(html, "font", font_stylesheet)
 
     for key in ["favicon32", "favicon16", "appleTouchIcon", "shortcutIcon"]:
@@ -98,7 +119,7 @@ def site_config(config: dict) -> dict:
         "url": without_trailing_slash(site.get("url") or ""),
         "description": site.get("description") or profile.get("bio") or "",
         "language": site.get("language") or "en",
-        "thread_label": config.get("labels", {}).get("thread") or "Thread",
+        "labels": config.get("labels") or {},
     }
 
 
@@ -187,7 +208,7 @@ def content_block_html(block: dict, site: dict) -> str:
 
     if block_type == "video":
         src = absolute_url(block.get("src", ""), site)
-        label = block.get("alt") or "Video"
+        label = block.get("alt") or label_text(site.get("labels", {}), "video")
         return f'  <p><a href="{attr_escape(src)}">{text_escape(label)}</a></p>'
 
     if block_type == "link" and block.get("url"):
@@ -412,13 +433,13 @@ def post_summary(post: dict, site: dict) -> str:
 
     first_image = next((block for block in blocks if block.get("type") == "image"), None)
     if first_image:
-        return first_image.get("alt") or "Photo post"
+        return first_image.get("alt") or label_text(site.get("labels", {}), "photoPost")
 
     first_video = next((block for block in blocks if block.get("type") == "video"), None)
     if first_video:
-        return first_video.get("alt") or "Video post"
+        return first_video.get("alt") or label_text(site.get("labels", {}), "videoPost")
 
-    return f'Post by {site["author_name"]}'
+    return label_text(site.get("labels", {}), "postBy", {"author": site["author_name"]})
 
 
 def post_url(post: dict, site: dict) -> str:
@@ -470,7 +491,7 @@ def thread_links_html(post: dict, site: dict, threads: dict) -> str:
         f'<a href="{attr_escape(post_url(related_post, site))}">{text_escape(post_summary(related_post, site))}</a>'
         for related_post in related_posts
     )
-    return f'  <p>{text_escape(site.get("thread_label") or "Thread")}: {links}</p>'
+    return f'  <p>{text_escape(label_text(site.get("labels", {}), "thread"))}: {links}</p>'
 
 
 # URL, metadata, and escaping helpers

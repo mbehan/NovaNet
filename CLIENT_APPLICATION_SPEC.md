@@ -347,9 +347,11 @@ Clients SHOULD check readable text/background contrast in previews and show main
 
 ### 8.5 Labels
 
-`labels` values MUST be strings. Current keys are `latestPosts`, `backToFeed`, `previousPost`, `nextPost`, `pinned`, `thread`, `threadReplies`, `threadReply`, `wrapCode`, `unwrapCode`, `missingPost`, `emptyFilter`, and `loadError`.
+`labels` contains optional plain-text strings. [Labels And Wording](docs/labels.md) is the complete key/default/placeholder contract for visible text, accessibility descriptions, counts, dates, feed summaries and feed-discovery titles. Clients supporting configuration editing MUST support these settings, including optional locale plural-category variants, explain their uses, and provide reset-to-default without materialising missing defaults. They MUST preserve unknown label keys and unrelated fields. The complete OpenMoji attribution wording, names and links remain fixed and MUST NOT be exposed as editable labels.
 
-Clients MUST allow editing and resetting these values and preserve Unicode arrows and other text. Labels are escaped plain text, not HTML or Markdown. Empty labels currently fall back to defaults; they are not a supported way to hide controls. Some built-in interface text is not configurable, so clients MUST NOT promise complete localisation through this object alone. The `thread` label also appears in generated related-post links.
+Dynamic phrases use named placeholders, substituted once as plain values and escaped in the final text/attribute context. Clients MUST validate placeholders in new edits against the per-key contract and retain valid Unicode and template expressions. They MUST NOT accept label HTML or executable expressions. Empty/non-string values use English defaults; hiding controls through empty labels is unsupported. Unsupported saved placeholders remain literal and must be preserved until explicitly edited/repaired. Independent previews MUST match the documented plural and date rules.
+
+Page navigation uses `previousPage`/`nextPage`, distinct from `previousPost`/`nextPost`. The unused `threadReply` key is no longer supported; `threadReplies` still labels the follow-up group, while `thread` labels related-post links in feeds. An explicit 0.6.0 upgrade MUST preserve customised old pagination wording in the new page keys and customised mount accessibility names in the corresponding config labels when absent. See [the upgrade steps](docs/labels.md#upgrading-to-060). The renderer applies `profileRegion`/`postsRegion` to the existing mounts at runtime; clients MUST preserve the source shell rather than replace it. Native media controls remain browser/OS controlled; changing `site.language` does not translate saved English labels.
 
 ### 8.6 Configuration Preview
 
@@ -395,8 +397,8 @@ Optional changes to NovaNet's example HTML need not be adopted. Required shell-c
 | `<title>` | `site.title`, falling back to `Personal Website`. |
 | `<meta name="description">` | `site.description`, falling back to an empty string. |
 | `<meta name="theme-color">` | `theme.colors.pageBackground`, otherwise `#292a2b`. |
-| RSS alternate-link title | Site title followed by ` RSS`. Keep its feed path. |
-| JSON Feed alternate-link title | Site title followed by ` JSON Feed`. Keep its feed path. |
+| RSS alternate-link title | `labels.rssTitle`, substituting `{title}` with the resolved site title; default `{title} RSS`. Keep its feed path. |
+| JSON Feed alternate-link title | `labels.jsonFeedTitle`, substituting `{title}` with the resolved site title; default `{title} JSON Feed`. Keep its feed path. |
 | `<link data-config-font>` stylesheet href | `theme.fontStylesheet`, or `data:text/css,` when empty or absent. |
 | `<link data-config-favicon="favicon32">` href | `assets.favicon32`, or an empty string. |
 | `<link data-config-favicon="favicon16">` href | `assets.favicon16`, or an empty string. |
@@ -430,12 +432,12 @@ Feed content is an HTML `<article>` containing the full supported content blocks
 | `quote` | `<blockquote>` containing safe inline Markdown and line breaks. |
 | `code` | `<pre><code>` with a `language-...` class only when a non-empty language is supplied, literal escaped source, and only valid allowlisted token spans. Omitted/empty language remains unspecified. The displayed label is omitted. |
 | `image` | An image inside a paragraph, with absolute `src` and escaped `alt`. |
-| `video` | A paragraph with a link to the absolute video URL; text is `alt` or `Video`. No embedded player or poster is required in feeds. |
+| `video` | A paragraph with a link to the absolute video URL; text is `alt` or the resolved `labels.video` (default `Video`). No embedded player or poster is required in feeds. |
 | `link` | A paragraph with a link to `url`; text is `title` or the URL. Rich preview metadata is not embedded in feeds. |
 
 Related-post links use the same parent graph and missing-parent/cycle handling as the website. They exclude the current entry, use each related post's entry URL and summary as link text, and are labelled with the configured thread label. Single-member groups have no related-post paragraph. Preview options do not remove feed content.
 
-An entry summary is the literal text of its first paragraph or quote when non-empty; otherwise its first image's `alt` or `Photo post`; otherwise its first video's `alt` or `Video post`; otherwise `Post by {author name}`. Summaries do not invent a title or strip Markdown from source text.
+An entry summary is the literal text of its first paragraph or quote when non-empty; otherwise its first image's `alt` or `labels.photoPost` (default `Photo post`); otherwise its first video's `alt` or `labels.videoPost` (default `Video post`); otherwise `labels.postBy`, substituting `{author}` with the feed author name (default `Post by {author}`). Summaries do not invent a title or strip Markdown from source text.
 
 Clients MUST apply the inline Markdown parsing rules and conformance fixtures in sections 4.1.1–4.1.2, along with the same HTML escaping, token validation, and plain-code fallback as the website. Feed HTML must not contain externally supplied highlighting or preview HTML. RSS/XML must remain well formed even when source text contains XML characters or a CDATA terminator. Equivalent escaping and serialisation are acceptable; formatting whitespace between blocks or quote style need not be byte-identical across implementations. Whitespace in source text follows section 4.1.1.
 
@@ -582,6 +584,7 @@ These are requirements to test when implementing a client. They are not an exist
 | Deletion | Leaf deletion, deleting a member with children, root deletion, and whole-thread deletion follow the declared policy. Confirmation describes splits, related links regenerate, and a stale operation cannot silently delete new work. |
 | Previews | Automatic/none/first/all images and single/none code are handled per member, without truncating stored data or full detail/feed output. |
 | Config | Every listed section can be edited without dropping unknown keys. Arrays replace in order; name-only identity saves an empty handle; resetting overrides and clearing values have the expected distinct effects. |
+| Label templates | Visible/accessibility text, separate page/post navigation, optional locale plural variants, one-pass substitution, escaping and fixed OpenMoji attribution match the renderer. Wrap controls synchronise tooltip and accessible name. Feed fallback text and managed alternate titles use the saved labels. Unknown keys/unsupported saved placeholders survive unrelated edits. |
 | Config effects | Site identity, profile links, assets, all feature flags, CSS strings, labels, mobile layouts, and OpenMoji attribution match the site's renderer. Fonts/favicons/head metadata update before the operation is complete. |
 | Theme colours and migration | Every colour/shadow role changes its intended surfaces in dark and light previews, including all nine token classes and error/empty states. A 0.4.x upgrade preserves palette order and unrelated fields, reviews differing merged values, moves shadow keys, and prepares the new theme metadata. Unsupported theme models are preserved or editing is blocked. |
 | Configuration preview | If supported, proposed settings render without changing saved site files; cancellation leaves them intact, and applying settings completes the normal config-save contract. |

@@ -114,11 +114,20 @@
     "pinned": "Pinned",
     "thread": "Thread",
     "threadReplies": "Thread replies",
-    "threadReply": "Thread reply",
     "wrapCode": "Wrap code",
     "unwrapCode": "Unwrap code",
     "missingPost": "That post seems to have wandered off.",
     "emptyFilter": "Nothing in the feed matches that icon.",
-    "loadError": "Posts could not be loaded."
+    "loadError": "Posts could not be loaded.",
+    "previousPage": "← Previous",
+    "nextPage": "Next →",
+    "moreInside": "More inside",
+    "pageStatus": "Page {page} of {pages}",
+    "postRange": "{start}-{end} of {total}",
+    "postCountOne": "{count} post",
+    "postCountOther": "{count} posts",
+    "today": "today",
+    "daysAgoOne": "{count} day ago",
+    "daysAgoOther": "{count} days ago"
   }
 }

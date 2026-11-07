@@ -41,6 +41,8 @@ Theme colours use page, post and inverse background/text pairs. Secondary colour
 
 Text sizes have eleven primary settings for profile, bio, posts, code and emoji. Optional advanced overrides provide finer control without filling everyday settings with every label size. See [text sizes and migration](docs/text-sizes.md).
 
+Button text, dates, counts and accessibility descriptions can be customised through optional [labels and wording](docs/labels.md), including whole-phrase templates for dynamic text.
+
 Compare the [default config](demo/config.json) and [alternate config](demo/config_alternate.json) for two different looks using the same code and posts: colourful and playful, or light and quiet. You can [preview both demos](MANUAL_EDITING.md#previewing) before setting up your own site.
 
 Want to go further? Your `site/index.html` is yours to tweak. Keep its `#profile`, `#posts`, and `#site-footer` elements and the shared script/style links. You can edit `site/style.css` and `site/script.js` too; changes to those shared files may need merging when you take updates.

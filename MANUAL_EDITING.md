@@ -30,6 +30,10 @@ See [Theme Colours](docs/theme-colours.md) for configurable colour roles and the
 
 Start with the eleven primary values in `theme.fontSizes`. Optional `theme.fontSizes.overrides` adjusts individual labels and details; omit an override to follow its automatic default. [Text Sizes](docs/text-sizes.md) explains the affected text, proportions and required 0.5.x migration. `defaultText` is inherited body text, not a website-wide scale.
 
+## Labels And Wording
+
+Use optional `labels` settings for button text, dates, counts, accessibility descriptions and generated feed wording. [Labels And Wording](docs/labels.md) lists the defaults and named placeholders. Missing settings keep the English defaults. Save labels as plain text, then refresh managed metadata and feeds as part of a completed config edit.
+
 ## Editing Posts
 
 `site/posts.json` is an ordered array. This complete file creates one post:
