@@ -39,6 +39,10 @@ Try a different `theme.postBackgrounds` list, or set `theme.radii.card` to `"8px
 
 Theme colours use page, post and inverse background/text pairs. Secondary colours derive from those roles; syntax colours and shadows are configurable too. See [theme colours and migration](docs/theme-colours.md) for the relationships and 0.4.x mapping.
 
+Text sizes have eleven primary settings for profile, bio, posts, code and emoji. Optional advanced overrides provide finer control without filling everyday settings with every label size. See [text sizes and migration](docs/text-sizes.md).
+
+Button text, dates, counts and accessibility descriptions can be customised through optional [labels and wording](docs/labels.md), including whole-phrase templates for dynamic text.
+
 Compare the [default config](demo/config.json) and [alternate config](demo/config_alternate.json) for two different looks using the same code and posts: colourful and playful, or light and quiet. You can [preview both demos](MANUAL_EDITING.md#previewing) before setting up your own site.
 
 Want to go further? Your `site/index.html` is yours to tweak. Keep its `#profile`, `#posts`, and `#site-footer` elements and the shared script/style links. You can edit `site/style.css` and `site/script.js` too; changes to those shared files may need merging when you take updates.
@@ -57,7 +61,7 @@ Read [CHANGELOG.md](CHANGELOG.md) for changes since your folder's `VERSION`. Rep
 
 ## Versioning
 
-The current release is **0.5.2**, tagged as `v0.5.2`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
+The current release is **0.6.0**, tagged as `v0.6.0`. [site/VERSION](site/VERSION) identifies the implementation; the client specification shares that version, and release tags preserve both together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
 
 Before `1.0.0`, patches are compatible fixes and documentation changes; minor releases add features and may break contracts. After `1.0.0`, breaking changes require a major release. [CHANGELOG.md](CHANGELOG.md) records required changes, and released tags stay fixed. Publication consists of pushing and verifying both repositories’ release branches and annotated tags; GitHub release pages are optional. Keep `site/VERSION` unchanged when posting or editing your config.
 

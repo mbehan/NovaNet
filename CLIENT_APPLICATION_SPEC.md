@@ -1,8 +1,8 @@
-# NovaNet 0.5.2 Client Application Specification
+# NovaNet 0.6.0 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.5.2`, for NovaNet `v0.5.2`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.6.0`, for NovaNet `v0.6.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -321,7 +321,7 @@ Clients MUST support editing the following current theme groups. They SHOULD off
 | `theme.fontStylesheet` | Site-relative stylesheet path, absolute HTTP/HTTPS URL, or `""` for no external font stylesheet. Changing a font name alone does not download that font. |
 | `theme.colors` | `pageBackground`, `pageText`, `surfaceBackground`, `accent`, `controlBackground`, `controlHoverBackground`, `postText`, `postSurfaceBackground`, `inverseBackground`, `inverseText`, `syntaxKeyword`, `syntaxType`, `syntaxLiteral`, `syntaxComment`, `syntaxMeta`. Values are non-empty CSS colour strings, including alpha colours. |
 | `theme.shadows` | `surface`, `post`, `postHover`, `content`. Values are CSS box-shadow strings, including multi-shadow values and `none`. |
-| `theme.fontSizes` | `base`, `baseMobile`, `feedLabel`, `profileHeading`, `profileHeadingMobile`, `feedHeading`, `profileBody`, `control`, `small`, `meta`, `badge`, `code`, `postBody`, `postBodyLong`, `postEmoji`, `postEmojiMobile`, `linkPreviewMeta`, `linkPreviewTitle`, `footer`. Values are CSS sizes such as `18px`, `0.85rem`, or `clamp(...)`, stored as strings. |
+| `theme.fontSizes` | Eleven primary CSS font-size strings: `defaultText`, `defaultTextMobile`, `profileHeading`, `profileHeadingMobile`, `profileBio`, `postText`, `postBody`, `supportingText`, `code`, `postEmoji`, `postEmojiMobile`. Optional `overrides` is an object of advanced CSS size strings. [Text Sizes](docs/text-sizes.md) defines every key, default, label, relationship and migration. |
 | `theme.radii` | `card`, `profilePhoto`, `emoji`, `media`, `linkPreview`, `linkPreviewImage`, `control`. Values are CSS border-radius strings; `"0"` gives square corners. |
 | `theme.postBackgrounds` | Ordered array of non-empty CSS colour strings. One colour gives a uniform card background. A missing, empty or unusable array uses the renderer's default single background, currently `#f8d66d`. The first active palette entry also backs missing, empty-filter and load-error cards. |
 
@@ -333,7 +333,11 @@ Syntax roles group the nine token classes: `syntaxKeyword` covers `keyword`, `ca
 
 **0.5.0 theme migration:** The former colour names are not runtime aliases. Clients MUST implement the [old-to-new mapping and merge review](docs/theme-colours.md#moving-from-04x) before upgrading a site's config. Merged values that differ require a visible preview or an explicit owner choice. Rename `postColors` to `postBackgrounds` without reordering it; move shadow strings out of `colors` into `shadows`; retain unrelated and unknown fields. Ordinary post/config edits MUST NOT silently perform a version upgrade. Unsupported clients MUST preserve the model unchanged or refuse the unsupported edit. Preparing migrated metadata uses `pageBackground`; feed colours and token data do not change.
 
-Clients MUST validate new values against their corresponding CSS property instead of accepting only hex colours or numeric sizes. They MUST NOT inject values as arbitrary stylesheet source. Values depending on custom CSS variables MAY need the owner's stylesheet to preview correctly. Some settings, such as `feedHeading`, style optional page markup and may have no visible effect in the current page shell.
+Clients MUST validate new values against their corresponding CSS property instead of accepting only hex colours or numeric sizes. They MUST NOT inject values as arbitrary stylesheet source. Values depending on custom CSS variables MAY need the owner's stylesheet to preview correctly.
+
+**0.6.0 text sizes:** Clients supporting configuration editing MUST present primary settings first and put optional overrides in a separate labelled **Advanced text sizes** section/editor, initially collapsed where disclosure is supported. They MUST support the documented overrides, explain affected text, distinguish automatic from overridden values, and provide reset-to-automatic by removing the selected key. They MUST NOT save calculated automatic sizes as explicit overrides. Primary edits and resets MUST preserve advanced overrides and unknown fields, including nested override fields. New values MUST be valid CSS `font-size` strings; valid expressions unsupported by simple controls MUST survive round trips. See [Text Sizes](docs/text-sizes.md) for the complete required interface and defaults.
+
+Before upgrading a 0.5.x config, clients MUST apply the [text-size migration](docs/text-sizes.md#migrating-from-05x) to the owner's existing values, snapshotting the old object because `postBody` changes meaning. Preserve distinct sizes with overrides, including the formerly emoji-derived gallery count. `feedHeading` is removed without a runtime alias. Upgrades MUST NOT replace personal config with an example or run silently during ordinary saves. No post/feed or managed HTML regeneration is required for this change alone.
 
 The sidebar's `profileHeading` and `profileHeadingMobile` sizes are upper bounds, capped at `2.2rem` by the shared stylesheet. Smaller configured sizes are honoured. An identity without whitespace stays on one line and reduces its font size further when necessary to fit the available width; identities with whitespace may wrap. Clients SHOULD reflect this behaviour in previews and MUST retain the complete identity text.
 
@@ -343,9 +347,11 @@ Clients SHOULD check readable text/background contrast in previews and show main
 
 ### 8.5 Labels
 
-`labels` values MUST be strings. Current keys are `latestPosts`, `backToFeed`, `previousPost`, `nextPost`, `pinned`, `thread`, `threadReplies`, `threadReply`, `wrapCode`, `unwrapCode`, `missingPost`, `emptyFilter`, and `loadError`.
+`labels` contains optional plain-text strings. [Labels And Wording](docs/labels.md) is the complete key/default/placeholder contract for visible text, accessibility descriptions, counts, dates, feed summaries and feed-discovery titles. Clients supporting configuration editing MUST support these settings, including optional locale plural-category variants, explain their uses, and provide reset-to-default without materialising missing defaults. They MUST preserve unknown label keys and unrelated fields. The complete OpenMoji attribution wording, names and links remain fixed and MUST NOT be exposed as editable labels.
 
-Clients MUST allow editing and resetting these values and preserve Unicode arrows and other text. Labels are escaped plain text, not HTML or Markdown. Empty labels currently fall back to defaults; they are not a supported way to hide controls. Some built-in interface text is not configurable, so clients MUST NOT promise complete localisation through this object alone. The `thread` label also appears in generated related-post links.
+Dynamic phrases use named placeholders, substituted once as plain values and escaped in the final text/attribute context. Clients MUST validate placeholders in new edits against the per-key contract and retain valid Unicode and template expressions. They MUST NOT accept label HTML or executable expressions. Empty/non-string values use English defaults; hiding controls through empty labels is unsupported. Unsupported saved placeholders remain literal and must be preserved until explicitly edited/repaired. Independent previews MUST match the documented plural and date rules.
+
+Page navigation uses `previousPage`/`nextPage`, distinct from `previousPost`/`nextPost`. The unused `threadReply` key is no longer supported; `threadReplies` still labels the follow-up group, while `thread` labels related-post links in feeds. An explicit 0.6.0 upgrade MUST preserve customised old pagination wording in the new page keys and customised mount accessibility names in the corresponding config labels when absent. See [the upgrade steps](docs/labels.md#upgrading-to-060). The renderer applies `profileRegion`/`postsRegion` to the existing mounts at runtime; clients MUST preserve the source shell rather than replace it. Native media controls remain browser/OS controlled; changing `site.language` does not translate saved English labels.
 
 ### 8.6 Configuration Preview
 
@@ -391,8 +397,8 @@ Optional changes to NovaNet's example HTML need not be adopted. Required shell-c
 | `<title>` | `site.title`, falling back to `Personal Website`. |
 | `<meta name="description">` | `site.description`, falling back to an empty string. |
 | `<meta name="theme-color">` | `theme.colors.pageBackground`, otherwise `#292a2b`. |
-| RSS alternate-link title | Site title followed by ` RSS`. Keep its feed path. |
-| JSON Feed alternate-link title | Site title followed by ` JSON Feed`. Keep its feed path. |
+| RSS alternate-link title | `labels.rssTitle`, substituting `{title}` with the resolved site title; default `{title} RSS`. Keep its feed path. |
+| JSON Feed alternate-link title | `labels.jsonFeedTitle`, substituting `{title}` with the resolved site title; default `{title} JSON Feed`. Keep its feed path. |
 | `<link data-config-font>` stylesheet href | `theme.fontStylesheet`, or `data:text/css,` when empty or absent. |
 | `<link data-config-favicon="favicon32">` href | `assets.favicon32`, or an empty string. |
 | `<link data-config-favicon="favicon16">` href | `assets.favicon16`, or an empty string. |
@@ -426,12 +432,12 @@ Feed content is an HTML `<article>` containing the full supported content blocks
 | `quote` | `<blockquote>` containing safe inline Markdown and line breaks. |
 | `code` | `<pre><code>` with a `language-...` class only when a non-empty language is supplied, literal escaped source, and only valid allowlisted token spans. Omitted/empty language remains unspecified. The displayed label is omitted. |
 | `image` | An image inside a paragraph, with absolute `src` and escaped `alt`. |
-| `video` | A paragraph with a link to the absolute video URL; text is `alt` or `Video`. No embedded player or poster is required in feeds. |
+| `video` | A paragraph with a link to the absolute video URL; text is `alt` or the resolved `labels.video` (default `Video`). No embedded player or poster is required in feeds. |
 | `link` | A paragraph with a link to `url`; text is `title` or the URL. Rich preview metadata is not embedded in feeds. |
 
 Related-post links use the same parent graph and missing-parent/cycle handling as the website. They exclude the current entry, use each related post's entry URL and summary as link text, and are labelled with the configured thread label. Single-member groups have no related-post paragraph. Preview options do not remove feed content.
 
-An entry summary is the literal text of its first paragraph or quote when non-empty; otherwise its first image's `alt` or `Photo post`; otherwise its first video's `alt` or `Video post`; otherwise `Post by {author name}`. Summaries do not invent a title or strip Markdown from source text.
+An entry summary is the literal text of its first paragraph or quote when non-empty; otherwise its first image's `alt` or `labels.photoPost` (default `Photo post`); otherwise its first video's `alt` or `labels.videoPost` (default `Video post`); otherwise `labels.postBy`, substituting `{author}` with the feed author name (default `Post by {author}`). Summaries do not invent a title or strip Markdown from source text.
 
 Clients MUST apply the inline Markdown parsing rules and conformance fixtures in sections 4.1.1–4.1.2, along with the same HTML escaping, token validation, and plain-code fallback as the website. Feed HTML must not contain externally supplied highlighting or preview HTML. RSS/XML must remain well formed even when source text contains XML characters or a CDATA terminator. Equivalent escaping and serialisation are acceptable; formatting whitespace between blocks or quote style need not be byte-identical across implementations. Whitespace in source text follows section 4.1.1.
 
@@ -578,6 +584,7 @@ These are requirements to test when implementing a client. They are not an exist
 | Deletion | Leaf deletion, deleting a member with children, root deletion, and whole-thread deletion follow the declared policy. Confirmation describes splits, related links regenerate, and a stale operation cannot silently delete new work. |
 | Previews | Automatic/none/first/all images and single/none code are handled per member, without truncating stored data or full detail/feed output. |
 | Config | Every listed section can be edited without dropping unknown keys. Arrays replace in order; name-only identity saves an empty handle; resetting overrides and clearing values have the expected distinct effects. |
+| Label templates | Visible/accessibility text, separate page/post navigation, optional locale plural variants, one-pass substitution, escaping and fixed OpenMoji attribution match the renderer. Wrap controls synchronise tooltip and accessible name. Feed fallback text and managed alternate titles use the saved labels. Unknown keys/unsupported saved placeholders survive unrelated edits. |
 | Config effects | Site identity, profile links, assets, all feature flags, CSS strings, labels, mobile layouts, and OpenMoji attribution match the site's renderer. Fonts/favicons/head metadata update before the operation is complete. |
 | Theme colours and migration | Every colour/shadow role changes its intended surfaces in dark and light previews, including all nine token classes and error/empty states. A 0.4.x upgrade preserves palette order and unrelated fields, reviews differing merged values, moves shadow keys, and prepares the new theme metadata. Unsupported theme models are preserved or editing is blocked. |
 | Configuration preview | If supported, proposed settings render without changing saved site files; cancellation leaves them intact, and applying settings completes the normal config-save contract. |
@@ -586,6 +593,7 @@ These are requirements to test when implementing a client. They are not an exist
 | Managed HTML | Every config-managed head value updates correctly, including fonts and favicons. Unrelated markup and attributes survive. Missing managed targets produce an error or an explicit repair choice. |
 | File completion | Asset preparation, generation, and file-write failures retain recoverable edits and cannot report completion with partial output. Retrying a save does not duplicate posts. |
 | Static preview | The completed file set displays the intended feed, details, media, and configuration through an ordinary HTTP static-file server, without `update-site.py`, a GitHub Action, a build step, authentication, or deployment. Subpath hosting uses correct media and feed URLs. |
+| Text-size editing | Primary sizes and advanced overrides are visibly distinct; automatic values follow primary edits, explicit overrides persist, and resetting an override removes only its key. CSS expressions and unknown nested fields survive. |
 | Preservation | Round trips retain unknown post, block, and config fields; unsupported block types are retained or saving is blocked. Source/config edits leave customised HTML/CSS/JavaScript untouched except authorised generated head changes. |
 
 ## 12. Decisions For Client Implementation
