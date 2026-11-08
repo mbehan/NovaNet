@@ -1,6 +1,6 @@
 # Labels And Wording
 
-NovaNet 0.6.0 keeps interface wording in the optional `labels` object in `config.json`. Missing, empty or non-string values use the English renderer defaults below. Labels are plain text, not HTML or Markdown. Empty strings do not hide controls. Configure the text you want to change; there is no need to copy every default into a personal config.
+NovaNet 0.7.0 keeps interface wording in the optional `labels` object in `config.json`. Missing, empty or non-string values use the English renderer defaults below. Labels are plain text, not HTML or Markdown. Empty strings do not hide controls. Configure the text you want to change; there is no need to copy every default into a personal config.
 
 ## Templates
 
@@ -11,9 +11,9 @@ Dynamic labels use whole phrases with named placeholders. Reorder or repeat a do
 | `{page}`, `{pages}` | `pageStatus`: current page and total pages |
 | `{start}`, `{end}`, `{total}` | `postRange`: first/last displayed feed positions and total feed items; a thread counts as one item |
 | `{count}` | Post-count, days-ago and extra-image labels; `galleryCount` |
-| `{author}` | `openPost`, `openThread`, `openThreadReply`: profile handle, then name. `postBy`: feed author name (name, then handle, then `Author`). |
+| `{author}` | `openPost`, `openThread`, `openThreadReply`: profile handle, then name. `postBy`: resolved feed author name (name, then handle, then `Your name here`). |
 | `{icon}` | `filterPosts`, `clearFilter`: the Unicode emoji, or the corresponding configurable fallback |
-| `{title}` | `rssTitle`, `jsonFeedTitle`: configured site title, otherwise `Personal Website` |
+| `{title}` | `rssTitle`, `jsonFeedTitle`: resolved site title, otherwise `Your site name` |
 
 For example:
 

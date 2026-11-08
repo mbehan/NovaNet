@@ -60,6 +60,46 @@ DEFAULT_LABELS = {
 }
 
 
+# Omitted fixed settings match the starter and browser; explicit empty values survive.
+# Keep this standalone helper's output subset in sync with the versioned reference.
+OUTPUT_DEFAULTS = {
+    "site": {
+        "title": "Your site name",
+        "description": "Your home on the internet.",
+        "url": "https://example.com",
+        "language": "en-IE",
+    },
+    "profile": {
+        "name": "Your name here",
+        "handle": "",
+        "bio": "A little about you can go here.",
+    },
+    "assets": {
+        "favicon32": "assets/site/favicons/favicon-32.png",
+        "favicon16": "assets/site/favicons/favicon-16.png",
+        "appleTouchIcon": "assets/site/favicons/apple-touch-icon.png",
+        "shortcutIcon": "assets/site/favicons/favicon.ico",
+    },
+    "theme": {
+        "colors": {"pageBackground": "#292a2b"},
+        "fontStylesheet": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&display=swap",
+    },
+}
+
+
+def with_output_defaults(config: dict) -> dict:
+    """Resolve missing output settings without filling or changing the saved config."""
+    def merge(defaults: dict, saved: dict) -> dict:
+        result = dict(defaults)
+        for key, value in saved.items():
+            if isinstance(defaults.get(key), dict) and isinstance(value, dict):
+                result[key] = merge(defaults[key], value)
+            else:
+                result[key] = value
+        return result
+    return merge(OUTPUT_DEFAULTS, config)
+
+
 def label_text(labels: dict, key: str, values: dict | None = None) -> str:
     configured = labels.get(key)
     template = configured if isinstance(configured, str) and configured else DEFAULT_LABELS.get(key, "")
@@ -71,12 +111,13 @@ def label_text(labels: dict, key: str, values: dict | None = None) -> str:
 # Page metadata and generated feeds
 def apply_config(config: dict) -> None:
     """Update marked settings in index.html, leaving the rest of the page alone."""
+    config = with_output_defaults(config)
     index_path = SITE_ROOT / "index.html"
     html = index_path.read_text(encoding="utf-8")
 
-    site_title = config.get("site", {}).get("title") or "Personal Website"
+    site_title = config.get("site", {}).get("title") or OUTPUT_DEFAULTS["site"]["title"]
     site_description = config.get("site", {}).get("description") or ""
-    site_language = config.get("site", {}).get("language") or "en"
+    site_language = config.get("site", {}).get("language") or OUTPUT_DEFAULTS["site"]["language"]
     colors = config.get("theme", {}).get("colors", {})
     theme_color = colors.get("pageBackground") or "#292a2b"
     font_stylesheet = config.get("theme", {}).get("fontStylesheet") or "data:text/css,"
@@ -111,14 +152,15 @@ def generate_feeds(config: dict, posts: list[dict]) -> None:
 
 
 def site_config(config: dict) -> dict:
+    config = with_output_defaults(config)
     site = config.get("site", {})
     profile = config.get("profile", {})
     return {
-        "title": site.get("title") or "Personal Website",
-        "author_name": profile.get("name") or profile.get("handle") or "Author",
+        "title": site.get("title") or OUTPUT_DEFAULTS["site"]["title"],
+        "author_name": profile.get("name") or profile.get("handle") or OUTPUT_DEFAULTS["profile"]["name"],
         "url": without_trailing_slash(site.get("url") or ""),
         "description": site.get("description") or profile.get("bio") or "",
-        "language": site.get("language") or "en",
+        "language": site.get("language") or OUTPUT_DEFAULTS["site"]["language"],
         "labels": config.get("labels") or {},
     }
 

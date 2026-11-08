@@ -1,6 +1,6 @@
 # Text Sizes
 
-NovaNet 0.6.0 separates everyday text sizes from optional advanced overrides. The starter keeps the same appearance as 0.5.2. Settings live in `theme.fontSizes`; values are CSS font-size strings such as `18px`, `0.95rem` or `clamp(1rem, 2vw, 1.3rem)`.
+NovaNet 0.7.0 retains the 0.6.0 separation of everyday text sizes from optional advanced overrides. The starter keeps the same appearance as 0.6.0. Fixed fallback values now match the starter, including both profile-heading expressions; review [partial-config upgrades](configuration-reference.md#upgrading-from-060). Settings live in `theme.fontSizes`; values are CSS font-size strings such as `18px`, `0.95rem` or `clamp(1rem, 2vw, 1.3rem)`.
 
 ## Primary Sizes
 
@@ -10,8 +10,8 @@ Start with these eleven settings. Missing settings use the defaults below.
 | --- | --- | --- | --- |
 | `defaultText` | Default text | The body's inherited text size, used where no more specific size applies | `20px` |
 | `defaultTextMobile` | Default text on phones | Inherited body text at widths up to 560px | `18px` |
-| `profileHeading` | Profile name or handle | The main profile heading | `2.2rem` |
-| `profileHeadingMobile` | Profile name or handle on smaller screens | The heading when the profile sits above the feed, at widths up to 820px | `2.2rem` |
+| `profileHeading` | Profile name or handle | The main profile heading | `clamp(2.2rem, 3.7vw, 3.2rem)` |
+| `profileHeadingMobile` | Profile name or handle on smaller screens | The heading when the profile sits above the feed, at widths up to 820px | `clamp(2.1rem, 11vw, 3.6rem)` |
 | `profileBio` | Profile bio | The biography | `1.15rem` |
 | `postText` | Post text | Feed text and opening text in detail views | `clamp(1.3rem, 2.6vw, 1.75rem)` |
 | `postBody` | Longer post body | Text after the opening paragraph/quote in multi-paragraph detail views | `clamp(1.02rem, 1.7vw, 1.22rem)` |

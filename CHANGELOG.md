@@ -2,6 +2,15 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.7.0 — 8 November 2026
+
+- Add a versioned, machine-readable configuration reference alongside the client specification. Describe all supported settings with friendly labels, affected elements, types, omitted-key defaults, automatic relationships, starter choices, template placeholders and primary/advanced grouping. Keep it outside the deployable website; clients may bundle or retrieve the matching tagged reference.
+- Require config editors to explain missing settings using the installed release's rules, distinguish explicit choices from automatic/default/unset values and preserve absent keys during unrelated edits. Recommend **Buttons and badges** for the `control` role in editor UIs.
+- Complete the starter's fixed settings by including all 48 base labels, without changing their wording or the starter's appearance. Keep advanced text sizes and optional extra plural forms absent so their automatic behaviour remains intact. Add a development-only reference consistency check.
+- Align omitted fixed defaults with the complete starter: site/profile placeholders, empty handle, profile/favicon assets, font stylesheet/family, heading expressions and ten-colour post palette. Apply the same omitted-key rules in metadata/feed preparation while preserving explicit empty choices.
+
+**Updating from 0.6.0:** Preserve personal configs, including omitted keys and customised labels; do not replace or expand them with the starter. No structural HTML or post-data changes. Omitted fixed settings now use starter values; missing/empty/unusable palettes use the complete starter palette rather than a single yellow. Follow the [partial-config upgrade table](docs/configuration-reference.md#upgrading-from-060): explicitly save the old effective value wherever the old fallback should remain, and save empty values to keep omitted optional profile fields/assets/fonts hidden. In particular an omitted handle now follows the name, while an omitted name takes the starter name; check feed author choices too. Refresh managed HTML and both feeds when changed fallback-dependent output is affected. Fully explicit 0.6.0 configs with unchanged output need no regeneration. Existing forks merging upstream may encounter config conflicts from added labels: keep the owner's values and deliberate omissions. Starter expansion is an intentional exception to the fixed-personal-file policy for this release. The reference first ships in 0.7.0; clients must not use it as the rules for older releases. Earlier colour, text-size and label migrations still apply when upgrading from older versions.
+
 ## 0.6.0 — 7 November 2026
 
 - Separate text sizes into eleven primary settings with user-facing profile, bio, post, code and emoji names, plus optional advanced overrides. Derive supporting sizes from the primary values while preserving the starter's appearance.
