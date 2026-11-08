@@ -4,7 +4,7 @@
 
 ## Selecting A Version
 
-Read the website's `VERSION` and use the reference from that exact product release tag. For example, NovaNet 0.7.0 uses `docs/configuration-reference.json` in product tag `v0.7.0`. After publication, its download address is:
+Read the website's `VERSION` and use the reference from that exact product release tag. For example, NovaNet 0.7.0 uses `docs/configuration-reference.json` in product tag `v0.7.0`. Its download address is:
 
 ```text
 https://raw.githubusercontent.com/mbehan/NovaNet/v0.7.0/docs/configuration-reference.json
