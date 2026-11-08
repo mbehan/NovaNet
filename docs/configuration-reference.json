@@ -1,0 +1,2723 @@
+{
+  "formatVersion": 1,
+  "novaNetVersion": "0.7.0",
+  "description": "Versioned client documentation, not a website configuration or a runtime dependency. Defaults describe omitted keys in the browser; empty-value and generated-output differences are explained per setting and in the client specification.",
+  "groups": [
+    {
+      "id": "site",
+      "label": "Site",
+      "description": "Browser titles, language and public address."
+    },
+    {
+      "id": "profile",
+      "label": "Profile",
+      "description": "Your name, handle, bio and links."
+    },
+    {
+      "id": "assets",
+      "label": "Photos and icons",
+      "description": "Profile photo and browser icons."
+    },
+    {
+      "id": "features",
+      "label": "Features",
+      "description": "Emoji artwork, filtering and hover effects."
+    },
+    {
+      "id": "fonts",
+      "label": "Fonts and appearance",
+      "description": "Font family, font stylesheet and browser colour scheme."
+    },
+    {
+      "id": "colors",
+      "label": "Colours",
+      "description": "Semantic surface, text and syntax colours."
+    },
+    {
+      "id": "shadows",
+      "label": "Shadows",
+      "description": "Profile, post and content shadows."
+    },
+    {
+      "id": "textSizes",
+      "label": "Text sizes",
+      "description": "The eleven primary text sizes."
+    },
+    {
+      "id": "advancedTextSizes",
+      "label": "Advanced text sizes",
+      "description": "Optional overrides; omitted settings remain automatic."
+    },
+    {
+      "id": "radii",
+      "label": "Rounded corners",
+      "description": "Corner rounding for cards, media, buttons and badges."
+    },
+    {
+      "id": "palette",
+      "label": "Post backgrounds",
+      "description": "An ordered palette for post cards."
+    },
+    {
+      "id": "labelsNavigation",
+      "label": "Post and navigation wording",
+      "description": "Navigation, counts, threads and empty states."
+    },
+    {
+      "id": "labelsMedia",
+      "label": "Dates and media wording",
+      "description": "Relative dates, code, video and gallery labels."
+    },
+    {
+      "id": "labelsAccessibility",
+      "label": "Accessibility wording",
+      "description": "Screen-reader names for regions, links and controls."
+    },
+    {
+      "id": "labelsFeeds",
+      "label": "Feed wording",
+      "description": "Generated feed summaries and discovery titles."
+    }
+  ],
+  "settings": [
+    {
+      "path": "site.title",
+      "group": "site",
+      "label": "Site title",
+      "description": "Browser title, generated feed title and feed-discovery link titles.",
+      "type": "string",
+      "format": "text",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Your site name"
+      },
+      "reset": "remove",
+      "emptyBehavior": "The browser retains the saved HTML title; generated output uses Your site name.",
+      "starterValue": "Your site name"
+    },
+    {
+      "path": "site.description",
+      "group": "site",
+      "label": "Site description",
+      "description": "Description in managed HTML metadata and generated feeds.",
+      "type": "string",
+      "format": "text",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Your home on the internet."
+      },
+      "reset": "remove",
+      "emptyBehavior": "An explicit empty description stays empty in HTML; feeds then use the resolved profile bio, then an empty string.",
+      "starterValue": "Your home on the internet."
+    },
+    {
+      "path": "site.url",
+      "group": "site",
+      "label": "Public website address",
+      "description": "Public base URL used to generate post and feed links, including a deployment subpath.",
+      "type": "string",
+      "format": "public-url",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "https://example.com"
+      },
+      "reset": "remove",
+      "requiredForSetup": true,
+      "emptyBehavior": "An explicit empty URL supplies no public address. Clients must request the actual public URL before preparing output; https://example.com is a starter placeholder.",
+      "starterValue": "https://example.com"
+    },
+    {
+      "path": "site.language",
+      "group": "site",
+      "label": "Site language",
+      "description": "HTML and feed language, date formatting and plural-category selection.",
+      "type": "string",
+      "format": "language-tag",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "en-IE"
+      },
+      "reset": "remove",
+      "emptyBehavior": "Uses en-IE for rendering and generated output; this does not translate saved labels.",
+      "starterValue": "en-IE"
+    },
+    {
+      "path": "profile.name",
+      "group": "profile",
+      "label": "Name",
+      "description": "Your name, used as the heading when the handle is explicitly empty and as the first-choice feed author.",
+      "type": "string",
+      "format": "text",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Your name here"
+      },
+      "reset": "remove",
+      "emptyBehavior": "Browser identity uses the resolved handle, then an empty string. Feed author uses the resolved handle, then Your name here.",
+      "starterValue": "Your name here"
+    },
+    {
+      "path": "profile.handle",
+      "group": "profile",
+      "label": "Handle",
+      "description": "Sidebar heading and post attribution, falling back to your name when explicitly empty. This is display text, not an account identifier.",
+      "type": "string",
+      "format": "text",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": ""
+      },
+      "reset": "remove",
+      "emptyBehavior": "Uses the resolved profile name. The omitted-key default is also empty, so a name-only profile needs no handle.",
+      "starterValue": ""
+    },
+    {
+      "path": "profile.bio",
+      "group": "profile",
+      "label": "Bio",
+      "description": "Profile biography, with the same inline Markdown as post text. Also supplies a feed description when the saved site description is empty.",
+      "type": "string",
+      "format": "inline-markdown",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "A little about you can go here."
+      },
+      "reset": "remove",
+      "emptyBehavior": "Hides the bio.",
+      "starterValue": "A little about you can go here."
+    },
+    {
+      "path": "profile.photoAlt",
+      "group": "profile",
+      "label": "Profile photo description",
+      "description": "Alternative text describing the profile photo.",
+      "type": "string",
+      "format": "text",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Placeholder silhouette for your profile photo"
+      },
+      "reset": "remove",
+      "emptyBehavior": "Leaves the image alternative text empty.",
+      "starterValue": "Placeholder silhouette for your profile photo"
+    },
+    {
+      "path": "profile.location",
+      "group": "profile",
+      "label": "Location",
+      "description": "Text displayed in the profile location badge; no geocoding or device-location access.",
+      "type": "string",
+      "format": "text",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Your location"
+      },
+      "reset": "remove",
+      "emptyBehavior": "Hides the location badge.",
+      "starterValue": "Your location"
+    },
+    {
+      "path": "profile.links",
+      "group": "profile",
+      "label": "Profile links",
+      "description": "Ordered links; RSS and JSON Feed links appear in the footer, while other links appear in the profile. Supplied arrays replace the default array.",
+      "type": "array",
+      "format": "profile-links",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": [
+          {
+            "label": "RSS",
+            "url": "feeds/rss.xml",
+            "emoji": "🛰️"
+          },
+          {
+            "label": "JSON Feed",
+            "url": "feeds/feed.json",
+            "emoji": "🛰️"
+          }
+        ]
+      },
+      "reset": "remove",
+      "emptyBehavior": "Shows no profile or feed links.",
+      "items": {
+        "type": "object",
+        "fields": [
+          {
+            "key": "label",
+            "label": "Link text",
+            "description": "Visible text for the link.",
+            "type": "string",
+            "format": "nonempty-text",
+            "required": true
+          },
+          {
+            "key": "url",
+            "label": "Link address",
+            "description": "HTTP/HTTPS, mailto or a website-relative link; reject executable and device-only URLs.",
+            "type": "string",
+            "format": "link-url",
+            "required": true
+          },
+          {
+            "key": "emoji",
+            "label": "Link emoji",
+            "description": "Optional Unicode emoji shown beside sidebar links; footer feed links omit it.",
+            "type": "string",
+            "format": "unicode-emoji",
+            "required": false
+          }
+        ]
+      },
+      "starterValue": [
+        {
+          "label": "RSS",
+          "url": "feeds/rss.xml",
+          "emoji": "🛰️"
+        },
+        {
+          "label": "JSON Feed",
+          "url": "feeds/feed.json",
+          "emoji": "🛰️"
+        }
+      ]
+    },
+    {
+      "path": "assets.profilePhoto",
+      "group": "assets",
+      "label": "Profile photo",
+      "description": "Website-relative path or HTTP/HTTPS URL for the profile photo.",
+      "type": "string",
+      "format": "asset-url",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "assets/site/profile-placeholder.jpg"
+      },
+      "reset": "remove",
+      "emptyBehavior": "Hides the photo. Removing the key restores the shipped assets/site/profile-placeholder.jpg.",
+      "starterValue": "assets/site/profile-placeholder.jpg"
+    },
+    {
+      "path": "assets.favicon32",
+      "group": "assets",
+      "label": "Browser icon (32 pixels)",
+      "description": "32×32 PNG used as a browser icon. Website-relative path or HTTP/HTTPS URL; clients prepare the marked HTML link.",
+      "type": "string",
+      "format": "asset-url",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "assets/site/favicons/favicon-32.png"
+      },
+      "reset": "remove",
+      "emptyBehavior": "An explicit empty value clears the configured icon; omitting the key restores the starter icon.",
+      "starterValue": "assets/site/favicons/favicon-32.png"
+    },
+    {
+      "path": "assets.favicon16",
+      "group": "assets",
+      "label": "Browser icon (16 pixels)",
+      "description": "16×16 PNG used as a browser icon. Website-relative path or HTTP/HTTPS URL; clients prepare the marked HTML link.",
+      "type": "string",
+      "format": "asset-url",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "assets/site/favicons/favicon-16.png"
+      },
+      "reset": "remove",
+      "emptyBehavior": "An explicit empty value clears the configured icon; omitting the key restores the starter icon.",
+      "starterValue": "assets/site/favicons/favicon-16.png"
+    },
+    {
+      "path": "assets.appleTouchIcon",
+      "group": "assets",
+      "label": "Home screen icon",
+      "description": "Touch icon used when the website is added to a home screen. Website-relative path or HTTP/HTTPS URL; clients prepare the marked HTML link.",
+      "type": "string",
+      "format": "asset-url",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "assets/site/favicons/apple-touch-icon.png"
+      },
+      "reset": "remove",
+      "emptyBehavior": "An explicit empty value clears the configured icon; omitting the key restores the starter icon.",
+      "starterValue": "assets/site/favicons/apple-touch-icon.png"
+    },
+    {
+      "path": "assets.shortcutIcon",
+      "group": "assets",
+      "label": "Shortcut icon",
+      "description": "Shortcut icon, normally an ICO file. Website-relative path or HTTP/HTTPS URL; clients prepare the marked HTML link.",
+      "type": "string",
+      "format": "asset-url",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "assets/site/favicons/favicon.ico"
+      },
+      "reset": "remove",
+      "emptyBehavior": "An explicit empty value clears the configured icon; omitting the key restores the starter icon.",
+      "starterValue": "assets/site/favicons/favicon.ico"
+    },
+    {
+      "path": "features.openmoji",
+      "group": "features",
+      "label": "OpenMoji artwork",
+      "description": "Use vendored OpenMoji artwork instead of native emoji; the complete artwork attribution stays fixed and visible when enabled.",
+      "type": "boolean",
+      "format": "boolean",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": true
+      },
+      "reset": "remove",
+      "starterValue": true
+    },
+    {
+      "path": "features.postEmoji",
+      "group": "features",
+      "label": "Post emoji",
+      "description": "Show post emoji without removing it from the source posts.",
+      "type": "boolean",
+      "format": "boolean",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": true
+      },
+      "reset": "remove",
+      "starterValue": true
+    },
+    {
+      "path": "features.postHandle",
+      "group": "features",
+      "label": "Post handles",
+      "description": "Show attribution on posts; the profile heading and feed author remain separate.",
+      "type": "boolean",
+      "format": "boolean",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": true
+      },
+      "reset": "remove",
+      "starterValue": true
+    },
+    {
+      "path": "features.filterByEmoji",
+      "group": "features",
+      "label": "Filter by emoji",
+      "description": "Allow clicking a post emoji to filter the feed.",
+      "type": "boolean",
+      "format": "boolean",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": true
+      },
+      "reset": "remove",
+      "starterValue": true
+    },
+    {
+      "path": "features.postHoverRotation",
+      "group": "features",
+      "label": "Post hover rotation",
+      "description": "Rotate post cards slightly on hover.",
+      "type": "boolean",
+      "format": "boolean",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": true
+      },
+      "reset": "remove",
+      "starterValue": true
+    },
+    {
+      "path": "features.postHoverShadow",
+      "group": "features",
+      "label": "Post hover shadow",
+      "description": "Use the stronger post-card shadow on hover.",
+      "type": "boolean",
+      "format": "boolean",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": true
+      },
+      "reset": "remove",
+      "starterValue": true
+    },
+    {
+      "path": "theme.colorScheme",
+      "group": "fonts",
+      "label": "Browser colour scheme",
+      "description": "Light/dark hint for browser-provided controls; it does not switch the website palette.",
+      "type": "string",
+      "format": "color-scheme",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "dark"
+      },
+      "reset": "remove",
+      "starterValue": "dark"
+    },
+    {
+      "path": "theme.fontFamily",
+      "group": "fonts",
+      "label": "Font family",
+      "description": "CSS font-family list for website text, including fallback fonts. The font stylesheet is configured separately.",
+      "type": "string",
+      "format": "css-font-family",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "\"Source Sans 3\", \"Source Sans Pro\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+      },
+      "reset": "remove",
+      "starterValue": "\"Source Sans 3\", \"Source Sans Pro\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+    },
+    {
+      "path": "theme.fontStylesheet",
+      "group": "fonts",
+      "label": "Font stylesheet",
+      "description": "Website-relative path or HTTP/HTTPS URL for the font CSS. This is applied to the marked HTML link when output is prepared.",
+      "type": "string",
+      "format": "stylesheet-url",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&display=swap"
+      },
+      "reset": "remove",
+      "emptyBehavior": "No external font stylesheet; managed HTML uses data:text/css,. Omitting the key restores the starter font stylesheet when preparing HTML; changing config alone does not rewrite existing HTML.",
+      "starterValue": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&display=swap"
+    },
+    {
+      "path": "theme.colors.pageBackground",
+      "group": "colors",
+      "label": "Page background",
+      "description": "Page background behind the profile and controls.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#292a2b"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#292a2b"
+    },
+    {
+      "path": "theme.colors.pageText",
+      "group": "colors",
+      "label": "Page text",
+      "description": "Text on the page, profile panel, buttons and badges; also the source for page borders and muted text.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#f7f2e8"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#f7f2e8"
+    },
+    {
+      "path": "theme.colors.surfaceBackground",
+      "group": "colors",
+      "label": "Profile panel background",
+      "description": "Background of the profile panel, paired with page text.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#343536"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#343536"
+    },
+    {
+      "path": "theme.colors.accent",
+      "group": "colors",
+      "label": "Accent",
+      "description": "Footer hover/focus, selection background and native control accent.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#f8d66d"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#f8d66d"
+    },
+    {
+      "path": "theme.colors.controlBackground",
+      "group": "colors",
+      "label": "Buttons and badges background",
+      "description": "Background of profile links, the location badge, filter controls and navigation links.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "rgba(255, 255, 255, 0.055)"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "rgba(255, 255, 255, 0.055)"
+    },
+    {
+      "path": "theme.colors.controlHoverBackground",
+      "group": "colors",
+      "label": "Buttons and badges hover background",
+      "description": "Hover/focus background of profile links and feed pagination links.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "rgba(255, 255, 255, 0.12)"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "rgba(255, 255, 255, 0.12)"
+    },
+    {
+      "path": "theme.colors.postText",
+      "group": "colors",
+      "label": "Post text",
+      "description": "Text on every post palette colour and derived post surfaces, including muted text and borders.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#17191b"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#17191b"
+    },
+    {
+      "path": "theme.colors.postSurfaceBackground",
+      "group": "colors",
+      "label": "Post inset surface",
+      "description": "Source colour for tinted reply cards, emoji tiles, badges and link previews.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#ffffff"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#ffffff"
+    },
+    {
+      "path": "theme.colors.inverseBackground",
+      "group": "colors",
+      "label": "Code and media background",
+      "description": "Background for inline/block code and the source for media-overlay backgrounds.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#16181b"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#16181b"
+    },
+    {
+      "path": "theme.colors.inverseText",
+      "group": "colors",
+      "label": "Code and media text",
+      "description": "Plain code text and media-overlay text, also used for inverse muted text and borders.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#f7f2e8"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#f7f2e8"
+    },
+    {
+      "path": "theme.colors.syntaxKeyword",
+      "group": "colors",
+      "label": "Code keywords and calls",
+      "description": "Syntax colour for keyword, call and property tokens.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#ff7b72"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#ff7b72"
+    },
+    {
+      "path": "theme.colors.syntaxType",
+      "group": "colors",
+      "label": "Code types",
+      "description": "Syntax colour for type tokens.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#79c0ff"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#79c0ff"
+    },
+    {
+      "path": "theme.colors.syntaxLiteral",
+      "group": "colors",
+      "label": "Code strings and numbers",
+      "description": "Syntax colour for string and number tokens.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#a5d6ff"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#a5d6ff"
+    },
+    {
+      "path": "theme.colors.syntaxComment",
+      "group": "colors",
+      "label": "Code comments",
+      "description": "Syntax colour for comment tokens.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#8b949e"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#8b949e"
+    },
+    {
+      "path": "theme.colors.syntaxMeta",
+      "group": "colors",
+      "label": "Code punctuation and directives",
+      "description": "Syntax colour for dotAccess and preprocessing tokens.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "#ffa657"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "starterValue": "#ffa657"
+    },
+    {
+      "path": "theme.shadows.surface",
+      "group": "shadows",
+      "label": "Profile panel shadow",
+      "description": "Shadow around the profile panel.",
+      "type": "string",
+      "format": "css-box-shadow",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "0 24px 60px rgba(0, 0, 0, 0.28)"
+      },
+      "reset": "remove",
+      "starterValue": "0 24px 60px rgba(0, 0, 0, 0.28)"
+    },
+    {
+      "path": "theme.shadows.post",
+      "group": "shadows",
+      "label": "Post shadow",
+      "description": "Normal shadow around outer post cards.",
+      "type": "string",
+      "format": "css-box-shadow",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "0 12px 0 rgba(0, 0, 0, 0.16), 0 26px 48px rgba(0, 0, 0, 0.18)"
+      },
+      "reset": "remove",
+      "starterValue": "0 12px 0 rgba(0, 0, 0, 0.16), 0 26px 48px rgba(0, 0, 0, 0.18)"
+    },
+    {
+      "path": "theme.shadows.postHover",
+      "group": "shadows",
+      "label": "Post hover shadow",
+      "description": "Stronger shadow around outer post cards when the hover-shadow feature is enabled.",
+      "type": "string",
+      "format": "css-box-shadow",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28)"
+      },
+      "reset": "remove",
+      "starterValue": "0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28)"
+    },
+    {
+      "path": "theme.shadows.content",
+      "group": "shadows",
+      "label": "Content shadow",
+      "description": "Shadow shared by profile images, nested follow-ups, code snippets and play badges.",
+      "type": "string",
+      "format": "css-box-shadow",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "0 8px 18px rgba(0, 0, 0, 0.16)"
+      },
+      "reset": "remove",
+      "starterValue": "0 8px 18px rgba(0, 0, 0, 0.16)"
+    },
+    {
+      "path": "theme.fontSizes.defaultText",
+      "group": "textSizes",
+      "label": "Default text",
+      "description": "Inherited body text where no specific size applies. This is not a scale for other sizes.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "20px"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-default-text",
+      "help": "text-sizes.md",
+      "starterValue": "20px"
+    },
+    {
+      "path": "theme.fontSizes.defaultTextMobile",
+      "group": "textSizes",
+      "label": "Default text on phones",
+      "description": "Inherited body text at widths up to 560px.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "18px"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-default-text-mobile",
+      "help": "text-sizes.md",
+      "starterValue": "18px"
+    },
+    {
+      "path": "theme.fontSizes.profileHeading",
+      "group": "textSizes",
+      "label": "Profile name or handle",
+      "description": "Main profile heading; capped at 2.2rem and reduced further to fit a single-word name or handle.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "clamp(2.2rem, 3.7vw, 3.2rem)"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-profile-heading",
+      "help": "text-sizes.md",
+      "starterValue": "clamp(2.2rem, 3.7vw, 3.2rem)"
+    },
+    {
+      "path": "theme.fontSizes.profileHeadingMobile",
+      "group": "textSizes",
+      "label": "Profile name or handle on smaller screens",
+      "description": "Profile heading when the profile sits above the feed, at widths up to 820px; the same cap and fitting apply.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "clamp(2.1rem, 11vw, 3.6rem)"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-profile-heading-mobile",
+      "help": "text-sizes.md",
+      "starterValue": "clamp(2.1rem, 11vw, 3.6rem)"
+    },
+    {
+      "path": "theme.fontSizes.profileBio",
+      "group": "textSizes",
+      "label": "Profile bio",
+      "description": "Profile biography text.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "1.15rem"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-profile-bio",
+      "help": "text-sizes.md",
+      "starterValue": "1.15rem"
+    },
+    {
+      "path": "theme.fontSizes.postText",
+      "group": "textSizes",
+      "label": "Post text",
+      "description": "Feed text and the opening text in detail views.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "clamp(1.3rem, 2.6vw, 1.75rem)"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-post-text",
+      "help": "text-sizes.md",
+      "starterValue": "clamp(1.3rem, 2.6vw, 1.75rem)"
+    },
+    {
+      "path": "theme.fontSizes.postBody",
+      "group": "textSizes",
+      "label": "Longer post body",
+      "description": "Text after the opening paragraph or quote in multi-paragraph detail views.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "clamp(1.02rem, 1.7vw, 1.22rem)"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-post-body",
+      "help": "text-sizes.md",
+      "starterValue": "clamp(1.02rem, 1.7vw, 1.22rem)"
+    },
+    {
+      "path": "theme.fontSizes.supportingText",
+      "group": "textSizes",
+      "label": "Buttons, labels and details",
+      "description": "Starting size for navigation, handles and automatic supporting sizes.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "1rem"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-supporting-text",
+      "help": "text-sizes.md",
+      "starterValue": "1rem"
+    },
+    {
+      "path": "theme.fontSizes.code",
+      "group": "textSizes",
+      "label": "Code blocks",
+      "description": "Monospaced code-block text; independent of inline code.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "0.85rem"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-code",
+      "help": "text-sizes.md",
+      "starterValue": "0.85rem"
+    },
+    {
+      "path": "theme.fontSizes.postEmoji",
+      "group": "textSizes",
+      "label": "Post emoji",
+      "description": "Native emoji text on wider screens; does not resize OpenMoji artwork or its layout boxes.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "3.15rem"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-post-emoji",
+      "help": "text-sizes.md",
+      "starterValue": "3.15rem"
+    },
+    {
+      "path": "theme.fontSizes.postEmojiMobile",
+      "group": "textSizes",
+      "label": "Post emoji on phones",
+      "description": "Native emoji text at widths up to 560px; does not resize OpenMoji artwork or its layout boxes.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "2.55rem"
+      },
+      "reset": "remove",
+      "cssVariable": "--font-size-post-emoji-mobile",
+      "help": "text-sizes.md",
+      "starterValue": "2.55rem"
+    },
+    {
+      "path": "theme.fontSizes.overrides.navigationText",
+      "group": "advancedTextSizes",
+      "label": "Navigation and read-more text",
+      "description": "Filter controls, previous/next/back links and More inside.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 1
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-navigation-text",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.postHandle",
+      "group": "advancedTextSizes",
+      "label": "Post handles",
+      "description": "Attribution handles on root posts.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 1
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-post-handle",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.profileLinks",
+      "group": "advancedTextSizes",
+      "label": "Profile links and location",
+      "description": "Profile links and location badge text.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 0.95
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-profile-links",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.paginationText",
+      "group": "advancedTextSizes",
+      "label": "Page numbers and post counts",
+      "description": "Page and post-range captions in feed pagination.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 0.95
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-pagination-text",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.postDate",
+      "group": "advancedTextSizes",
+      "label": "Post dates",
+      "description": "Date captions on root posts.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 0.95
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-post-date",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.linkTitle",
+      "group": "advancedTextSizes",
+      "label": "Link-preview titles",
+      "description": "Titles on enriched link previews.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 1.05
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-link-title",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.linkDescription",
+      "group": "advancedTextSizes",
+      "label": "Link-preview details",
+      "description": "Link-preview descriptions and website names.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 0.92
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-link-description",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.footerText",
+      "group": "advancedTextSizes",
+      "label": "Footer links and attribution",
+      "description": "Footer feed links and fixed OpenMoji attribution.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 0.9
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-footer-text",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.videoLabel",
+      "group": "advancedTextSizes",
+      "label": "Video placeholder text",
+      "description": "Text shown when a video has no poster.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 0.9
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-video-label",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.pinnedLabel",
+      "group": "advancedTextSizes",
+      "label": "Pinned labels",
+      "description": "Pinned-post badges.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 0.82
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-pinned-label",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.codeLabel",
+      "group": "advancedTextSizes",
+      "label": "Code-block headings",
+      "description": "Headings above code blocks.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 0.82
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-code-label",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.feedLabel",
+      "group": "advancedTextSizes",
+      "label": "Feed heading label",
+      "description": "The latest posts section label.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 0.78
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-feed-label",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.galleryCount",
+      "group": "advancedTextSizes",
+      "label": "Extra-image counts",
+      "description": "Visible +N gallery overlay; independent of emoji sizes.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "literal",
+        "value": "2.55rem"
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-gallery-count",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.inlineCode",
+      "group": "advancedTextSizes",
+      "label": "Inline code",
+      "description": "Code inside paragraphs or quotes; em units follow the surrounding text.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "literal",
+        "value": "0.78em"
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-inline-code",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.followUpText",
+      "group": "advancedTextSizes",
+      "label": "Follow-up text",
+      "description": "Feed and opening text on follow-ups.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.postText",
+        "multiplier": 0.8
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-follow-up-text",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.followUpBody",
+      "group": "advancedTextSizes",
+      "label": "Longer follow-up body",
+      "description": "Continuation body text on follow-ups.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.postBody",
+        "multiplier": 0.9
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-follow-up-body",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.followUpHandle",
+      "group": "advancedTextSizes",
+      "label": "Follow-up handles",
+      "description": "Follow-up attribution handles.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.overrides.postHandle",
+        "multiplier": 0.88
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-follow-up-handle",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.followUpDate",
+      "group": "advancedTextSizes",
+      "label": "Follow-up dates",
+      "description": "Follow-up date captions; follows the resolved post-handle size, not the root date size.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.overrides.postHandle",
+        "multiplier": 0.88
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-follow-up-date",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.followUpEmoji",
+      "group": "advancedTextSizes",
+      "label": "Follow-up emoji",
+      "description": "Native emoji on follow-ups; does not resize OpenMoji artwork.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "literal",
+        "value": "1.55rem"
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-follow-up-emoji",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.followUpEmojiMobile",
+      "group": "advancedTextSizes",
+      "label": "Follow-up emoji on phones",
+      "description": "Native follow-up emoji at widths up to 560px; does not resize OpenMoji artwork.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "literal",
+        "value": "1.4rem"
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-follow-up-emoji-mobile",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.radii.card",
+      "group": "radii",
+      "label": "Cards",
+      "description": "Profile panel and outer post cards. A value of 0 gives square corners; 999px normally gives a pill shape.",
+      "type": "string",
+      "format": "css-border-radius",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "24px"
+      },
+      "reset": "remove",
+      "starterValue": "24px"
+    },
+    {
+      "path": "theme.radii.profilePhoto",
+      "group": "radii",
+      "label": "Profile photo",
+      "description": "The profile photo. A value of 0 gives square corners; 999px normally gives a pill shape.",
+      "type": "string",
+      "format": "css-border-radius",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "26px"
+      },
+      "reset": "remove",
+      "starterValue": "26px"
+    },
+    {
+      "path": "theme.radii.emoji",
+      "group": "radii",
+      "label": "Emoji tiles",
+      "description": "Post emoji containers. A value of 0 gives square corners; 999px normally gives a pill shape.",
+      "type": "string",
+      "format": "css-border-radius",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "20px"
+      },
+      "reset": "remove",
+      "starterValue": "20px"
+    },
+    {
+      "path": "theme.radii.media",
+      "group": "radii",
+      "label": "Post media",
+      "description": "Post images, videos and gallery media. A value of 0 gives square corners; 999px normally gives a pill shape.",
+      "type": "string",
+      "format": "css-border-radius",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "18px"
+      },
+      "reset": "remove",
+      "starterValue": "18px"
+    },
+    {
+      "path": "theme.radii.linkPreview",
+      "group": "radii",
+      "label": "Link previews",
+      "description": "Outer link-preview cards. A value of 0 gives square corners; 999px normally gives a pill shape.",
+      "type": "string",
+      "format": "css-border-radius",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "16px"
+      },
+      "reset": "remove",
+      "starterValue": "16px"
+    },
+    {
+      "path": "theme.radii.linkPreviewImage",
+      "group": "radii",
+      "label": "Link-preview images",
+      "description": "Images inside link previews. A value of 0 gives square corners; 999px normally gives a pill shape.",
+      "type": "string",
+      "format": "css-border-radius",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "12px"
+      },
+      "reset": "remove",
+      "starterValue": "12px"
+    },
+    {
+      "path": "theme.radii.control",
+      "group": "radii",
+      "label": "Buttons and badges",
+      "description": "Profile links, location, filter/navigation links, pinned badges and video placeholders. A value of 0 gives square corners; 999px normally gives a pill shape.",
+      "type": "string",
+      "format": "css-border-radius",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "999px"
+      },
+      "reset": "remove",
+      "starterValue": "999px"
+    },
+    {
+      "path": "theme.postBackgrounds",
+      "group": "palette",
+      "label": "Post background colours",
+      "description": "Ordered palette for post cards; the first active colour also backs missing, empty-filter and load-error cards. Colours are assigned per browser session, not per post.",
+      "type": "array",
+      "format": "css-color-list",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": [
+          "#f8d66d",
+          "#9ee6c9",
+          "#ffb3ba",
+          "#b8d8ff",
+          "#ffd0a6",
+          "#c9f284",
+          "#f5c2ff",
+          "#ace7ef",
+          "#ffef99",
+          "#d7c7ff"
+        ]
+      },
+      "reset": "remove",
+      "emptyBehavior": "Missing, empty or unusable palettes use the complete starter palette.",
+      "items": {
+        "type": "string",
+        "format": "css-color"
+      },
+      "starterValue": [
+        "#f8d66d",
+        "#9ee6c9",
+        "#ffb3ba",
+        "#b8d8ff",
+        "#ffd0a6",
+        "#c9f284",
+        "#f5c2ff",
+        "#ace7ef",
+        "#ffef99",
+        "#d7c7ff"
+      ]
+    },
+    {
+      "path": "labels.latestPosts",
+      "group": "labelsNavigation",
+      "label": "Feed heading",
+      "description": "The label above the post feed.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "latest posts"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "latest posts"
+    },
+    {
+      "path": "labels.backToFeed",
+      "group": "labelsNavigation",
+      "label": "Back to feed",
+      "description": "Link returning from post details to the feed.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "← Back to feed"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "← Back to feed"
+    },
+    {
+      "path": "labels.previousPost",
+      "group": "labelsNavigation",
+      "label": "Previous post",
+      "description": "Previous individual-post navigation link.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "← Previous"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "← Previous"
+    },
+    {
+      "path": "labels.nextPost",
+      "group": "labelsNavigation",
+      "label": "Next post",
+      "description": "Next individual-post navigation link.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Next →"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Next →"
+    },
+    {
+      "path": "labels.pinned",
+      "group": "labelsNavigation",
+      "label": "Pinned badge",
+      "description": "Badge identifying a pinned post.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Pinned"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Pinned"
+    },
+    {
+      "path": "labels.thread",
+      "group": "labelsFeeds",
+      "label": "Related thread",
+      "description": "Related-thread link text in generated feeds.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Thread"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Thread"
+    },
+    {
+      "path": "labels.threadReplies",
+      "group": "labelsAccessibility",
+      "label": "Follow-up group",
+      "description": "Accessible name for the group of follow-up posts.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Thread replies"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Thread replies"
+    },
+    {
+      "path": "labels.wrapCode",
+      "group": "labelsMedia",
+      "label": "Wrap code",
+      "description": "Code-wrap button tooltip and accessible name while code is unwrapped.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Wrap code"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Wrap code"
+    },
+    {
+      "path": "labels.unwrapCode",
+      "group": "labelsMedia",
+      "label": "Unwrap code",
+      "description": "Code-wrap button tooltip and accessible name while code is wrapped.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Unwrap code"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Unwrap code"
+    },
+    {
+      "path": "labels.missingPost",
+      "group": "labelsNavigation",
+      "label": "Missing post",
+      "description": "Message when a requested post does not exist.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "That post seems to have wandered off."
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "That post seems to have wandered off."
+    },
+    {
+      "path": "labels.emptyFilter",
+      "group": "labelsNavigation",
+      "label": "No matching posts",
+      "description": "Message when no feed item matches the emoji filter.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Nothing in the feed matches that icon."
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Nothing in the feed matches that icon."
+    },
+    {
+      "path": "labels.loadError",
+      "group": "labelsNavigation",
+      "label": "Post loading error",
+      "description": "Message when posts could not be loaded.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Posts could not be loaded."
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Posts could not be loaded."
+    },
+    {
+      "path": "labels.previousPage",
+      "group": "labelsNavigation",
+      "label": "Previous page",
+      "description": "Previous feed-page link; separate from individual-post navigation.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "← Previous"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "← Previous"
+    },
+    {
+      "path": "labels.nextPage",
+      "group": "labelsNavigation",
+      "label": "Next page",
+      "description": "Next feed-page link; separate from individual-post navigation.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Next →"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Next →"
+    },
+    {
+      "path": "labels.moreInside",
+      "group": "labelsNavigation",
+      "label": "Read more",
+      "description": "Link opening the rest of a post.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "More inside"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "More inside"
+    },
+    {
+      "path": "labels.pageStatus",
+      "group": "labelsNavigation",
+      "label": "Page status",
+      "description": "Current page and total pages in feed pagination.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Page {page} of {pages}"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "page",
+        "pages"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Page {page} of {pages}"
+    },
+    {
+      "path": "labels.postRange",
+      "group": "labelsNavigation",
+      "label": "Post range",
+      "description": "Displayed feed-item range and total; a thread counts as one item.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "{start}-{end} of {total}"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "start",
+        "end",
+        "total"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "{start}-{end} of {total}"
+    },
+    {
+      "path": "labels.postCountOne",
+      "group": "labelsNavigation",
+      "label": "Filtered post count (one)",
+      "description": "Active emoji-filter count for the one plural category.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "{count} post"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "{count} post",
+      "plural": {
+        "family": "postCount",
+        "category": "one"
+      }
+    },
+    {
+      "path": "labels.postCountOther",
+      "group": "labelsNavigation",
+      "label": "Filtered post count (other)",
+      "description": "Active emoji-filter count for the other plural category and missing categories.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "{count} posts"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "{count} posts",
+      "plural": {
+        "family": "postCount",
+        "category": "other"
+      }
+    },
+    {
+      "path": "labels.today",
+      "group": "labelsMedia",
+      "label": "Today",
+      "description": "Today date caption, also used on missing/empty/error cards.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "today"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "today"
+    },
+    {
+      "path": "labels.daysAgoOne",
+      "group": "labelsMedia",
+      "label": "Days ago (one)",
+      "description": "Recent date caption for the one plural category.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "{count} day ago"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "{count} day ago",
+      "plural": {
+        "family": "daysAgo",
+        "category": "one"
+      }
+    },
+    {
+      "path": "labels.daysAgoOther",
+      "group": "labelsMedia",
+      "label": "Days ago (other)",
+      "description": "Recent date caption for the other plural category and missing categories.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "{count} days ago"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "{count} days ago",
+      "plural": {
+        "family": "daysAgo",
+        "category": "other"
+      }
+    },
+    {
+      "path": "labels.code",
+      "group": "labelsMedia",
+      "label": "Code heading",
+      "description": "Generic code-block heading when neither a block label nor language supplies one.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Code"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Code"
+    },
+    {
+      "path": "labels.video",
+      "group": "labelsMedia",
+      "label": "Video link",
+      "description": "Fallback video link text, including generated feeds.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Video"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Video"
+    },
+    {
+      "path": "labels.videoPreview",
+      "group": "labelsMedia",
+      "label": "Video preview",
+      "description": "Fallback preview description when a video has no alternative text.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Video preview"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Video preview"
+    },
+    {
+      "path": "labels.playVideo",
+      "group": "labelsMedia",
+      "label": "Play video",
+      "description": "Accessible name for the video-play preview control.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Play video"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Play video"
+    },
+    {
+      "path": "labels.galleryCount",
+      "group": "labelsMedia",
+      "label": "Gallery extra-image count",
+      "description": "Visible +N overlay when a gallery has additional images.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "+{count}"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "+{count}"
+    },
+    {
+      "path": "labels.moreImagesOne",
+      "group": "labelsMedia",
+      "label": "More images (one)",
+      "description": "Accessible description of the gallery overlay for the one plural category.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "{count} more image"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "{count} more image",
+      "plural": {
+        "family": "moreImages",
+        "category": "one"
+      }
+    },
+    {
+      "path": "labels.moreImagesOther",
+      "group": "labelsMedia",
+      "label": "More images (other)",
+      "description": "Accessible description of the gallery overlay for the other plural category and missing categories.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "{count} more images"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "{count} more images",
+      "plural": {
+        "family": "moreImages",
+        "category": "other"
+      }
+    },
+    {
+      "path": "labels.profileRegion",
+      "group": "labelsAccessibility",
+      "label": "Profile region",
+      "description": "Accessible name of the existing profile mount.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Profile"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Profile"
+    },
+    {
+      "path": "labels.postsRegion",
+      "group": "labelsAccessibility",
+      "label": "Posts region",
+      "description": "Accessible name of the existing posts mount.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Posts"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Posts"
+    },
+    {
+      "path": "labels.profileDetails",
+      "group": "labelsAccessibility",
+      "label": "Profile details",
+      "description": "Accessible name for the profile links and location group.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Profile details"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Profile details"
+    },
+    {
+      "path": "labels.feedsNavigation",
+      "group": "labelsAccessibility",
+      "label": "Feed links",
+      "description": "Accessible name of the footer feed-links navigation.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Feeds"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Feeds"
+    },
+    {
+      "path": "labels.postNavigation",
+      "group": "labelsAccessibility",
+      "label": "Post navigation",
+      "description": "Accessible name of the individual-post navigation.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Post navigation"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Post navigation"
+    },
+    {
+      "path": "labels.feedFilter",
+      "group": "labelsAccessibility",
+      "label": "Feed filter",
+      "description": "Accessible name of the active emoji-filter navigation.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Feed filter"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Feed filter"
+    },
+    {
+      "path": "labels.feedPagination",
+      "group": "labelsAccessibility",
+      "label": "Feed pagination",
+      "description": "Accessible name of feed-page navigation.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Feed pagination"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Feed pagination"
+    },
+    {
+      "path": "labels.openPost",
+      "group": "labelsAccessibility",
+      "label": "Open post",
+      "description": "Accessible name of a post card link; author is the resolved profile handle, then name.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Open post by {author}"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "author"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Open post by {author}"
+    },
+    {
+      "path": "labels.openThread",
+      "group": "labelsAccessibility",
+      "label": "Open thread",
+      "description": "Accessible name of a thread card link; author is the resolved profile handle, then name.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Open thread by {author}"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "author"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Open thread by {author}"
+    },
+    {
+      "path": "labels.openThreadReply",
+      "group": "labelsAccessibility",
+      "label": "Open follow-up",
+      "description": "Accessible name of a follow-up card link; author is the resolved profile handle, then name.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Open thread reply by {author}"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "author"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Open thread reply by {author}"
+    },
+    {
+      "path": "labels.filterPosts",
+      "group": "labelsAccessibility",
+      "label": "Filter posts",
+      "description": "Accessible name of the emoji-filter button; icon is the emoji or the thisIcon fallback.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Filter posts by {icon}"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "icon"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Filter posts by {icon}"
+    },
+    {
+      "path": "labels.clearFilter",
+      "group": "labelsAccessibility",
+      "label": "Clear emoji filter",
+      "description": "Accessible name of the clear-filter link; icon is the emoji or the icon fallback.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Clear {icon} filter"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "icon"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Clear {icon} filter"
+    },
+    {
+      "path": "labels.icon",
+      "group": "labelsAccessibility",
+      "label": "Icon fallback for clearing filters",
+      "description": "Fallback word in Clear icon filter when a hexadecimal icon code cannot label itself.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "icon"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "icon"
+    },
+    {
+      "path": "labels.thisIcon",
+      "group": "labelsAccessibility",
+      "label": "Icon fallback for filtering",
+      "description": "Fallback phrase in Filter posts by this icon when a hexadecimal icon code cannot label itself.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "this icon"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "this icon"
+    },
+    {
+      "path": "labels.photoPost",
+      "group": "labelsFeeds",
+      "label": "Photo summary",
+      "description": "Generated-feed summary when a photo post has no text summary.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Photo post"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Photo post"
+    },
+    {
+      "path": "labels.videoPost",
+      "group": "labelsFeeds",
+      "label": "Video summary",
+      "description": "Generated-feed summary when a video post has no text summary.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Video post"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Video post"
+    },
+    {
+      "path": "labels.postBy",
+      "group": "labelsFeeds",
+      "label": "Post author summary",
+      "description": "Generated-feed fallback summary; author uses resolved name, then handle, then Your name here.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Post by {author}"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "author"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Post by {author}"
+    },
+    {
+      "path": "labels.rssTitle",
+      "group": "labelsFeeds",
+      "label": "RSS discovery title",
+      "description": "Managed HTML RSS-link title; title uses the resolved site title, then Your site name.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "{title} RSS"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "title"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "{title} RSS"
+    },
+    {
+      "path": "labels.jsonFeedTitle",
+      "group": "labelsFeeds",
+      "label": "JSON Feed discovery title",
+      "description": "Managed HTML JSON Feed-link title; title uses the resolved site title, then Your site name.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "{title} JSON Feed"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "title"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "{title} JSON Feed"
+    },
+    {
+      "path": "labels.postCountZero",
+      "group": "labelsNavigation",
+      "label": "Filtered post count (zero)",
+      "description": "Optional zero plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.postCountOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "postCount",
+        "category": "zero"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.postCountTwo",
+      "group": "labelsNavigation",
+      "label": "Filtered post count (two)",
+      "description": "Optional two plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.postCountOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "postCount",
+        "category": "two"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.postCountFew",
+      "group": "labelsNavigation",
+      "label": "Filtered post count (few)",
+      "description": "Optional few plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.postCountOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "postCount",
+        "category": "few"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.postCountMany",
+      "group": "labelsNavigation",
+      "label": "Filtered post count (many)",
+      "description": "Optional many plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.postCountOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "postCount",
+        "category": "many"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.daysAgoZero",
+      "group": "labelsMedia",
+      "label": "Days ago (zero)",
+      "description": "Optional zero plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.daysAgoOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "daysAgo",
+        "category": "zero"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.daysAgoTwo",
+      "group": "labelsMedia",
+      "label": "Days ago (two)",
+      "description": "Optional two plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.daysAgoOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "daysAgo",
+        "category": "two"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.daysAgoFew",
+      "group": "labelsMedia",
+      "label": "Days ago (few)",
+      "description": "Optional few plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.daysAgoOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "daysAgo",
+        "category": "few"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.daysAgoMany",
+      "group": "labelsMedia",
+      "label": "Days ago (many)",
+      "description": "Optional many plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.daysAgoOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "daysAgo",
+        "category": "many"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.moreImagesZero",
+      "group": "labelsMedia",
+      "label": "More images (zero)",
+      "description": "Optional zero plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.moreImagesOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "moreImages",
+        "category": "zero"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.moreImagesTwo",
+      "group": "labelsMedia",
+      "label": "More images (two)",
+      "description": "Optional two plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.moreImagesOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "moreImages",
+        "category": "two"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.moreImagesFew",
+      "group": "labelsMedia",
+      "label": "More images (few)",
+      "description": "Optional few plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.moreImagesOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "moreImages",
+        "category": "few"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    },
+    {
+      "path": "labels.moreImagesMany",
+      "group": "labelsMedia",
+      "label": "More images (many)",
+      "description": "Optional many plural-category wording, selected using the site's language. Omit to use the other phrase.",
+      "type": "string",
+      "format": "label-template",
+      "level": "advanced",
+      "default": {
+        "kind": "plural",
+        "source": "labels.moreImagesOther"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "count"
+      ],
+      "plural": {
+        "family": "moreImages",
+        "category": "many"
+      },
+      "help": "labels.md",
+      "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    }
+  ]
+}

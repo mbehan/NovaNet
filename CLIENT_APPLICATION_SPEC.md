@@ -1,8 +1,8 @@
-# NovaNet 0.6.0 Client Application Specification
+# NovaNet 0.7.0 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.6.0`, for NovaNet `v0.6.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.7.0`, for NovaNet `v0.7.0` (in preparation). The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -33,7 +33,7 @@ The product repository's `site/` folder is the complete deployable website. The 
 
 A website created from the template or copied from a release includes a working shell, initial config, empty posts and feeds, personal profile/favicon placeholders, shared code, icons, and `VERSION`. Copying the complete `site/` folder is supported without Git history or path rewriting. Repositories created from the template need no additional starter-copy operation. Clients MUST preserve existing files and apply personal settings to the selected website, preparing managed metadata and feeds for its public URL before treating setup as complete. They MUST NOT overwrite files with examples just because posts are empty or the URL is still a placeholder. Importing demo posts is an explicit optional operation.
 
-Upstream keeps the initial personal files fixed after release so shared updates remain separate from ordinary posting or configuration. Examples evolve in `demo/`, which is outside the published website. Clients MUST NOT edit demo files unless that directory was explicitly selected as the example being edited. New personal assets SHOULD use `assets/site/`; existing valid paths outside shared assets remain supported. Clients MUST NOT overwrite `assets/openmoji/` during ordinary post/config edits.
+Upstream normally keeps the initial personal files fixed after release so shared updates remain separate from ordinary posting or configuration. The 0.7.0 starter deliberately adds all fixed base labels for new-site discoverability; existing sites MUST retain their own config and need not add the defaults. Examples evolve in `demo/`, which is outside the published website. Clients MUST NOT edit demo files unless that directory was explicitly selected as the example being edited. New personal assets SHOULD use `assets/site/`; existing valid paths outside shared assets remain supported. Clients MUST NOT overwrite `assets/openmoji/` during ordinary post/config edits.
 
 The standard user setup is to choose **Use this template → Create a new repository** on `novanet-template` on GitHub, then open that website in a client. The new repository is independent of the template's history and uses the [copy-based update process](UPDATING.md#updating-a-template-created-or-copied-website), without a Sync fork relationship. Forking or cloning the main product repository is an advanced/developer option. New-site creation is optional; clients can conform to this specification by working with existing sites only. Clients that offer new-site creation MAY create an independent repository from `novanet-template` and select its repository root, or bundle a copy of a supported NovaNet release's `site/` folder. Neither approach is required. Template generation uses the template's current default-branch files; clients SHOULD read the generated `VERSION` and check compatibility rather than assume a requested tag was selected. Template releases use the same version and tag as their source product release, starting at `v0.4.2`.
 
@@ -266,7 +266,11 @@ Clients MUST edit the site's real `config.json`, preserving unknown settings and
 
 The browser recursively merges missing object keys with defaults in `script.js`; supplied arrays replace the entire default array. Clients MUST retain profile-link and post-colour order. A reset control MUST distinguish removing an override from assigning an empty value. Defaults can change with NovaNet updates, so clients SHOULD preview resets against the site's own renderer.
 
-Generated metadata and feeds use the saved config and the fallbacks in section 9, not the browser's merged defaults. Clients MUST NOT assume that filling a setting in a runtime preview updates the saved page header or feeds. Clients MUST update those static files themselves before treating a config change as complete.
+**0.7.0 configuration reference:** [Configuration Reference For Clients](docs/configuration-reference.md) defines the machine-readable [configuration-reference.json](docs/configuration-reference.json), published as product documentation at each release tag, outside the website. It supplies suggested editor labels, affected elements, types, fixed defaults, automatic relationships, starter choices, placeholders and primary/advanced grouping. Sites MUST NOT be required to contain or host a copy. Clients supporting config editing MUST use the site's `VERSION` to select matching supported rules and validate the reference's `formatVersion` and `novaNetVersion` when consuming it. Clients MAY bundle references for offline use or fetch/cache the exact tagged file; they MAY implement equivalent verified rules themselves. They MUST NOT use a newer release or the moving product `main` as a fallback for an unsupported site. Missing versions, references or unsupported formats MUST produce a useful limitation rather than guessed defaults or rewritten data.
+
+Editors MUST show the effective omitted-key value or automatic relationship and explain where a setting is used, even when no key is saved. An unset setting without a renderer default MUST have a meaningful unset/required state. Editors MUST distinguish saved explicit values from defaults, including explicit values equal to a current default. Opening, previewing, cancelling or saving unrelated edits MUST NOT materialise missing settings. Reset removes the selected key only. Automatic CSS relationships MAY be displayed symbolically; a fixed pixel value is not always available. The full primary/advanced text-size requirements below still apply.
+
+In 0.7.0, fixed omitted-key defaults match the shipped starter values, including profile placeholders, assets, fonts and the complete post palette. `starterValue` identifies an explicit starter choice; `default` defines omission, including automatic rules for settings the starter leaves absent. Generated metadata and feeds resolve missing output settings to those same fixed defaults, preserving explicit empty values and applying the context rules in section 9. Clients MUST NOT assume that runtime preview updates the saved page header or feeds. They MUST update those static files themselves before treating a config change as complete. The placeholder public URL is not an owner's real address; clients MUST require the intended public URL before completing setup/output preparation.
 
 Configuration changes are site-wide. Clients MUST preview the changes where practical and explain effects such as changing identity on existing posts, changing feed URLs, or disabling emoji artwork. Saving appearance changes MUST NOT modify post content or per-post options.
 
@@ -289,7 +293,7 @@ Configuration changes are site-wide. Clients MUST preview the changes where prac
 | `assets.appleTouchIcon` | Site-relative touch-icon image path or absolute HTTP/HTTPS URL. |
 | `assets.shortcutIcon` | Site-relative shortcut-icon path or absolute HTTP/HTTPS URL, usually an ICO file. |
 
-Clients MUST explain name versus handle and allow using either identity. A name-only configuration MUST explicitly save `profile.handle: ""`: simply removing the key currently restores the browser's `@you` fallback. There is no `kicker` field in the current profile contract.
+Clients MUST explain name versus handle and allow using either identity. An omitted or explicitly empty `profile.handle` uses the resolved name in 0.7.0; it no longer restores `@you`. There is no `kicker` field in the current profile contract.
 
 Profile links MUST be editable, reorderable, and removable without affecting unrelated links. Clients SHOULD allow importing/replacing the profile photo and preparing the favicon variants externally. New assets follow section 7. Empty favicon paths mean no configured icon; generated favicon links do not use the browser's profile-photo fallback.
 
@@ -323,7 +327,9 @@ Clients MUST support editing the following current theme groups. They SHOULD off
 | `theme.shadows` | `surface`, `post`, `postHover`, `content`. Values are CSS box-shadow strings, including multi-shadow values and `none`. |
 | `theme.fontSizes` | Eleven primary CSS font-size strings: `defaultText`, `defaultTextMobile`, `profileHeading`, `profileHeadingMobile`, `profileBio`, `postText`, `postBody`, `supportingText`, `code`, `postEmoji`, `postEmojiMobile`. Optional `overrides` is an object of advanced CSS size strings. [Text Sizes](docs/text-sizes.md) defines every key, default, label, relationship and migration. |
 | `theme.radii` | `card`, `profilePhoto`, `emoji`, `media`, `linkPreview`, `linkPreviewImage`, `control`. Values are CSS border-radius strings; `"0"` gives square corners. |
-| `theme.postBackgrounds` | Ordered array of non-empty CSS colour strings. One colour gives a uniform card background. A missing, empty or unusable array uses the renderer's default single background, currently `#f8d66d`. The first active palette entry also backs missing, empty-filter and load-error cards. |
+| `theme.postBackgrounds` | Ordered array of non-empty CSS colour strings. One colour gives a uniform card background. A missing, empty or unusable array uses the complete starter palette documented in the configuration reference. The first active palette entry also backs missing, empty-filter and load-error cards. |
+
+Clients SHOULD refer to the `control` role as **Buttons and badges** in editor UIs, including the `controlBackground` and `controlHoverBackground` colours and `theme.radii.control` corner rounding. Keep the saved configuration keys unchanged.
 
 `pageText` is used on `pageBackground`, `surfaceBackground` and both control backgrounds. `postText` is used on every `postBackgrounds` entry and the tints derived from `postSurfaceBackground`. `inverseText` is used on `inverseBackground` for inline/block code and on its media-overlay tint. Clients MUST present these relationships together and preview contrast for every relevant background; equal starter values do not make `pageText` and `inverseText` interchangeable.
 
@@ -393,17 +399,17 @@ Optional changes to NovaNet's example HTML need not be adopted. Required shell-c
 
 | Managed element | Value from saved production config |
 | --- | --- |
-| `<html lang>` | `site.language`, falling back to `en`. Preserve other attributes. |
-| `<title>` | `site.title`, falling back to `Personal Website`. |
-| `<meta name="description">` | `site.description`, falling back to an empty string. |
+| `<html lang>` | `site.language`, falling back to `en-IE`. Preserve other attributes. |
+| `<title>` | `site.title`, falling back to `Your site name`. |
+| `<meta name="description">` | `site.description`; omitted uses `Your home on the internet.`, explicitly empty remains empty. |
 | `<meta name="theme-color">` | `theme.colors.pageBackground`, otherwise `#292a2b`. |
 | RSS alternate-link title | `labels.rssTitle`, substituting `{title}` with the resolved site title; default `{title} RSS`. Keep its feed path. |
 | JSON Feed alternate-link title | `labels.jsonFeedTitle`, substituting `{title}` with the resolved site title; default `{title} JSON Feed`. Keep its feed path. |
-| `<link data-config-font>` stylesheet href | `theme.fontStylesheet`, or `data:text/css,` when empty or absent. |
-| `<link data-config-favicon="favicon32">` href | `assets.favicon32`, or an empty string. |
-| `<link data-config-favicon="favicon16">` href | `assets.favicon16`, or an empty string. |
-| `<link data-config-favicon="appleTouchIcon">` href | `assets.appleTouchIcon`, or an empty string. |
-| `<link data-config-favicon="shortcutIcon">` href | `assets.shortcutIcon`, or an empty string. |
+| `<link data-config-font>` stylesheet href | Resolved `theme.fontStylesheet`, using the starter stylesheet when omitted; `data:text/css,` when explicitly empty. |
+| `<link data-config-favicon="favicon32">` href | Resolved `assets.favicon32`, using the starter path when omitted; an empty string when explicitly empty. |
+| `<link data-config-favicon="favicon16">` href | Resolved `assets.favicon16`, with the same omitted/empty rule. |
+| `<link data-config-favicon="appleTouchIcon">` href | Resolved `assets.appleTouchIcon`, with the same omitted/empty rule. |
+| `<link data-config-favicon="shortcutIcon">` href | Resolved `assets.shortcutIcon`, with the same omitted/empty rule. |
 
 Clients MUST escape generated text and attribute values for their HTML context. Runtime JSON configuration still controls the profile, theme values, and feature flags; it does not replace these required static head updates.
 
@@ -411,15 +417,15 @@ Clients MUST escape generated text and attribute values for their HTML context. 
 
 Clients MUST generate feeds from the complete resulting `posts.json` array, in source order, without website pagination, filtering, or pin promotion. Every post, including every thread member, remains a separate entry. No titles are invented for entries. A valid empty array produces valid empty feeds.
 
-Shared metadata comes from the saved production config:
+Shared metadata comes from production config after resolving omitted fixed settings against the starter defaults. Explicit empty values remain empty before applying the following context rules:
 
 | Value | Rule |
 | --- | --- |
-| Site title | `site.title`, otherwise `Personal Website`. |
-| Author name | `profile.name`, then `profile.handle`, then `Author`. |
+| Site title | Resolved `site.title`, otherwise `Your site name`. |
+| Author name | Resolved `profile.name`, then resolved `profile.handle`, then `Your name here`. |
 | Base URL | `site.url` with trailing slashes removed; MUST be the intended valid public HTTP/HTTPS URL, including any subpath. |
-| Feed description | `site.description`, then `profile.bio`, then an empty string. |
-| Language | `site.language`, otherwise `en`. |
+| Feed description | Resolved `site.description`, then resolved `profile.bio`, then an empty string. |
+| Language | Resolved `site.language`, otherwise `en-IE`. |
 | Related-post label | `labels.thread`, otherwise `Thread`. |
 
 Each entry URL is `{base URL}/index.html?post={encoded ID}`. To retain existing entry IDs, clients MUST encode the ID using UTF-8 form query encoding: ASCII letters, digits, `-`, `.`, `_`, and `~` remain literal; spaces become `+`; other bytes use uppercase `%HH` escapes. Use the same URL as the entry's stable identifier. Local media paths and leading-slash inline Markdown links in feed content resolve against the base URL with a trailing slash, including its configured site subpath. Absolute HTTP/HTTPS media URLs remain absolute. `mailto:` and fragment inline links retain their destinations. Clients MUST NOT rewrite these canonical links to the local preview address.
@@ -588,6 +594,7 @@ These are requirements to test when implementing a client. They are not an exist
 | Config effects | Site identity, profile links, assets, all feature flags, CSS strings, labels, mobile layouts, and OpenMoji attribution match the site's renderer. Fonts/favicons/head metadata update before the operation is complete. |
 | Theme colours and migration | Every colour/shadow role changes its intended surfaces in dark and light previews, including all nine token classes and error/empty states. A 0.4.x upgrade preserves palette order and unrelated fields, reviews differing merged values, moves shadow keys, and prepares the new theme metadata. Unsupported theme models are preserved or editing is blocked. |
 | Configuration preview | If supported, proposed settings render without changing saved site files; cancellation leaves them intact, and applying settings completes the normal config-save contract. |
+| Configuration defaults | Partial configs show meaningful editor labels, affected elements and effective defaults/automatic relationships using rules for the site's exact supported version. Fixed fallbacks match the starter. Unset values and explicit overrides remain distinct. Unsupported versions or references never cause guessed defaults, data loss or materialisation of absent settings. No site-hosted reference is required. |
 | File changes | Two editors changing different posts/settings can preserve both changes. Overlapping edits, deletion conflicts, reorder conflicts, and changed thread graphs are detected before replacing files. Derived output uses the final resolved data. |
 | Generated feeds | Both formats match section 9 for metadata, entry IDs, dates, summaries, block content, escaping, tokens, related links, and valid empty feeds. Editing config or deleting posts updates all affected output. |
 | Managed HTML | Every config-managed head value updates correctly, including fonts and favicons. Unrelated markup and attributes survive. Missing managed targets produce an error or an explicit repair choice. |

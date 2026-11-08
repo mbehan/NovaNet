@@ -82,7 +82,9 @@ This is a config-contract change. Clients must support the new model before edit
 
 Where merged values differ, clients must show the effect or request an explicit choice; they must not silently discard a distinct owner value. Remove migrated old keys only as part of an explicit, completed version upgrade. Ordinary post/config saves are not permission to upgrade a site's implementation or rewrite its theme model. A client that cannot interpret the installed model must preserve it or refuse the unsupported edit.
 
-Missing keys use the renderer defaults. Missing, empty or unusable `postBackgrounds` resets to the default single yellow background; authors who want a different fallback set a non-empty palette. There is no per-post saved colour. Session colours and colour hints in detail URLs are accepted only from the active palette, so older cached colours cannot override a new theme.
+Missing keys use the renderer defaults. Missing, empty or unusable `postBackgrounds` resets to the complete ten-colour starter palette in 0.7.0; see the [partial-config upgrade notes](configuration-reference.md#upgrading-from-060). A saved one-colour palette stays uniform. An owner who wants a different fallback sets a non-empty palette. There is no per-post saved colour. Session colours and colour hints in detail URLs are accepted only from the active palette, so older cached colours cannot override a new theme.
+
+Previously, the fallback was a single yellow background.
 
 After migration, refresh managed metadata with a conforming client or the matching release's `scripts/update-site.py --site-dir /path/to/website`. The browser theme colour now uses `pageBackground`, falling back to `#292a2b` when omitted. No new HTML mounts or structural edits are required. Feed markup does not embed theme colours and needs no regeneration for this change alone. When using the helper, review its complete output as usual.
 
