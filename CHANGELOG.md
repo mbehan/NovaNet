@@ -2,13 +2,13 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
-## 0.8.0 — In preparation
+## 0.8.0 — 15 November 2026
 
 - Add optional plain-text `caption` strings to image and video blocks. Existing uncaptained posts retain their markup and appearance. A feed post containing exactly one image or video shows its caption as an overlay; galleries and mixed-content feed previews omit captions. Detail views show captions beneath each media item.
 - Reuse semantic post/inverse colours and supporting text, with optional advanced `theme.fontSizes.overrides.mediaCaption` (90% of supporting text). No starter-config changes are required.
 - Require clients that create or edit image/video blocks to support caption editing and preservation separately from alternative text. Generated RSS and JSON Feed HTML includes captions with semantic figures, escaped text and line breaks.
 
-**Migration:** No HTML changes, post-data migration or config changes are required. Captions are opt-in. When adding, changing or removing captions, regenerate both feeds with a conforming client or the matching helper. Sites with no captions need no feed regeneration for this feature. Upgrade clients before authoring captions; preserve unknown fields when using older clients. The template export and matching tags remain pending release completion.
+**Migration:** No HTML changes, post-data migration or config changes are required. Captions are opt-in. When adding, changing or removing captions, regenerate both feeds with a conforming client or the matching helper. Sites with no captions need no feed regeneration for this feature. Upgrade clients before authoring captions; preserve unknown fields when using older clients.
 
 ## 0.7.0 — 8 November 2026
 
