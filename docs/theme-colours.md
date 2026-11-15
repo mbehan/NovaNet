@@ -26,7 +26,7 @@ These shared design rules avoid separate config fields for every faint line or l
 | --- | --- |
 | Secondary page text | `pageText` at 68% opacity |
 | Page/panel/control borders | `pageText` at 14% opacity |
-| Dates, quotes, pinned labels, read-more and link-preview secondary text | `postText` at 72% opacity |
+| Dates, quotes, pinned labels, read-more, detail media captions and link-preview secondary text | `postText` at 72% opacity |
 | Follow-up/link-preview borders | `postText` at 16% opacity |
 | Emoji, pinned and link-preview backgrounds | `postSurfaceBackground` at 38% opacity |
 | Hovered/focused emoji background | `postSurfaceBackground` at 58% opacity |

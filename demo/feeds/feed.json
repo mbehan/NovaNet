@@ -21,8 +21,34 @@
           "url": "https://example.com/demo"
         }
       ],
-      "content_html": "<article>\n  <p>Beach shots from the weekend</p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-1.jpeg\" alt=\"A cormorant drying its wings on the rocks\"></p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-2.jpeg\" alt=\"Seagulls and a cormorant hanging out\"></p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-3.jpeg\" alt=\"Seagulls swimming in the evening sun\"></p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-4.jpeg\" alt=\"Seaweed covered rocks at low tide\"></p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-5.jpeg\" alt=\"An island in the distance\"></p>\n</article>",
+      "content_html": "<article>\n  <p>Beach shots from the weekend</p>\n  <figure><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-1.jpeg\" alt=\"A cormorant drying its wings on the rocks\"><figcaption>A moment by the water</figcaption></figure>\n  <figure><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-2.jpeg\" alt=\"Seagulls and a cormorant hanging out\"><figcaption>A moment by the water</figcaption></figure>\n  <figure><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-3.jpeg\" alt=\"Seagulls swimming in the evening sun\"><figcaption>A moment by the water</figcaption></figure>\n  <figure><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-4.jpeg\" alt=\"Seaweed covered rocks at low tide\"><figcaption>A moment by the water</figcaption></figure>\n  <figure><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-5.jpeg\" alt=\"An island in the distance\"><figcaption>A moment by the water</figcaption></figure>\n</article>",
       "summary": "Beach shots from the weekend",
+      "date_published": "2026-05-07T12:00:00Z"
+    },
+    {
+      "id": "https://example.com/demo/index.html?post=demo-captioned-photo",
+      "url": "https://example.com/demo/index.html?post=demo-captioned-photo",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <figure><img src=\"https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-1.jpeg\" alt=\"A cormorant drying its wings on the rocks\"><figcaption>A moment by the water</figcaption></figure>\n</article>",
+      "summary": "A cormorant drying its wings on the rocks",
+      "date_published": "2026-05-07T12:00:00Z"
+    },
+    {
+      "id": "https://example.com/demo/index.html?post=demo-captioned-video",
+      "url": "https://example.com/demo/index.html?post=demo-captioned-video",
+      "authors": [
+        {
+          "name": "Michael",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "content_html": "<article>\n  <figure><a href=\"https://example.com/demo/assets/site/posts/IMG_7596.MOV\">Big waves rolling past a harbour wall</a><figcaption>A few seconds of calm</figcaption></figure>\n</article>",
+      "summary": "Big waves rolling past a harbour wall",
       "date_published": "2026-05-07T12:00:00Z"
     },
     {
@@ -60,7 +86,7 @@
           "url": "https://example.com/demo"
         }
       ],
-      "content_html": "<article>\n  <p>A GIF gets the same treatment as a simple photo post</p>\n  <p><img src=\"https://example.com/demo/assets/site/posts/chief-wiggum-invisible-typewriter.gif\" alt=\"Chief Wiggum typing it up on his invisible typewriter\"></p>\n</article>",
+      "content_html": "<article>\n  <p>A GIF gets the same treatment as a simple photo post</p>\n  <figure><img src=\"https://example.com/demo/assets/site/posts/chief-wiggum-invisible-typewriter.gif\" alt=\"Chief Wiggum typing it up on his invisible typewriter\"><figcaption>A little motion for the day</figcaption></figure>\n</article>",
       "summary": "A GIF gets the same treatment as a simple photo post",
       "date_published": "2026-04-12T12:00:00Z"
     },
@@ -125,7 +151,7 @@
           "url": "https://example.com/demo"
         }
       ],
-      "content_html": "<article>\n  <p>A video post, it plays from the detail page.</p>\n  <p><a href=\"https://example.com/demo/assets/site/posts/IMG_7596.MOV\">Big waves rolling past a harbour wall</a></p>\n</article>",
+      "content_html": "<article>\n  <p>A video post, it plays from the detail page.</p>\n  <figure><a href=\"https://example.com/demo/assets/site/posts/IMG_7596.MOV\">Big waves rolling past a harbour wall</a><figcaption>A few seconds of calm</figcaption></figure>\n</article>",
       "summary": "A video post, it plays from the detail page.",
       "date_published": "2026-01-23T12:00:00Z"
     }
