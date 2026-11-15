@@ -101,7 +101,7 @@ for (const [key, value] of Object.entries(helper.labels)) assert.equal(value, st
 
 const variableMap = new Map([...script.matchAll(/"(--font-size-[^"]+)": (fontSizes|overrides)\.([A-Za-z]+)/g)]
   .map(([, variable, section, key]) => [`theme.fontSizes.${section === 'overrides' ? 'overrides.' : ''}${key}`, variable]));
-assert.equal(variableMap.size, 31, 'Expected eleven primary and twenty advanced text sizes');
+assert.equal(variableMap.size, 32, 'Expected eleven primary and twenty-one advanced text sizes');
 const cssDefaults = new Map([...css.slice(0, css.indexOf('\n}\n')).matchAll(/(--[\w-]+): (.+);/g)].map(([, key, value]) => [key, value]));
 for (const [, variable, section, key] of script.matchAll(/"(--[^"\s]+)": (colors|shadows|radii|theme)\.([A-Za-z]+)/g)) {
   const dotted = section === 'theme' ? `theme.${key}` : `theme.${section}.${key}`;
@@ -141,4 +141,4 @@ const supported = new Set([...flatten(defaults), ...extraPaths, ...variableMap.k
   ...['postCount', 'daysAgo', 'moreImages'].flatMap(family => ['Zero', 'Two', 'Few', 'Many'].map(category => `labels.${family}${category}`))]);
 assert.deepEqual([...entries.keys()].sort(), [...supported].sort(), 'Reference contains unsupported settings');
 assert.equal(get(starter, 'theme.fontSizes.overrides'), undefined);
-console.log(`Configuration reference ${reference.novaNetVersion}: ${entries.size} settings, 31 text sizes and 48 base labels agree with the renderer, CSS, starter and output helper.`);
+console.log(`Configuration reference ${reference.novaNetVersion}: ${entries.size} settings, ${variableMap.size} text sizes and 48 base labels agree with the renderer, CSS, starter and output helper.`);

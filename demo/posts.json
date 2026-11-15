@@ -11,27 +11,59 @@
       {
         "type": "image",
         "src": "assets/site/posts/20260507181403052-20260507181403052-1.jpeg",
-        "alt": "A cormorant drying its wings on the rocks"
+        "alt": "A cormorant drying its wings on the rocks",
+        "caption": "A moment by the water"
       },
       {
         "type": "image",
         "src": "assets/site/posts/20260507181403052-20260507181403052-2.jpeg",
-        "alt": "Seagulls and a cormorant hanging out"
+        "alt": "Seagulls and a cormorant hanging out",
+        "caption": "A moment by the water"
       },
       {
         "type": "image",
         "src": "assets/site/posts/20260507181403052-20260507181403052-3.jpeg",
-        "alt": "Seagulls swimming in the evening sun"
+        "alt": "Seagulls swimming in the evening sun",
+        "caption": "A moment by the water"
       },
       {
         "type": "image",
         "src": "assets/site/posts/20260507181403052-20260507181403052-4.jpeg",
-        "alt": "Seaweed covered rocks at low tide"
+        "alt": "Seaweed covered rocks at low tide",
+        "caption": "A moment by the water"
       },
       {
         "type": "image",
         "src": "assets/site/posts/20260507181403052-20260507181403052-5.jpeg",
-        "alt": "An island in the distance"
+        "alt": "An island in the distance",
+        "caption": "A moment by the water"
+      }
+    ]
+  },
+  {
+    "id": "demo-captioned-photo",
+    "emoji": "📷",
+    "date": "2026-05-07",
+    "content": [
+      {
+        "type": "image",
+        "src": "assets/site/posts/20260507181403052-20260507181403052-1.jpeg",
+        "alt": "A cormorant drying its wings on the rocks",
+        "caption": "A moment by the water"
+      }
+    ]
+  },
+  {
+    "id": "demo-captioned-video",
+    "emoji": "🎬",
+    "date": "2026-05-07",
+    "content": [
+      {
+        "type": "video",
+        "src": "assets/site/posts/IMG_7596.MOV",
+        "poster": "assets/site/posts/video-posters/img-7596.jpg",
+        "alt": "Big waves rolling past a harbour wall",
+        "caption": "A few seconds of calm"
       }
     ]
   },
@@ -78,7 +110,8 @@
       {
         "type": "image",
         "src": "assets/site/posts/chief-wiggum-invisible-typewriter.gif",
-        "alt": "Chief Wiggum typing it up on his invisible typewriter"
+        "alt": "Chief Wiggum typing it up on his invisible typewriter",
+        "caption": "A little motion for the day"
       }
     ]
   },
@@ -241,7 +274,8 @@
         "type": "video",
         "src": "assets/site/posts/IMG_7596.MOV",
         "poster": "assets/site/posts/video-posters/img-7596.jpg",
-        "alt": "Big waves rolling past a harbour wall"
+        "alt": "Big waves rolling past a harbour wall",
+        "caption": "A few seconds of calm"
       }
     ]
   }

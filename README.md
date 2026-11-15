@@ -53,6 +53,8 @@ Want to go further? Your `site/index.html` is yours to tweak. Keep its `#profile
 
 Write, add photos or other media, and continue a thought in a thread — that's the experience we're building for the iOS app. It will handle post data, media preparation, link previews, code highlighting, page metadata, and feeds.
 
+Photos and videos can have an optional plain-text `caption`, for example `{"type": "image", "src": "assets/site/photo.jpg", "alt": "A coastal path", "caption": "The walk home"}`. Single-media posts show captions over their feed previews; post details show captions beneath each photo or video. Captions stay separate from alternative text.
+
 Prefer working with files yourself? You can [hand-edit posts and generate feeds with the included script](MANUAL_EDITING.md). Text supports `*emphasis*`, `[plain-label links](https://example.com)`, and single-backtick inline code, all within one line. Building another posting tool? The [client specification](CLIENT_APPLICATION_SPEC.md) defines the file contracts.
 
 ## Taking Updates
@@ -63,7 +65,7 @@ Read [CHANGELOG.md](CHANGELOG.md) for changes since your folder's `VERSION`. Rep
 
 ## Versioning
 
-The current release is **0.7.0**, tagged as `v0.7.0`. [site/VERSION](site/VERSION) identifies the implementation; the client specification and configuration reference share that version, and release tags preserve them together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
+The current release is **0.8.0**, tagged as `v0.8.0`. [site/VERSION](site/VERSION) identifies the implementation; the client specification and configuration reference share that version, and release tags preserve them together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
 
 Before `1.0.0`, patches are compatible fixes and documentation changes; minor releases add features and may break contracts. After `1.0.0`, breaking changes require a major release. [CHANGELOG.md](CHANGELOG.md) records required changes, and released tags stay fixed. Publication consists of pushing and verifying both repositories’ release branches and annotated tags; GitHub release pages are optional. Keep `site/VERSION` unchanged when posting or editing your config.
 

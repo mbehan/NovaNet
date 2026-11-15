@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "novaNetVersion": "0.7.0",
+  "novaNetVersion": "0.8.0",
   "description": "Versioned client documentation, not a website configuration or a runtime dependency. Defaults describe omitted keys in the browser; empty-value and generated-output differences are explained per setting and in the client specification.",
   "groups": [
     {
@@ -1163,6 +1163,25 @@
       "reset": "remove",
       "automatic": true,
       "cssVariable": "--font-size-video-label",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
+    },
+    {
+      "path": "theme.fontSizes.overrides.mediaCaption",
+      "group": "advancedTextSizes",
+      "label": "Photo and video captions",
+      "description": "Visible captions: overlays on single-media feed posts and text beneath media in post details.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "scale",
+        "source": "theme.fontSizes.supportingText",
+        "multiplier": 0.9
+      },
+      "reset": "remove",
+      "automatic": true,
+      "cssVariable": "--font-size-media-caption",
       "help": "text-sizes.md",
       "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
     },

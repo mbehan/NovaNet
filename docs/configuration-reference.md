@@ -2,6 +2,8 @@
 
 [configuration-reference.json](configuration-reference.json) describes the settings supported by this NovaNet release. It is machine-readable product documentation, versioned alongside the [client specification](../CLIENT_APPLICATION_SPEC.md). It is not part of the deployable website, and site owners do not need to copy, maintain or publish it.
 
+NovaNet 0.8.0 adds `theme.fontSizes.overrides.mediaCaption`, automatically 90% of supporting text, for photo/video captions in feed overlays and post details. It remains absent from starter configs.
+
 ## Selecting A Version
 
 Read the website's `VERSION` and use the reference from that exact product release tag. For example, NovaNet 0.7.0 uses `docs/configuration-reference.json` in product tag `v0.7.0`. Its download address is:

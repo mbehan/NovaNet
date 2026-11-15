@@ -16,11 +16,31 @@
       <description>Beach shots from the weekend</description>
       <content:encoded><![CDATA[<article>
   <p>Beach shots from the weekend</p>
-  <p><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-1.jpeg" alt="A cormorant drying its wings on the rocks"></p>
-  <p><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-2.jpeg" alt="Seagulls and a cormorant hanging out"></p>
-  <p><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-3.jpeg" alt="Seagulls swimming in the evening sun"></p>
-  <p><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-4.jpeg" alt="Seaweed covered rocks at low tide"></p>
-  <p><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-5.jpeg" alt="An island in the distance"></p>
+  <figure><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-1.jpeg" alt="A cormorant drying its wings on the rocks"><figcaption>A moment by the water</figcaption></figure>
+  <figure><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-2.jpeg" alt="Seagulls and a cormorant hanging out"><figcaption>A moment by the water</figcaption></figure>
+  <figure><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-3.jpeg" alt="Seagulls swimming in the evening sun"><figcaption>A moment by the water</figcaption></figure>
+  <figure><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-4.jpeg" alt="Seaweed covered rocks at low tide"><figcaption>A moment by the water</figcaption></figure>
+  <figure><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-5.jpeg" alt="An island in the distance"><figcaption>A moment by the water</figcaption></figure>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-captioned-photo</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-captioned-photo</guid>
+      <pubDate>Thu, 07 May 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>A cormorant drying its wings on the rocks</description>
+      <content:encoded><![CDATA[<article>
+  <figure><img src="https://example.com/demo/assets/site/posts/20260507181403052-20260507181403052-1.jpeg" alt="A cormorant drying its wings on the rocks"><figcaption>A moment by the water</figcaption></figure>
+</article>]]></content:encoded>
+    </item>
+    <item>
+      <link>https://example.com/demo/index.html?post=demo-captioned-video</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-captioned-video</guid>
+      <pubDate>Thu, 07 May 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description>Big waves rolling past a harbour wall</description>
+      <content:encoded><![CDATA[<article>
+  <figure><a href="https://example.com/demo/assets/site/posts/IMG_7596.MOV">Big waves rolling past a harbour wall</a><figcaption>A few seconds of calm</figcaption></figure>
 </article>]]></content:encoded>
     </item>
     <item>
@@ -52,7 +72,7 @@
       <description>A GIF gets the same treatment as a simple photo post</description>
       <content:encoded><![CDATA[<article>
   <p>A GIF gets the same treatment as a simple photo post</p>
-  <p><img src="https://example.com/demo/assets/site/posts/chief-wiggum-invisible-typewriter.gif" alt="Chief Wiggum typing it up on his invisible typewriter"></p>
+  <figure><img src="https://example.com/demo/assets/site/posts/chief-wiggum-invisible-typewriter.gif" alt="Chief Wiggum typing it up on his invisible typewriter"><figcaption>A little motion for the day</figcaption></figure>
 </article>]]></content:encoded>
     </item>
     <item>
@@ -114,7 +134,7 @@ console.<span class="call">log</span>(greeting);</code></pre>
       <description>A video post, it plays from the detail page.</description>
       <content:encoded><![CDATA[<article>
   <p>A video post, it plays from the detail page.</p>
-  <p><a href="https://example.com/demo/assets/site/posts/IMG_7596.MOV">Big waves rolling past a harbour wall</a></p>
+  <figure><a href="https://example.com/demo/assets/site/posts/IMG_7596.MOV">Big waves rolling past a harbour wall</a><figcaption>A few seconds of calm</figcaption></figure>
 </article>]]></content:encoded>
     </item>
   </channel>

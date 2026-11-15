@@ -1,8 +1,8 @@
-# NovaNet 0.7.0 Client Application Specification
+# NovaNet 0.8.0 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.7.0`, for NovaNet `v0.7.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.8.0`, for NovaNet `v0.8.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -85,8 +85,8 @@ Every block MUST have the exact `type` below. Required text and source fields MU
 | `paragraph` | `text`: string | None | Edit literal text and supported inline Markdown. |
 | `quote` | `text`: string | None | Edit literal text and supported inline Markdown; retain quote styling. |
 | `code` | `code`: string | `language`: string, `label`: string, `tokens`: array | Preserve source exactly; update or remove highlighting when source or language changes. |
-| `image` | `src`: string | `alt`: string | Add or replace the image and edit its alternative text. |
-| `video` | `src`: string | `poster`: string, `alt`: string, `typeHint`: string | Add or replace video, prepare its poster, and update its format metadata. |
+| `image` | `src`: string | `alt`: string, `caption`: string | Add or replace the image and edit its alternative text and caption. |
+| `video` | `src`: string | `poster`: string, `alt`: string, `typeHint`: string, `caption`: string | Add or replace video, prepare its poster, and edit its caption and format metadata. |
 | `link` | `url`: string | `title`: string, `description`: string, `site`: string, `image`: string | Edit destination and preview metadata, with optional metadata fetching. |
 
 Clients MUST allow adding, removing, and reordering blocks within a post without losing the remaining blocks or their metadata. Removing a block only changes that post's content; asset deletion follows section 7. A media-only, code-only, quote-only, or link-only post is valid. Clients MUST NOT invent a post title, a separate gallery post schema, or parallel text/media arrays.
@@ -177,6 +177,16 @@ Clients MUST copy selected local images into the site's assets and write their s
 
 Replacing an image MUST update its path and give the owner a chance to revise its `alt`. Clients SHOULD offer control over whether location metadata is retained. They MUST NOT rely on the website to correct image orientation or protect private metadata.
 
+#### Media Captions
+
+Image and video blocks MAY contain an optional `caption` string. Captions are visible plain text, separate from accessibility descriptions in `alt`. They do not support inline Markdown, HTML, timed subtitles, or transcript tracks. Clients MUST save literal source, without HTML escaping, and preserve line breaks. Missing, empty, or whitespace-only captions display nothing; the browser defensively ignores non-string captions. Existing posts require no new field.
+
+Clients that create or edit images or videos MUST support adding, editing, and removing captions for those blocks, including each image in a gallery. They MUST preserve existing captions during unrelated changes and give the owner a chance to revise a caption when replacing its media. Removing a caption SHOULD remove the field. Captions MUST NOT be copied into `alt` automatically or used as a replacement for alternative-text editing.
+
+In the website feed, a post whose complete supported content is exactly one image or video (a **photo post**) displays a non-empty caption over its image, video poster, or placeholder. This is determined per thread member from its full content, before preview clipping or hiding. Multiple-media and mixed-content feed previews display no captions, even when only one media item remains visible. Detail views display each caption beneath its image or video player using semantic `figure`/`figcaption` markup. Image links and video controls remain usable. Caption text wraps and retains line breaks.
+
+Caption sizes follow 90% of `theme.fontSizes.supportingText`, with the optional advanced `theme.fontSizes.overrides.mediaCaption` override. Detail captions use the muted post-text colour; feed overlays reuse the media-overlay background derived from `theme.colors.inverseBackground` and text from `theme.colors.inverseText`. No caption config is required.
+
 ### 4.4 Videos And Posters
 
 Clients MUST copy the playable video into the site's assets and SHOULD create a representative poster image. The owner MUST be able to choose or replace the poster and edit `alt`. If poster preparation fails, the client MUST explain that the feed will show a generic Video placeholder and allow intentionally saving the completed post without a poster.
@@ -185,7 +195,7 @@ Clients MUST copy the playable video into the site's assets and SHOULD create a 
 
 Clients MUST prepare or verify playback in their documented target browsers and SHOULD offer conversion when imported video is unsuitable. The website does not transcode. On replacement, clients MUST regenerate or deliberately retain the poster and update the MIME hint. A stale poster MUST NOT be silently carried over to an unrelated video.
 
-The feed uses a poster or placeholder; the detail view has video controls. `alt` describes the preview and supplies the video link's text in feeds; it is not a caption or transcript track. Caption-track data is not currently supported by the post contract.
+The feed uses a poster or placeholder; the detail view has video controls. `alt` describes the preview and supplies the video link's text in feeds; it is not a caption or transcript track. Timed subtitle/caption-track data is not currently supported by the post contract.
 
 ### 4.5 Links And Preview Metadata
 
@@ -437,8 +447,8 @@ Feed content is an HTML `<article>` containing the full supported content blocks
 | `paragraph` | `<p>` containing safe inline Markdown and line breaks. |
 | `quote` | `<blockquote>` containing safe inline Markdown and line breaks. |
 | `code` | `<pre><code>` with a `language-...` class only when a non-empty language is supplied, literal escaped source, and only valid allowlisted token spans. Omitted/empty language remains unspecified. The displayed label is omitted. |
-| `image` | An image inside a paragraph, with absolute `src` and escaped `alt`. |
-| `video` | A paragraph with a link to the absolute video URL; text is `alt` or the resolved `labels.video` (default `Video`). No embedded player or poster is required in feeds. |
+| `image` | Without a caption, an image inside a paragraph, with absolute `src` and escaped `alt`. With a caption, wrap the image in `<figure>` followed by `<figcaption>` containing escaped literal caption text and `<br>` for LF/CRLF line breaks. |
+| `video` | A paragraph with a link to the absolute video URL; text is `alt` or the resolved `labels.video` (default `Video`). No embedded player or poster is required in feeds. With a caption, wrap the link in `<figure>` with `<figcaption>` using the same escaping and line-break rules as images; omit the paragraph wrapper. |
 | `link` | A paragraph with a link to `url`; text is `title` or the URL. Rich preview metadata is not embedded in feeds. |
 
 Related-post links use the same parent graph and missing-parent/cycle handling as the website. They exclude the current entry, use each related post's entry URL and summary as link text, and are labelled with the configured thread label. Single-member groups have no related-post paragraph. Preview options do not remove feed content.
@@ -511,13 +521,15 @@ This array shows all six block types and a separate author follow-up. Asset path
       {
         "type": "image",
         "src": "assets/posts/weekend-walk-photo.jpg",
-        "alt": "A path winding towards the sea"
+        "alt": "A path winding towards the sea",
+        "caption": "The coastal path just before sunset"
       },
       {
         "type": "video",
         "src": "assets/posts/weekend-walk-waves.mp4",
         "poster": "assets/posts/weekend-walk-waves-poster.jpg",
         "alt": "Waves rolling onto the beach",
+        "caption": "An evening on the shore",
         "typeHint": "video/mp4"
       },
       {

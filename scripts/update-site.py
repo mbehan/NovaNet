@@ -246,12 +246,12 @@ def content_block_html(block: dict, site: dict) -> str:
     if block_type == "image":
         src = absolute_url(block.get("src", ""), site)
         alt = block.get("alt", "")
-        return f'  <p><img src="{attr_escape(src)}" alt="{attr_escape(alt)}"></p>'
+        return media_caption_html(block, f'<img src="{attr_escape(src)}" alt="{attr_escape(alt)}">')
 
     if block_type == "video":
         src = absolute_url(block.get("src", ""), site)
         label = block.get("alt") or label_text(site.get("labels", {}), "video")
-        return f'  <p><a href="{attr_escape(src)}">{text_escape(label)}</a></p>'
+        return media_caption_html(block, f'<a href="{attr_escape(src)}">{text_escape(label)}</a>')
 
     if block_type == "link" and block.get("url"):
         label = block.get("title") or block.get("url")
@@ -263,6 +263,18 @@ def content_block_html(block: dict, site: dict) -> str:
         return f'  <pre><code{language_class}>{code_content_html(block)}</code></pre>'
 
     return ""
+
+
+def media_caption(value) -> str:
+    return value if isinstance(value, str) and value.strip() else ""
+
+
+def media_caption_html(block: dict, media: str) -> str:
+    caption = media_caption(block.get("caption"))
+    if not caption:
+        return f"  <p>{media}</p>"
+    caption_html = text_escape(caption).replace("\r\n", "\n").replace("\n", "<br>")
+    return f"  <figure>{media}<figcaption>{caption_html}</figcaption></figure>"
 
 
 def code_content_html(block: dict) -> str:
@@ -458,9 +470,9 @@ def normalized_content_blocks(post: dict) -> list[dict]:
                 "tokens": block.get("tokens"),
             })
         elif block_type == "image":
-            normalized.append({"type": "image", "src": block.get("src") or "", "alt": block.get("alt") or ""})
+            normalized.append({"type": "image", "src": block.get("src") or "", "alt": block.get("alt") or "", "caption": media_caption(block.get("caption"))})
         elif block_type == "video":
-            normalized.append({"type": "video", "src": block.get("src") or "", "alt": block.get("alt") or ""})
+            normalized.append({"type": "video", "src": block.get("src") or "", "alt": block.get("alt") or "", "caption": media_caption(block.get("caption"))})
         elif block_type == "link":
             normalized.append({"type": "link", "url": block.get("url") or "", "title": block.get("title")})
 

@@ -2,6 +2,8 @@
 
 NovaNet 0.7.0 retains the 0.6.0 separation of everyday text sizes from optional advanced overrides. The starter keeps the same appearance as 0.6.0. Fixed fallback values now match the starter, including both profile-heading expressions; review [partial-config upgrades](configuration-reference.md#upgrading-from-060). Settings live in `theme.fontSizes`; values are CSS font-size strings such as `18px`, `0.95rem` or `clamp(1rem, 2vw, 1.3rem)`.
 
+NovaNet 0.8.0 adds the optional `mediaCaption` advanced size; existing configs need no changes. Caption colours reuse the existing post-text and inverse media-overlay roles.
+
 ## Primary Sizes
 
 Start with these eleven settings. Missing settings use the defaults below.
@@ -40,6 +42,7 @@ In this table, “supporting text” means the resolved `supportingText` value. 
 | `linkTitle` | Link-preview titles | 105% of supporting text |
 | `linkDescription` | Link-preview descriptions and website names | 92% of supporting text |
 | `footerText` | Footer links and attribution | 90% of supporting text |
+| `mediaCaption` | Photo and video captions in feed overlays and detail views | 90% of supporting text |
 | `videoLabel` | Video placeholder text | 90% of supporting text |
 | `pinnedLabel` | Pinned labels | 82% of supporting text |
 | `codeLabel` | Code-block headings | 82% of supporting text |

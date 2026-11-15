@@ -47,8 +47,8 @@ Supported content blocks are:
 - `paragraph`: `text`
 - `quote`: `text`
 - `code`: `code`, with optional `language`, `label`, and externally prepared `tokens`
-- `image`: `src`, with optional `alt`
-- `video`: `src`, with optional `poster`, `alt`, and `typeHint`
+- `image`: `src`, with optional `alt` and plain-text `caption`
+- `video`: `src`, with optional `poster`, `alt`, `typeHint`, and plain-text `caption`
 - `link`: `url`, with optional `title`, `description`, `site`, and `image`
 
 Posts use one content-array format. Do not restore older parallel post shapes.
