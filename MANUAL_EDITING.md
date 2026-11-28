@@ -22,6 +22,10 @@ The instructions below use `site/` for your website folder; omit that prefix in 
 
 If you'd like sample posts, copy `demo/posts.json` over `site/posts.json` and copy all of `demo/assets/site/` into `site/assets/site/` too. Run the updater again.
 
+## Optional Prepared Post Data
+
+For larger archives, add `--prepare-post-data` to the updater command to generate the optional files for faster browsing. Subsequent updater runs refresh them when either entry file exists. Publish the generated files together with the updated posts and feeds. To return to the canonical-only workflow, remove `posts-first-page.json` and `posts-index.json`. You can also remove their unreferenced `posts-data/` chunks. See [Prepared Post Data](docs/prepared-post-data.md).
+
 ## Theme Colours
 
 See [Theme Colours](docs/theme-colours.md) for configurable colour roles and the 0.4.x migration. Review the text/background pairs when changing a palette.
