@@ -2,7 +2,7 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
-## 0.9.0 — Unreleased
+## 0.9.0 — 29 November 2026
 
 - Add optional prepared post data. The homepage can render from its first-page file. Older pages and emoji filters use an archive index and preview chunks, and post details load the selected thread's full content.
 - Keep `posts.json` as the canonical archive and fallback. Add the optional generation contract to the client specification and provide sample files in the demos.

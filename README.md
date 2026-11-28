@@ -65,7 +65,7 @@ Read [CHANGELOG.md](CHANGELOG.md) for changes since your folder's `VERSION`. Rep
 
 ## Versioning
 
-The latest published release is **0.8.0**, tagged as `v0.8.0`. [site/VERSION](site/VERSION) identifies this checkout's implementation; the client specification and configuration reference share that version, and release tags preserve them together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
+The current release is **0.9.0**, tagged as `v0.9.0`. [site/VERSION](site/VERSION) identifies the implementation; the client specification and configuration reference share that version, and release tags preserve them together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
 
 Before `1.0.0`, patches are compatible fixes and documentation changes; minor releases add features and may break contracts. After `1.0.0`, breaking changes require a major release. [CHANGELOG.md](CHANGELOG.md) records required changes, and released tags stay fixed. Publication consists of pushing and verifying both repositories’ release branches and annotated tags; GitHub release pages are optional. Keep `site/VERSION` unchanged when posting or editing your config.
 
