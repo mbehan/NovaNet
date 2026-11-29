@@ -2,6 +2,13 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 0.9.0 — 29 November 2026
+
+- Add optional prepared post data. The homepage can render from its first-page file. Older pages and emoji filters use an archive index and preview chunks, and post details load the selected thread's full content.
+- Keep `posts.json` as the canonical archive and fallback. Add the optional generation contract to the client specification and provide sample files in the demos.
+
+**Migration:** Existing sites can adopt the shared renderer with their existing files. Prepared data is opt-in. On an opted-in site, regenerate it alongside post edits or explicitly disable it by removing both entry files. See [Prepared Post Data](docs/prepared-post-data.md).
+
 ## 0.8.0 — 15 November 2026
 
 - Add optional plain-text `caption` strings to image and video blocks. Existing uncaptained posts retain their markup and appearance. A feed post containing exactly one image or video shows its caption as an overlay; galleries and mixed-content feed previews omit captions. Detail views show captions beneath each media item.

@@ -167,7 +167,11 @@ const defaultConfig = {
 let siteConfig = defaultConfig;
 let orderedPosts = [];
 let postsById = new Map();
+let postPositions = new Map();
 let threadsById = new Map();
+let preparedThreadRoots = new Map();
+let preparedPreviews = new Map();
+let preparedFeed;
 let feedPosts = [];
 let sessionColors = {};
 let postColorPalette = [];
@@ -195,9 +199,7 @@ postsElement.addEventListener("keydown", handlePostKeydown);
 window.addEventListener("resize", updateProfileHeadingSize);
 
 loadSiteData()
-  .then((data) => {
-    orderedPosts = orderPosts(data.posts);
-    buildThreads();
+  .then(() => {
     postColorPalette = normalizedPostColorPalette(siteConfig);
     sessionColors = getSessionPostColors();
     render();
@@ -218,15 +220,24 @@ loadSiteData()
 
 // Settings and profile
 async function loadSiteData() {
-  // Apply the theme before fetching posts so load failures use the site's colours too.
+  const preparedData = loadPreparedPostData().catch(() => null);
+  // Apply the theme before rendering posts or any load error.
   siteConfig = mergeConfig(defaultConfig, await loadJson(configPath));
   applyConfig(siteConfig);
-  const posts = await loadJson("posts.json", { required: true });
-  return { config: siteConfig, posts };
+  const prepared = await preparedData;
+  if (prepared) {
+    installPreparedPostData(prepared);
+    return;
+  }
+
+  orderedPosts = orderPosts(await loadJson("posts.json", { required: true }));
+  postsById = new Map(orderedPosts.map((post) => [post.id, post]));
+  postPositions = new Map(orderedPosts.map((post, index) => [post.id, index]));
+  buildThreads();
 }
 
 async function loadJson(path, options = {}) {
-  const response = await fetch(path, { cache: "no-cache" });
+  const response = await fetch(path, { cache: options.cache ?? "no-cache" });
 
   if (!response.ok) {
     if (options.required || response.status !== 404) {
@@ -237,6 +248,169 @@ async function loadJson(path, options = {}) {
   }
 
   return response.json();
+}
+
+// Prepared files are optional. A missing or unusable file falls back to posts.json.
+async function loadPreparedPostData() {
+  if (!postId && !iconFilter && currentFeedPage(2) === 1) {
+    const first = await loadJson("posts-first-page.json");
+    if (first.formatVersion !== 1 || !Array.isArray(first.groups)
+        || !Number.isSafeInteger(first.total) || first.total < 0
+        || first.groups.length !== Math.min(first.total, POSTS_PER_PAGE)) {
+      return null;
+    }
+    const posts = first.groups.flatMap((group) => {
+      if (!Array.isArray(group) || !group.length || !group.every(validPreparedPreview)) {
+        throw new Error("Invalid first-page group");
+      }
+      return group;
+    });
+    const positions = new Map(posts.map((post) => [post.id, post.position]));
+    if (positions.size !== posts.length || new Set(positions.values()).size !== posts.length
+        || posts.some((post) => !Number.isSafeInteger(post.position) || post.position < 0)) {
+      return null;
+    }
+    return {
+      order: [...posts].sort((left, right) => left.position - right.position),
+      positions,
+      groups: first.groups.map((group) => ({ ids: group.map((post) => post.id) })),
+      bodies: posts,
+      feed: { roots: first.groups.map((group) => group[0].id), total: first.total }
+    };
+  }
+
+  const index = await loadJson("posts-index.json");
+  if (index.formatVersion !== 1 || !Array.isArray(index.order) || !Array.isArray(index.groups)
+      || !index.order.every(validPreparedId) || !Array.isArray(index.chunks)
+      || !index.chunks.every(validChunkKey)) {
+    return null;
+  }
+  const positions = new Map(index.order.map((id, position) => [id, position]));
+  const byId = new Map();
+  for (const group of index.groups) {
+    if (!group || !Array.isArray(group.ids) || !group.ids.length || !Array.isArray(group.icons)
+        || !group.icons.every((icon) => typeof icon === "string")
+        || !Number.isSafeInteger(group.preview) || !Number.isSafeInteger(group.detail)
+        || !index.chunks[group.preview] || !index.chunks[group.detail]) {
+      return null;
+    }
+    for (const id of group.ids) {
+      if (!positions.has(id) || byId.has(id)) {
+        return null;
+      }
+      byId.set(id, group);
+    }
+  }
+  if (byId.size !== index.order.length || positions.size !== byId.size) {
+    return null;
+  }
+
+  const kind = postId ? "detail" : "preview";
+  const visible = iconFilter ? index.groups.filter((group) => group.icons.includes(iconFilter)) : index.groups;
+  const page = currentFeedPage(Math.max(1, Math.ceil(visible.length / POSTS_PER_PAGE)));
+  const wanted = postId
+    ? (byId.has(postId) ? [byId.get(postId)] : [])
+    : visible.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE);
+  const keys = [...new Set(wanted.map((group) => group[kind]))];
+  const chunks = await Promise.all(keys.map(async (key) => {
+    const chunk = await loadJson(`posts-data/${index.chunks[key]}.json`, { required: true, cache: "default" });
+    if (chunk.formatVersion !== 1 || !Array.isArray(chunk.posts)
+        || !chunk.posts.every(kind === "preview" ? validPreparedPreview : validPreparedPost)) {
+      throw new Error("Invalid prepared post chunk");
+    }
+    const posts = new Map(chunk.posts.map((post) => [post.id, post]));
+    if (posts.size !== chunk.posts.length) {
+      throw new Error("Duplicate prepared post");
+    }
+    return [key, posts];
+  }));
+  const postsByChunk = new Map(chunks);
+  const bodies = wanted.flatMap((group) => group.ids.map((id) => {
+    const post = postsByChunk.get(group[kind]).get(id);
+    if (!post) {
+      throw new Error("Incomplete prepared post chunk");
+    }
+    return post;
+  }));
+  return {
+    order: index.order.map((id) => ({ id })),
+    positions,
+    groups: index.groups,
+    bodies,
+    feed: postId ? undefined : { roots: visible.map((group) => group.ids[0]), total: visible.length }
+  };
+}
+
+function validPreparedId(id) {
+  return typeof id === "string" && id.length > 0;
+}
+
+function validChunkKey(key) {
+  return typeof key === "string" && /^[a-f0-9]{64}$/.test(key);
+}
+
+function validPreparedPost(post) {
+  return validPostHeader(post) && Array.isArray(post.content) && post.content.length > 0
+    && post.content.every(validPreparedContentBlock);
+}
+
+function validPostHeader(post) {
+  return post && validPreparedId(post.id) && typeof post.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(post.date)
+    && (post.emoji === undefined || typeof post.emoji === "string")
+    && (post.pinned === undefined || typeof post.pinned === "boolean");
+}
+
+function validPreparedPreview(post) {
+  return validPostHeader(post)
+    && post.preview && typeof post.preview.photo === "boolean" && typeof post.preview.clipped === "boolean"
+    && Array.isArray(post.preview.blocks) && post.preview.blocks.every(validPreviewBlock);
+}
+
+function validPreviewBlock(block) {
+  if (!block || typeof block !== "object") {
+    return false;
+  }
+  if (block.type === "gallery") {
+    return Array.isArray(block.images) && Number.isSafeInteger(block.count) && block.count > 1
+      && block.images.length === Math.min(block.count, 4)
+      && block.images.every((image) => image && typeof image.src === "string" && typeof image.alt === "string");
+  }
+  return validPreparedContentBlock(block);
+}
+
+function validPreparedContentBlock(block) {
+  if (!block || !["paragraph", "quote", "image", "video", "link", "code"].includes(block.type)) {
+    return false;
+  }
+  if (block.type === "link" && !block.site && !URL.canParse(block.url)) {
+    return false;
+  }
+  return ["text", "src", "alt", "caption", "poster", "url", "title", "description", "site", "image",
+    "code", "language", "label", "typeHint"].every((key) => block[key] === undefined || typeof block[key] === "string");
+}
+
+function installPreparedPostData(data) {
+  postPositions = data.positions;
+  postsById = new Map(data.order.map((post) => [post.id, post]));
+  for (const post of data.bodies) {
+    postsById.set(post.id, post);
+    if (post.preview && !postId) {
+      preparedPreviews.set(post.id, post.preview);
+    }
+  }
+  orderedPosts = data.order.map((post) => postsById.get(post.id));
+  for (const group of data.groups) {
+    const root = group.ids[0];
+    for (const id of group.ids) {
+      preparedThreadRoots.set(id, root);
+    }
+    if (postId ? group.ids.includes(postId) : preparedPreviews.has(root)) {
+      threadsById.set(root, group.ids.map((id) => postsById.get(id)));
+    }
+  }
+  if (data.feed) {
+    preparedFeed = { posts: data.feed.roots.map((id) => postsById.get(id)), total: data.feed.total };
+  }
 }
 
 // Merge nested settings so changing one colour does not remove the other defaults.
@@ -476,7 +650,7 @@ function renderFooter(config) {
 // Feed and detail cards share the same content templates.
 function render() {
   if (postId) {
-    const post = orderedPosts.find((item) => item.id === postId);
+    const post = postsById.get(postId);
     renderSinglePost(post);
   } else {
     renderFeed();
@@ -486,21 +660,23 @@ function render() {
 }
 
 function renderFeed() {
-  const visiblePosts = filteredPosts();
-  const pageCount = Math.max(1, Math.ceil(visiblePosts.length / POSTS_PER_PAGE));
+  const visiblePosts = preparedFeed?.posts ?? filteredPosts();
+  const total = preparedFeed?.total ?? visiblePosts.length;
+  const pageCount = Math.max(1, Math.ceil(total / POSTS_PER_PAGE));
   const currentPage = currentFeedPage(pageCount);
-  const pagePosts = visiblePosts.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
+  const pageEnd = currentPage * POSTS_PER_PAGE;
+  const pagePosts = visiblePosts.slice((currentPage - 1) * POSTS_PER_PAGE, pageEnd);
   const pinnedPosts = pagePosts.filter(isThreadPinned);
   const regularPosts = pagePosts.filter((post) => !isThreadPinned(post));
-  const feedColors = iconFilter ? {} : postColorsForFeed(visiblePosts);
-  const filterMarkup = iconFilter ? feedFilterTemplate(visiblePosts.length) : "";
+  const feedColors = iconFilter ? {} : postColorsForFeed(visiblePosts.slice(0, pageEnd));
+  const filterMarkup = iconFilter ? feedFilterTemplate(total) : "";
   const pinnedMarkup = feedUnitTemplates(pinnedPosts, true, feedColors);
   const latestHeading = regularPosts.length
     ? `<div class="feed-heading"><p class="eyebrow">${escapeHtml(labelText("latestPosts"))}</p></div>`
     : "";
   const regularMarkup = feedUnitTemplates(regularPosts, true, feedColors);
   const emptyMarkup = iconFilter && !visiblePosts.length ? emptyFilterTemplate() : "";
-  const paginationMarkup = paginationTemplate(currentPage, pageCount, visiblePosts.length);
+  const paginationMarkup = paginationTemplate(currentPage, pageCount, total);
 
   postsElement.innerHTML = `${filterMarkup}${pinnedMarkup}${latestHeading}${regularMarkup}${emptyMarkup}${paginationMarkup}`;
 }
@@ -526,7 +702,7 @@ function renderSinglePost(post) {
   }
 
   const rootPost = postsById.get(threadRootId(post)) || post;
-  const color = configuredDetailColor() || getPostColor(rootPost, orderedPosts.indexOf(rootPost));
+  const color = configuredDetailColor() || getPostColor(rootPost, postPosition(rootPost));
   postsElement.innerHTML = `
     ${detailNavTemplate(post)}
     ${threadTemplate(threadPostsForPost(post), false, color, post.id)}
@@ -544,14 +720,14 @@ function detailNavTemplate(post) {
     `;
   }
 
-  const index = orderedPosts.indexOf(post);
+  const index = postPosition(post);
   const previousPost = index > 0 ? orderedPosts[index - 1] : null;
   const nextPost = index < orderedPosts.length - 1 ? orderedPosts[index + 1] : null;
   const previousLink = previousPost
-    ? `<a class="detail-nav-link" href="${postUrl(previousPost, orderedPosts.indexOf(previousPost))}">${escapeHtml(labelText("previousPost"))}</a>`
+    ? `<a class="detail-nav-link" href="${postUrl(previousPost, postPosition(previousPost))}">${escapeHtml(labelText("previousPost"))}</a>`
     : "";
   const nextLink = nextPost
-    ? `<a class="detail-nav-link" href="${postUrl(nextPost, orderedPosts.indexOf(nextPost))}">${escapeHtml(labelText("nextPost"))}</a>`
+    ? `<a class="detail-nav-link" href="${postUrl(nextPost, postPosition(nextPost))}">${escapeHtml(labelText("nextPost"))}</a>`
     : "";
 
   return `
@@ -572,23 +748,23 @@ function feedUnitTemplates(posts, isLink, feedColors) {
     const threadId = threadRootId(post);
     const threadPosts = threadPostsForPost(post);
     if (threadPosts.length > 1) {
-      const color = feedColors[threadId] || feedColors[post.id] || getPostColor(post, orderedPosts.indexOf(post));
+      const color = feedColors[threadId] || feedColors[post.id] || getPostColor(post, postPosition(post));
       return threadTemplate(threadPosts, isLink, color);
     }
 
-    return postTemplate(post, orderedPosts.indexOf(post), isLink, feedColors[post.id]);
+    return postTemplate(post, postPosition(post), isLink, feedColors[post.id]);
   }).join("");
 }
 
 function threadTemplate(posts, isLink, color, selectedPostId = "") {
   if (posts.length <= 1) {
     const post = posts[0];
-    return post ? postTemplate(post, orderedPosts.indexOf(post), isLink, color, { selectedPostId }) : "";
+    return post ? postTemplate(post, postPosition(post), isLink, color, { selectedPostId }) : "";
   }
 
   const rootPost = posts.find((post) => post.id === threadRootId(posts[0])) || posts[0];
   const childPosts = posts.filter((post) => post.id !== rootPost.id);
-  const rootIndex = orderedPosts.indexOf(rootPost);
+  const rootIndex = postPosition(rootPost);
   const background = color || getPostColor(rootPost, rootIndex);
   const childColor = relatedPostColor(background);
   const tilt = ((rootIndex % 5) - 2) * 0.35;
@@ -629,7 +805,7 @@ function threadTemplate(posts, isLink, color, selectedPostId = "") {
   `;
   const childrenMarkup = `
     <div class="post-thread-children" role="group" aria-label="${escapeHtml(labelText("threadReplies"))}">
-      ${childPosts.map((post) => postTemplate(post, orderedPosts.indexOf(post), isLink, childColor, {
+      ${childPosts.map((post) => postTemplate(post, postPosition(post), isLink, childColor, {
         embeddedChild: true,
         threadColor: background,
         selectedPostId
@@ -734,7 +910,6 @@ function filteredPosts() {
 
 // Group before filtering and pagination so replies stay with their parent.
 function buildThreads() {
-  postsById = new Map(orderedPosts.map((post) => [post.id, post]));
   threadsById = new Map();
 
   for (const post of orderedPosts) {
@@ -770,6 +945,9 @@ function threadRootId(post) {
   if (!post) {
     return "";
   }
+  if (preparedThreadRoots.has(post.id)) {
+    return preparedThreadRoots.get(post.id);
+  }
 
   let current = post;
   const seenIds = new Set();
@@ -781,6 +959,10 @@ function threadRootId(post) {
 
   // Broken cyclic relationships remain standalone posts.
   return seenIds.has(current?.id) ? post.id : current?.id || post.id;
+}
+
+function postPosition(post) {
+  return postPositions.get(post?.id) ?? -1;
 }
 
 function parentPostId(post) {
@@ -808,7 +990,7 @@ function threadPostSort(left, right) {
     return depthDifference;
   }
 
-  return orderedPosts.indexOf(left) - orderedPosts.indexOf(right);
+  return postPosition(left) - postPosition(right);
 }
 
 function currentFeedPage(pageCount) {
@@ -899,47 +1081,56 @@ function pinnedTemplate(post) {
 
 // Content blocks and lightweight inline Markdown
 function postBodyTemplate(post, isPreview) {
-  const previewMode = isPreview ? feedPreviewMode(post) : "full";
-  const contentBlocks = normalizedContentBlocks(post, previewMode, { isPreview });
-  const previewImages = isPreview ? previewImagesForPost(post) : [];
-  const previewImageSources = new Set(previewImages.map((image) => image.src));
-  const hasMultipleParagraphs = countParagraphBlocks(post) > 1;
-  const bodyClass = !isPreview && hasMultipleParagraphs ? "post-body post-body-long" : "post-body";
-  const fullBlocks = normalizeContentBlocks(post.content);
-  const isPhotoPost = fullBlocks.length === 1 && ["image", "video"].includes(fullBlocks[0].type);
+  const detailBlocks = isPreview ? [] : normalizeContentBlocks(post.content);
+  const preview = isPreview ? preparedPreviews.get(post.id) ?? postPreview(post) : null;
+  const contentBlocks = preview?.blocks ?? detailBlocks;
+  const bodyClass = detailBlocks.filter(isTextBlock).length > 1 ? "post-body post-body-long" : "post-body";
   let paragraphIndex = -1;
-  let renderedImagePreview = false;
   const contentMarkup = contentBlocks.map((block) => {
     if (isTextBlock(block)) {
       paragraphIndex += 1;
     }
-
-    if (isPreview && block.type === "image" && !previewImageSources.has(block.src)) {
-      return "";
+    if (isPreview && block.type === "gallery") {
+      return imagePreviewGalleryTemplate(block.images, block.count);
     }
-
-    if (isPreview && previewImages.length > 1 && block.type === "image") {
-      if (renderedImagePreview) {
-        return "";
-      }
-
-      renderedImagePreview = true;
-      return imagePreviewGalleryTemplate(previewImages);
-    }
-
-    return contentBlockTemplate(block, paragraphIndex, isPreview, isPhotoPost);
+    return contentBlockTemplate(block, paragraphIndex, isPreview, preview?.photo);
   }).join("");
-  const imagePreview = isPreview && previewImages.length > 1 && !renderedImagePreview
-    ? imagePreviewGalleryTemplate(previewImages)
-    : "";
-  const contentImagePreview = isPreview
-    && previewImages.length === 1
-    && !contentBlocks.some((block) => block.type === "image")
-    ? imageBlockTemplate(previewImages[0], isPreview)
-    : "";
-  const more = isPreview && isContentClipped(post) ? `<span class="read-more">${escapeHtml(labelText("moreInside"))}</span>` : "";
+  const more = preview?.clipped ? `<span class="read-more">${escapeHtml(labelText("moreInside"))}</span>` : "";
+  return `<div class="${bodyClass}">${contentMarkup}${more}</div>`;
+}
 
-  return `<div class="${bodyClass}">${contentMarkup}${imagePreview}${contentImagePreview}${more}</div>`;
+function postPreview(post) {
+  const contentBlocks = normalizedContentBlocks(post, feedPreviewMode(post), { isPreview: true });
+  const previewImages = previewImagesForPost(post);
+  const previewImageSources = new Set(previewImages.map((image) => image.src));
+  const fullBlocks = normalizeContentBlocks(post.content);
+  const gallery = previewImages.length > 1
+    ? { type: "gallery", images: previewImages.slice(0, 4), count: previewImages.length }
+    : null;
+  const blocks = [];
+  let includedGallery = false;
+  for (const block of contentBlocks) {
+    if (block.type !== "image") {
+      blocks.push(block);
+    } else if (previewImageSources.has(block.src)) {
+      if (!gallery) {
+        blocks.push(block);
+      } else if (!includedGallery) {
+        blocks.push(gallery);
+        includedGallery = true;
+      }
+    }
+  }
+  if (gallery && !includedGallery) {
+    blocks.push(gallery);
+  } else if (previewImages.length === 1 && !contentBlocks.some((block) => block.type === "image")) {
+    blocks.push(previewImages[0]);
+  }
+  return {
+    blocks,
+    photo: fullBlocks.length === 1 && ["image", "video"].includes(fullBlocks[0].type),
+    clipped: isContentClipped(post)
+  };
 }
 
 function contentBlockTemplate(block, paragraphIndex, isPreview, isPhotoPost = false) {
@@ -1235,9 +1426,9 @@ function imageBlockTemplate(image, isPreview) {
   return `<a class="post-content-image-link" href="${src}">${imageMarkup}</a>`;
 }
 
-function imagePreviewGalleryTemplate(images) {
+function imagePreviewGalleryTemplate(images, count) {
   const visibleImages = images.slice(0, 4);
-  const extraCount = images.length > 4 ? images.length - 3 : 0;
+  const extraCount = count > 4 ? count - 3 : 0;
   const imageMarkup = visibleImages.map((image, index) => {
     const more = index === 3 && extraCount > 0
       ? `
@@ -1452,11 +1643,6 @@ function previewCodePolicy(post) {
   }
 
   return "single";
-}
-
-function countParagraphBlocks(post) {
-  return normalizeContentBlocks(post.content)
-    .filter(isTextBlock).length;
 }
 
 function isTextBlock(block) {
@@ -1729,7 +1915,8 @@ function getSessionPostColors() {
   const palette = matchesPalette ? stored.palette : shuffle([...postColorPalette]);
   const colors = matchesPalette && stored?.colors && typeof stored.colors === "object" ? stored.colors : {};
 
-  for (const [index, post] of orderedPosts.entries()) {
+  for (const post of orderedPosts) {
+    const index = postPosition(post);
     if (!postColorPalette.includes(colors[post.id])) {
       colors[post.id] = palette[index % palette.length];
     }
@@ -1742,7 +1929,7 @@ function getSessionPostColors() {
 function getPostColor(post, index) {
   if (post && postsById.has(threadRootId(post))) {
     post = postsById.get(threadRootId(post));
-    index = orderedPosts.indexOf(post);
+    index = postPosition(post);
   }
 
   if (!postColorPalette.length) {
@@ -1765,7 +1952,7 @@ function postColorsForFeed(feedPosts) {
   let previousColor = "";
 
   for (const post of feedPosts) {
-    const index = orderedPosts.indexOf(post);
+    const index = postPosition(post);
     const baseColor = getPostColor(post, index);
     const color = baseColor === previousColor
       ? nextPostColor(baseColor, index)
@@ -1905,8 +2092,8 @@ function openPost(postId, colorOverride) {
     return;
   }
 
-  const post = orderedPosts.find((item) => item.id === postId);
-  const index = orderedPosts.indexOf(post);
+  const post = postsById.get(postId);
+  const index = postPosition(post);
 
   window.location.href = postUrl(post || { id: postId }, index, colorOverride);
 }

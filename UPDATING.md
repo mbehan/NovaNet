@@ -10,6 +10,7 @@ Downloading the template release files or copying NovaNet's `site/` folder remai
 | --- | --- |
 | `site/script.js`, `site/style.css`, `site/assets/openmoji/` | Shared implementation. Adopt these files from a published release; merge any custom edits. Existing forks can also use upstream merges. |
 | `site/VERSION`, root welcome `index.html`, product docs, `demo/`, `scripts/update-site.py` | Shared release files. Examples change without changing personal content. |
+| `site/posts-first-page.json`, `site/posts-index.json`, `site/posts-data/` | Optional site-owned output. Generate from the owner's posts when enabled. |
 | `site/index.html` | Your page shell, initially supplied by NovaNet. Keep its upstream baseline fixed after release; clients preserve your custom markup. |
 | `site/config.json`, `site/posts.json`, `site/feeds/` | Your settings, ordered posts, and generated output. NovaNet supplies initial files with an empty feed, then leaves them fixed upstream. |
 | `site/assets/site/` and other personal media outside shared icons | Your site. NovaNet must not add or change files at personal paths after release. |

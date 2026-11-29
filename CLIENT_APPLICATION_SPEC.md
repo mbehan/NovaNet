@@ -1,8 +1,8 @@
-# NovaNet 0.8.0 Client Application Specification
+# NovaNet 0.9.0 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.8.0`, for NovaNet `v0.8.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `0.9.0`, for NovaNet `v0.9.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -19,6 +19,7 @@ Authentication, repository selection, branches, commits, uploads, remote synchro
 | File or location | Role |
 | --- | --- |
 | `posts.json` | Canonical ordered array of posts. |
+| `posts-first-page.json`, `posts-index.json`, `posts-data/` | Optional static output for faster post browsing. See [Prepared Post Data](docs/prepared-post-data.md). |
 | `config.json` | Production site settings. |
 | `VERSION` | NovaNet implementation version, stored as a plain version string. |
 | `assets/` | Site images, videos, posters, link-preview images, profile assets, and icons. |
@@ -386,7 +387,7 @@ Clients MUST perform these steps as part of the operation:
 1. Load the current site files and apply only the intended changes, preserving unrelated data.
 2. Prepare and copy new assets into the site and finish any selected enrichment.
 3. Validate the resulting post/config data, thread relationships, and known local asset references.
-4. Generate both feeds from the resulting production posts and config, and synchronise the config-managed HTML head.
+4. Generate both feeds from the resulting production posts and config, and synchronise the config-managed HTML head. Refresh enabled prepared post output when changing posts.
 5. Save or export the source files, generated output, and assets together. Do not mark a partially written result as complete.
 6. Report completion only after these outputs are ready for an ordinary static preview or publication, with no further generator, Action, or host processing needed.
 
@@ -398,6 +399,12 @@ Clients MUST perform these steps as part of the operation:
 Clients MUST own the metadata and feed generation below. They MUST NOT depend on `scripts/update-site.py`, GitHub Actions, Python being installed, or a hosting build. A client MAY use a shared library or its own equivalent implementation. The current script is a temporary reference for parity checks; the file contracts below remain required after that script is removed.
 
 Clients SHOULD stage the output before replacing an existing site so generation or file-write failures leave a recoverable last complete version. They MUST retain recoverable edits and explain a failed or incomplete operation instead of reporting success. Built-in preview serving is optional, but the output MUST be usable with an ordinary HTTP static-file server: opening `index.html` directly as a `file:` URL is not a valid preview because the renderer fetches JSON.
+
+### 9.1.1 Optional Prepared Post Data
+
+Sites and clients MAY opt in to [prepared post data](docs/prepared-post-data.md). Sites remain complete with the canonical `posts.json` and the other required files in section 1. Clients MUST always edit `posts.json` and generate both feeds from it. Clients MUST NOT treat prepared files as input for post editing.
+
+When adding, editing, reordering, pinning, reparenting or deleting posts on a site with either prepared entry file, a client MUST either regenerate the complete prepared set from the final canonical snapshot in the same save or remove both prepared entry files as part of explicitly disabling the feature. If the client supports neither, it MUST explain the limitation and leave the site files intact. A config-only change does not require regenerating prepared data because the browser applies the current theme, labels, and settings at render time.
 
 ### 9.2 Managed HTML Head
 
@@ -609,6 +616,7 @@ These are requirements to test when implementing a client. They are not an exist
 | Configuration defaults | Partial configs show meaningful editor labels, affected elements and effective defaults/automatic relationships using rules for the site's exact supported version. Fixed fallbacks match the starter. Unset values and explicit overrides remain distinct. Unsupported versions or references never cause guessed defaults, data loss or materialisation of absent settings. No site-hosted reference is required. |
 | File changes | Two editors changing different posts/settings can preserve both changes. Overlapping edits, deletion conflicts, reorder conflicts, and changed thread graphs are detected before replacing files. Derived output uses the final resolved data. |
 | Generated feeds | Both formats match section 9 for metadata, entry IDs, dates, summaries, block content, escaping, tokens, related links, and valid empty feeds. Editing config or deleting posts updates all affected output. |
+| Prepared post data, if supported | The prepared first page, older pages, filters and detail views agree with the canonical renderer. A post edit or deletion refreshes affected previews, threads and links without serving stale prepared data. Empty sites and sites using only the canonical files remain usable. |
 | Managed HTML | Every config-managed head value updates correctly, including fonts and favicons. Unrelated markup and attributes survive. Missing managed targets produce an error or an explicit repair choice. |
 | File completion | Asset preparation, generation, and file-write failures retain recoverable edits and cannot report completion with partial output. Retrying a save does not duplicate posts. |
 | Static preview | The completed file set displays the intended feed, details, media, and configuration through an ordinary HTTP static-file server, without `update-site.py`, a GitHub Action, a build step, authentication, or deployment. Subpath hosting uses correct media and feed URLs. |

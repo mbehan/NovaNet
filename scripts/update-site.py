@@ -8,6 +8,7 @@ No extra packages are needed; clients will eventually replace this helper.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from datetime import datetime, timezone
@@ -24,6 +25,9 @@ CODE_TOKEN_TYPES = {
 }
 # The flat grammar uses ASCII whitespace and LF/CR expression boundaries.
 MARKDOWN_WHITESPACE = "\t\n\v\f\r "
+POST_DATA_FORMAT = 1
+POSTS_PER_PAGE = 20
+POST_CHUNK_BYTES = 128 * 1024
 
 
 def main() -> None:
@@ -31,7 +35,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site-dir", type=Path, default=SITE_ROOT,
                         help="Directory containing index.html, config.json, and posts.json")
-    SITE_ROOT = parser.parse_args().site_dir.resolve()
+    parser.add_argument("--prepare-post-data", action="store_true",
+                        help="Enable optional prepared post files for faster browsing")
+    options = parser.parse_args()
+    SITE_ROOT = options.site_dir.resolve()
 
     missing = [name for name in ["index.html", "config.json", "posts.json"]
                if not (SITE_ROOT / name).is_file()]
@@ -46,6 +53,179 @@ def main() -> None:
     generate_feeds(config, posts)
 
     print("Updated site metadata and feeds.")
+    if options.prepare_post_data or any(
+        (SITE_ROOT / name).exists() for name in ("posts-first-page.json", "posts-index.json")
+    ):
+        prepare_post_data(posts)
+        print("Updated optional prepared post files.")
+
+
+# The browser keeps presentation in script.js. These files contain only post data.
+def prepare_post_data(posts: list[dict]) -> None:
+    ordered = sorted(posts, key=lambda post: not post.get("pinned", False))
+    by_id = {post["id"]: post for post in ordered}
+    positions = {post["id"]: index for index, post in enumerate(ordered)}
+    if len(by_id) != len(ordered) or any(not isinstance(post_id, str) or not post_id for post_id in by_id):
+        raise ValueError("Prepared post files need unique, non-empty string post IDs.")
+
+    by_root = {}
+    for post in ordered:
+        root = thread_root_id(post, by_id)
+        by_root.setdefault(root, []).append(post)
+    groups = list(by_root.values())
+    for group in groups:
+        group.sort(key=lambda post: (thread_depth(post, by_id), positions[post["id"]]))
+    groups.sort(key=lambda group: not any(post.get("pinned") for post in group))
+
+    previews = [[preview_post(post) for post in group] for group in groups]
+    folder = SITE_ROOT / "posts-data"
+    folder.mkdir(exist_ok=True)
+    preview_chunks = prepare_chunks(folder, previews)
+    detail_chunks = prepare_chunks(folder, groups)
+    chunks = list(dict.fromkeys(preview_chunks + detail_chunks))
+    chunk_indices = {key: index for index, key in enumerate(chunks)}
+    index = {
+        "formatVersion": POST_DATA_FORMAT,
+        "order": [post["id"] for post in ordered],
+        "chunks": chunks,
+        "groups": [{
+            "ids": [post["id"] for post in group],
+            "icons": list(dict.fromkeys(post["emoji"] for post in group if post.get("emoji"))),
+            "preview": chunk_indices[preview_chunks[offset]],
+            "detail": chunk_indices[detail_chunks[offset]],
+        } for offset, group in enumerate(groups)],
+    }
+    first_page = {
+        "formatVersion": POST_DATA_FORMAT,
+        "total": len(groups),
+        "groups": [
+            [dict(post, position=positions[post["id"]]) for post in group]
+            for group in previews[:POSTS_PER_PAGE]
+        ],
+    }
+    (SITE_ROOT / "posts-index.json").write_bytes(compact_json(index))
+    (SITE_ROOT / "posts-first-page.json").write_bytes(compact_json(first_page))
+
+
+def thread_depth(post: dict, posts_by_id: dict) -> int:
+    seen = set()
+    while parent_post_id(post) in posts_by_id and post["id"] not in seen:
+        seen.add(post["id"])
+        post = posts_by_id[parent_post_id(post)]
+    return len(seen)
+
+
+def compact_json(value) -> bytes:
+    return (json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n").encode("utf-8")
+
+
+def prepare_chunks(folder: Path, groups: list[list[dict]]) -> list[str]:
+    references = []
+    pending = []
+    pending_size = 0
+    pending_groups = 0
+
+    def flush() -> None:
+        data = compact_json({"formatVersion": POST_DATA_FORMAT, "posts": pending})
+        key = hashlib.sha256(data).hexdigest()
+        path = folder / f"{key}.json"
+        if not path.is_file() or path.read_bytes() != data:
+            path.write_bytes(data)
+        references.extend([key] * pending_groups)
+
+    for group in groups:
+        group_size = len(compact_json(group))
+        if pending and (pending_size + group_size > POST_CHUNK_BYTES or pending_groups >= POSTS_PER_PAGE):
+            flush()
+            pending = []
+            pending_size = 0
+            pending_groups = 0
+        pending.extend(group)
+        pending_size += group_size
+        pending_groups += 1
+
+    if pending:
+        flush()
+    return references
+
+
+PREVIEW_BLOCK_FIELDS = {
+    "paragraph": ("text",),
+    "quote": ("text",),
+    "image": ("src", "alt", "caption"),
+    "video": ("poster", "alt", "caption"),
+    "link": ("url", "title", "description", "site", "image"),
+    "code": ("code", "language", "label", "tokens"),
+}
+
+
+def preview_post(post: dict) -> dict:
+    blocks = [
+        {key: block[key] for key in ("type", *PREVIEW_BLOCK_FIELDS[block["type"]]) if key in block}
+        for block in post["content"]
+        if isinstance(block, dict) and block.get("type") in PREVIEW_BLOCK_FIELDS
+    ]
+    for block in blocks:
+        if "caption" in block:
+            block["caption"] = media_caption(block["caption"])
+    text_blocks = [block for block in blocks if block["type"] in ("paragraph", "quote")]
+    other_types = {block["type"] for block in blocks if block["type"] not in ("paragraph", "quote")}
+    one_media_type = other_types in ({"image"}, {"video"})
+    full = (
+        len(blocks) == 1 or (not other_types and len(text_blocks) <= 1)
+        or (len(text_blocks) == 1 and (
+            one_media_type or other_types == {"link"} or (len(blocks) == 2 and other_types == {"code"})
+        ))
+    )
+    code_blocks = [block for block in blocks if block["type"] == "code"]
+    code_policy = post.get("previewCode")
+    hide_code = code_policy is False or isinstance(code_policy, str) and code_policy.lower() == "none"
+    visible = [block for block in blocks if not hide_code or block["type"] != "code"] if full else text_blocks[:1]
+    if not full and not hide_code and len(code_blocks) == 1:
+        visible += code_blocks
+
+    images = [block for block in blocks if block["type"] == "image" and block.get("src")]
+    image_policy = post.get("previewImages")
+    image_policy = image_policy.lower() if isinstance(image_policy, str) else ""
+    if image_policy not in {"all", "first", "none"}:
+        image_count = sum(block["type"] == "image" for block in blocks)
+        auto_gallery = image_count > 1 and other_types == {"image"} and len(text_blocks) <= 1
+        image_policy = "all" if auto_gallery else "first"
+    if image_policy == "none":
+        images = []
+    elif image_policy == "first":
+        images = images[:1]
+
+    sources = {image["src"] for image in images}
+    gallery = {
+        "type": "gallery",
+        "count": len(images),
+        "images": [{"src": image["src"], "alt": image.get("alt") or ""} for image in images[:4]],
+    } if len(images) > 1 else None
+    result = []
+    included_gallery = False
+    for block in visible:
+        if block["type"] != "image":
+            result.append(block)
+        elif block.get("src") in sources:
+            if not gallery:
+                result.append(block)
+            elif not included_gallery:
+                result.append(gallery)
+                included_gallery = True
+    if gallery and not included_gallery:
+        result.append(gallery)
+    elif len(images) == 1 and not any(block["type"] == "image" for block in visible):
+        result.append(images[0])
+
+    photo = len(blocks) == 1 and blocks[0]["type"] in ("image", "video")
+    if not photo:
+        # Only single-media cards display feed captions.
+        result = [{key: value for key, value in block.items() if key != "caption"} for block in result]
+    return {
+        **{key: post[key] for key in ("id", "date", "emoji", "pinned") if key in post},
+        "preview": {"blocks": result, "photo": photo, "clipped": not full or (hide_code and bool(code_blocks))},
+    }
 
 
 # Labels shared with generated metadata/feeds; keep these defaults in sync with script.js.
