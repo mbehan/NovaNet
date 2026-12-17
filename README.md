@@ -1,73 +1,62 @@
 # NovaNet
 
-NovaNet gives you the easy posting feel of social media on a website you own. Share short posts, blogs, photos, videos, links, and code. Friends can visit your domain or follow along through RSS.
+**Want to create a website and start posting? Head to [novanet-template](https://github.com/mbehan/novanet-template).** Its README covers getting started, the app, example websites, and hosting options. Choose **Use this template → Create a new repository** there to start your own site.
 
-The intended way to post is through the **companion iOS app** but if you're interested you can do everything manually however you want - it is *your* site after all.
+This repository is for **development of the NovaNet website product**. It contains the shared website implementation, demos, client requirements, documentation, and development tools.
 
-The website itself is plain HTML, CSS and JavaScript and you can host it anywhere.
+NovaNet is a configurable static website for publishing a personal post feed. The implementation uses plain HTML, CSS, JavaScript, and JSON, with no application server, database, package installation, or required build step.
 
-## Get Started Quickly
+## Working on NovaNet
 
-1. Open **[novanet-template](https://github.com/mbehan/novanet-template)** on GitHub and choose **Use this template → Create a new repository**. This creates your own independent repository with the complete website at its root.
-2. **Make it yours.** Edit `config.json` in your website folder with your name, bio, links, and photos. Set `site.url` to your public website address, including any path such as `/my-website`.
-3. **Prepare and publish your site.** The app will prepare page metadata and feeds. Until that workflow is ready, the [manual guide](MANUAL_EDITING.md#setup) explains how to finish setup and preview. Publish your website folder's contents to your static host; for `novanet-template`, that is the repository root.
+Fork or clone this repository to work on the shared implementation. From the repository root, serve it over HTTP so the browser can load its JSON files:
 
-Everything your website needs lives in [site/](site/), with an empty feed ready for your first post. The sample posts and alternate designs stay in `demo/`; guides and development tools stay outside the published site. The copied folder can have any name and needs no path edits. Keep all its files, including `VERSION` and asset licence credits.
+```sh
+python3 -m http.server 8000
+```
 
-This repository is for NovaNet development and documentation. The template receives the same website files and matching release tags, starting at `v0.4.2`. Paths below use this product's `site/` layout; omit that prefix in a template checkout.
+Open these local pages:
 
-Advanced/developer option: fork or clone this NovaNet product repository to work on the shared implementation, demos, or tools; its website lives in `site/`. For manual setup without GitHub, download the [template release files](https://github.com/mbehan/novanet-template/tags) or copy `site/` from a [product release](https://github.com/mbehan/NovaNet/tags). See the [manual guide](MANUAL_EDITING.md#setup) for those alternatives.
+- [Default demo](http://localhost:8000/demo/index.html) and [alternate demo](http://localhost:8000/demo/alternate.html): two configurations using the same renderer and posts.
+- [Starter website](http://localhost:8000/site/): the deployable website with an empty feed.
+- [Repository welcome page](http://localhost:8000/): links to the starter, demos, and guidance.
 
-Opening the repository root shows a welcome page with links to your site, the demos, and setup guidance.
+Use the demos or temporary website copies to try changes. The starter's personal files stay fixed between releases unless a migration explicitly requires a change. See [AGENTS.md](AGENTS.md) for development conventions, file ownership, validation, and release preparation.
 
-Hosting setup and publishing are handled by your chosen host or external tooling. See the [manual guide](MANUAL_EDITING.md#publishing) for the folder to publish.
+## Repository layout
 
-## Make It Your Own
-
-Most changes only need `site/config.json`:
-
-| Section | What you can change |
+| Path | Purpose |
 | --- | --- |
-| `site` | Page title, description, public URL, and language |
-| `profile` | Name, handle, bio, location, and links |
-| `assets` | Profile photo and favicons |
-| `theme` | Fonts, colours, text sizes, shadows, and rounded corners |
-| `features` | Emoji artwork, filtering, and hover effects |
-| `labels` | Button labels and other interface wording |
+| [site/](site/) | Complete deployable website; shared renderer, styles, and starter files |
+| [demo/](demo/) | Sample content and alternate designs using the shared implementation |
+| [docs/](docs/) | Format contracts, configuration documentation, and design decisions |
+| [scripts/](scripts/) | Development checks and the optional metadata/feed preparation helper |
+| [CLIENT_APPLICATION_SPEC.md](CLIENT_APPLICATION_SPEC.md) | Requirements for compatible clients and website file editing |
+| [MANUAL_EDITING.md](MANUAL_EDITING.md) | Detailed file editing, preview, and helper instructions |
+| [UPDATING.md](UPDATING.md) | Update contracts and product/template release procedures |
+| [CHANGELOG.md](CHANGELOG.md) | Release notes and required migrations |
 
-Try a different `theme.postBackgrounds` list, or set `theme.radii.card` to `"8px"` for smaller corners. Leave `profile.handle` empty to show your name instead. Replace the placeholder silhouette with your own photo and update `profile.photoAlt` to describe it.
+Only `site/` is the deployable website. The template distributes its released contents at the repository root; product documentation, demos, and scripts stay here.
 
-Theme colours use page, post and inverse background/text pairs. Secondary colours derive from those roles; syntax colours and shadows are configurable too. See [theme colours and migration](docs/theme-colours.md) for the relationships and 0.4.x mapping.
+## Building compatible clients and websites
 
-Text sizes have eleven primary settings for profile, bio, posts, code and emoji. Optional advanced overrides provide finer control without filling everyday settings with every label size. See [text sizes and migration](docs/text-sizes.md).
+The [client specification](CLIENT_APPLICATION_SPEC.md) defines the contracts for posts, configuration, media, the website shell, managed metadata, and prepared feeds. Clients prepare complete static output ready for publication; authentication and hosting integrations are outside that contract.
 
-Button text, dates, counts and accessibility descriptions can be customised through optional [labels and wording](docs/labels.md), including whole-phrase templates for dynamic text.
+For implementation details, consult:
 
-The starter lists all fixed base labels, and fixed fallbacks use those same starter values. Automatic text-size overrides and extra plural forms stay optional. Building a config editor? The versioned [configuration reference](docs/configuration-reference.md) provides labels, defaults and automatic relationships, including settings absent from an owner's config. It stays in product documentation rather than in each website.
+- [Configuration reference](docs/configuration-reference.md), with versioned settings, defaults, and automatic relationships.
+- [Theme colours](docs/theme-colours.md), [text sizes](docs/text-sizes.md), and [labels and wording](docs/labels.md).
+- [Prepared post data](docs/prepared-post-data.md), for optional chunked output alongside canonical posts.
+- [Inline Markdown decision](docs/decisions/inline-markdown.md), for the supported grammar and rendering rules.
 
-Compare the [default config](demo/config.json) and [alternate config](demo/config_alternate.json) for two different looks using the same code and posts: colourful and playful, or light and quiet. You can [preview both demos](MANUAL_EDITING.md#previewing) before setting up your own site.
+Use the documentation at the release tag matching a website's `VERSION` when implementing compatibility with that release.
 
-Want to go further? Your `site/index.html` is yours to tweak. Keep its `#profile`, `#posts`, and `#site-footer` elements and the shared script/style links. You can edit `site/style.css` and `site/script.js` too; changes to those shared files may need merging when you take updates.
+## Releases
 
-## Posting
+The current release is **0.9.0**, tagged as `v0.9.0`. [site/VERSION](site/VERSION), the client specification, and configuration reference identify the same product release. The template receives matching release tags.
 
-Write, add photos or other media, and continue a thought in a thread — that's the experience we're building for the iOS app. It will handle post data, media preparation, link previews, code highlighting, page metadata, and feeds.
+Before `1.0.0`, patches cover compatible fixes and documentation changes; minor releases add features and may change contracts. After `1.0.0`, breaking contracts require a major release. [CHANGELOG.md](CHANGELOG.md) records migration requirements, and published tags remain fixed.
 
-Photos and videos can have an optional plain-text `caption`, for example `{"type": "image", "src": "assets/site/photo.jpg", "alt": "A coastal path", "caption": "The walk home"}`. Single-media posts show captions over their feed previews; post details show captions beneath each photo or video. Captions stay separate from alternative text.
-
-Prefer working with files yourself? You can [hand-edit posts and generate feeds with the included script](MANUAL_EDITING.md). Text supports `*emphasis*`, `[plain-label links](https://example.com)`, and single-backtick inline code, all within one line. Building another posting tool? The [client specification](CLIENT_APPLICATION_SPEC.md) defines the file contracts.
-
-## Taking Updates
-
-Your posts, config, HTML, and media belong to you, whether you created a repository from the template or copied the website files.
-
-Read [CHANGELOG.md](CHANGELOG.md) for changes since your folder's `VERSION`. Repositories created with **Use this template** have independent history and use the same copy-based update process as downloaded sites: adopt shared files from a newer release while preserving personal files. They do not have GitHub's **Sync fork** update path. Existing forks can continue using their current upstream and layout. Complete any listed follow-up steps and preview before publishing. [UPDATING.md](UPDATING.md) explains the workflows.
-
-## Versioning
-
-The current release is **0.9.0**, tagged as `v0.9.0`. [site/VERSION](site/VERSION) identifies the implementation; the client specification and configuration reference share that version, and release tags preserve them together. The website template uses the same tag and root `VERSION`, including for documentation-only patches.
-
-Before `1.0.0`, patches are compatible fixes and documentation changes; minor releases add features and may break contracts. After `1.0.0`, breaking changes require a major release. [CHANGELOG.md](CHANGELOG.md) records required changes, and released tags stay fixed. Publication consists of pushing and verifying both repositories’ release branches and annotated tags; GitHub release pages are optional. Keep `site/VERSION` unchanged when posting or editing your config.
+Follow [Preparing NovaNet Releases](UPDATING.md#preparing-novanet-releases) for validation, version alignment, and template synchronisation. Consumer websites adopt completed releases independently, following the [update guide](UPDATING.md).
 
 ## Credits
 
