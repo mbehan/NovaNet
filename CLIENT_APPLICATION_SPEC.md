@@ -1,8 +1,8 @@
-# NovaNet 0.9.0 Client Application Specification
+# NovaNet 1.0.0 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.9.0`, for NovaNet `v0.9.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `1.0.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -83,7 +83,7 @@ Every block MUST have the exact `type` below. Required text and source fields MU
 
 | `type` | Required fields | Optional fields | Client editing requirements |
 | --- | --- | --- | --- |
-| `paragraph` | `text`: string | None | Edit literal text and supported inline Markdown. |
+| `paragraph` | `text`: string | None | Edit literal text and supported post Markdown. |
 | `quote` | `text`: string | None | Edit literal text and supported inline Markdown; retain quote styling. |
 | `code` | `code`: string | `language`: string, `label`: string, `tokens`: array | Preserve source exactly; update or remove highlighting when source or language changes. |
 | `image` | `src`: string | `alt`: string, `caption`: string | Add or replace the image and edit its alternative text and caption. |
@@ -94,7 +94,7 @@ Clients MUST allow adding, removing, and reordering blocks within a post without
 
 ### 4.1 Paragraphs And Quotes
 
-NovaNet inline Markdown supports `*emphasis*`, `[label](https://example.com)`, and inline code enclosed by single backticks. It applies to paragraph and quote text and the website's `profile.bio`. Formatting is flat and confined to one line. Link labels are plain text. Underscore emphasis, bold, headings, lists, images, HTML, and nested formatting are unsupported.
+NovaNet supports `*emphasis*`, `[label](https://example.com)`, and inline code enclosed by single backticks in paragraph and quote text and the website's `profile.bio`. Inline formatting is flat and confined to one line. Link labels are plain text. Paragraph text also supports headings and flat lists as defined in section 4.1.3. Underscore emphasis, bold, images, HTML, and nested formatting are unsupported.
 
 Clients MUST store literal source text, not rendered HTML or pre-escaped entities. Newlines remain actual characters, serialised as `\n` or `\r` by a JSON serializer. A rich editor MUST only offer formatting it can faithfully encode in this grammar. Quote attribution can be written in the text or another paragraph; there is no separate attribution field.
 
@@ -121,7 +121,7 @@ A **line boundary** is LF or CR. Stop expression searches before either characte
 
 Ordinary and decoded text MUST be HTML-escaped. Literal HTML and entity spellings are text: `<b>&amp;</b>` becomes `&lt;b&gt;&amp;amp;&lt;/b&gt;`. Attribute values MUST also escape quotes. Equivalent safe entity spellings are acceptable. Emoji substitution is a separate website display feature for ordinary text, emphasis, and plain link labels; feeds retain Unicode emoji.
 
-For paragraph and quote blocks, replace each LF or CRLF after inline rendering with `<br>`; the feed helper additionally writes formatting whitespace after the break. A lone CR is retained. Profile bios use the inline stage without this paragraph line-break conversion. Source strings MUST remain unchanged when saved.
+For prose within paragraphs and quote blocks, replace each LF or CRLF after inline rendering with `<br>`; the feed helper additionally writes formatting whitespace after the break. A lone CR is retained. Profile bios use the inline stage without this paragraph line-break conversion. Source strings MUST remain unchanged when saved.
 
 #### 4.1.2 Inline Markdown Conformance Fixtures
 
@@ -143,6 +143,22 @@ _word_                          _word_
 [*label*](javascript:x)          [*label*](javascript:x)
 [x](#a(b)c)                      <a href="#a(b)c">x</a>
 ```
+
+#### 4.1.3 Headings And Lists
+
+Scan each `paragraph.text` independently, one LF- or CRLF-delimited line at a time. Markers must start at the first character of the line and be followed by one or more ASCII spaces or tabs, then non-empty text. A lone CR does not delimit a line and disqualifies a line from block formatting.
+
+| Syntax | Rendering |
+| --- | --- |
+| Two to six hashes, such as `## Heading` | Emit `<h2>` through `<h6>` according to the number of hashes. Trailing hashes are ordinary text. |
+| `- Item`, `+ Item`, or `* Item` | Consecutive unordered lines form one `<ul>`, even if the markers differ. Each line is one `<li>`. |
+| One to nine ASCII digits and a period, such as `3. Item` | Consecutive ordered lines form one `<ol>`. Use the first marker's number as its start and count up for subsequent items regardless of their original numbers. Omit the `start` attribute when the start is 1. |
+
+Render the text after each marker and its separating whitespace with the existing inline grammar. A heading, unmarked line, blank line, or change of list type ends a list. Indented markers and continuation lines are ordinary prose. There is no nesting, task-list syntax, block quoting, fenced code, or Setext heading syntax. Quotes and profile bios use inline formatting only.
+
+Render contiguous unmarked lines as a paragraph with the existing line breaks. When at least one heading or list is recognised, discard blank lines at the edges of these prose runs and preserve line breaks within them. A blank line contains only ASCII spaces or tabs, or is empty. When no heading or list is recognised, use the existing single-paragraph rendering unchanged.
+
+[fixtures/post-markdown.json](fixtures/post-markdown.json) defines the expected paragraph fragments for website, feeds, and independent previews. Compare semantic elements and text according to section 4.1.2, ignoring serialisation whitespace between block-level elements and the website's layout wrapper.
 
 ### 4.2 Code And Syntax Highlighting
 
@@ -451,7 +467,7 @@ Feed content is an HTML `<article>` containing the full supported content blocks
 
 | Block | Feed representation |
 | --- | --- |
-| `paragraph` | `<p>` containing safe inline Markdown and line breaks. |
+| `paragraph` | One or more `<p>`, heading or list elements according to section 4.1.3. |
 | `quote` | `<blockquote>` containing safe inline Markdown and line breaks. |
 | `code` | `<pre><code>` with a `language-...` class only when a non-empty language is supplied, literal escaped source, and only valid allowlisted token spans. Omitted/empty language remains unspecified. The displayed label is omitted. |
 | `image` | Without a caption, an image inside a paragraph, with absolute `src` and escaped `alt`. With a caption, wrap the image in `<figure>` followed by `<figcaption>` containing escaped literal caption text and `<br>` for LF/CRLF line breaks. |
@@ -462,7 +478,7 @@ Related-post links use the same parent graph and missing-parent/cycle handling a
 
 An entry summary is the literal text of its first paragraph or quote when non-empty; otherwise its first image's `alt` or `labels.photoPost` (default `Photo post`); otherwise its first video's `alt` or `labels.videoPost` (default `Video post`); otherwise `labels.postBy`, substituting `{author}` with the feed author name (default `Post by {author}`). Summaries do not invent a title or strip Markdown from source text.
 
-Clients MUST apply the inline Markdown parsing rules and conformance fixtures in sections 4.1.1–4.1.2, along with the same HTML escaping, token validation, and plain-code fallback as the website. Feed HTML must not contain externally supplied highlighting or preview HTML. RSS/XML must remain well formed even when source text contains XML characters or a CDATA terminator. Equivalent escaping and serialisation are acceptable; formatting whitespace between blocks or quote style need not be byte-identical across implementations. Whitespace in source text follows section 4.1.1.
+Clients MUST apply the Markdown parsing rules and conformance fixtures in sections 4.1.1–4.1.3, along with the same HTML escaping, token validation, and plain-code fallback as the website. Feed HTML must not contain externally supplied highlighting or preview HTML. RSS/XML must remain well formed even when source text contains XML characters or a CDATA terminator. Equivalent escaping and serialisation are acceptable; formatting whitespace between blocks or quote style need not be byte-identical across implementations. Whitespace in source text follows section 4.1.
 
 ### 9.4 RSS And JSON Feed Files
 
@@ -601,6 +617,7 @@ These are requirements to test when implementing a client. They are not an exist
 | Every content type | Create, edit every supported field, reorder, and remove each of the six types, both alone and in mixed posts. Multiple images, videos, links, and snippets retain order and metadata. |
 | Text and escaping | Quotes, Unicode, backslashes, multiline text, allowed inline Markdown, and literal HTML survive a save/load cycle. Unsupported markup is not represented as supported formatting. |
 | Inline Markdown parity | Generated feed HTML and any independent paragraph/quote preview parser pass the shared fixtures in section 4.1.2, including opaque literal fallback, single-line boundaries, ASCII whitespace, escaped delimiters, plain labels, unsupported nesting/runs, Unicode combining characters, safe links, and feed URL resolution. |
+| Post Markdown parity | Generated feed HTML and any independent paragraph preview pass the shared fixtures in section 4.1.3, including heading levels, list grouping and numbering, inline formatting, and literal fallback for indented or incomplete markers. |
 | Highlighting | All nine token types and untyped segments render safely; token text exactly reproduces source. Code/language edits regenerate or remove tokens. Unknown languages and failed highlighting remain publishable as plain code. |
 | Media | Local paths resolve within the completed site files; replacement uses coherent new references. Missing posters have an explained fallback. Playback is verified for documented browser targets. Shared assets remain after deletion. |
 | Links | URL-only cards work, metadata can be corrected, and changed destinations do not retain stale metadata silently. Invalid link-block URLs are rejected. |

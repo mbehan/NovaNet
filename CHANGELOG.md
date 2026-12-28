@@ -2,6 +2,13 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 1.0.0 — Unreleased
+
+- Add headings and flat ordered and unordered lists to post paragraph text. Heading and list-item text uses the existing inline syntax for emphasis, links and code. Quotes and profile bios continue to use inline syntax only.
+- Render the same syntax in post cards, detail pages, RSS and JSON Feed. Add shared conformance examples for clients and a demo post.
+
+**Migration:** Existing HTML, configuration, and post data can be used as-is. Review paragraphs with lines that begin with heading or list markers, since those lines can now display as formatted text. Regenerate RSS and JSON Feed with the updated helper or a conforming client if existing posts use these markers. Prepared post data needs no regeneration for this change alone.
+
 ## 0.9.0 — 29 November 2026
 
 - Add optional prepared post data. The homepage can render from its first-page file. Older pages and emoji filters use an archive index and preview chunks, and post details load the selected thread's full content.

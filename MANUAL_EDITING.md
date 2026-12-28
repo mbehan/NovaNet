@@ -61,6 +61,8 @@ Put new posts at the top; NovaNet follows the file's order. Give each post a uni
 
 Mix paragraphs, quotes, images, videos, links, and code in a post's `content` array. The [sample posts](demo/posts.json) show each type. Text supports `[plain-label links](https://example.com)`, `*emphasis*`, and single-backtick inline code. Keep each expression on one line. Formatting is flat: link labels are plain text, and emphasis cannot contain links or code. Underscores, bold, repeated delimiters, and incomplete expressions remain literal. Use a backslash to escape formatting punctuation. The [client specification](CLIENT_APPLICATION_SPEC.md#41-paragraphs-and-quotes) and [fixtures](fixtures/inline-markdown.json) define the complete grammar.
 
+Paragraph text also supports headings and flat lists. Begin a line with `##` through `######` for a heading, `-`, `+`, or `*` for a bullet, or a number and period such as `1.` for a numbered item. Follow the marker with a space and the text. Keep list items on consecutive, unindented lines. A blank line starts a new list if another item follows. Indent a marker by one space to keep it literal. See [the paragraph syntax rules](CLIENT_APPLICATION_SPEC.md#413-headings-and-lists).
+
 A few options, added alongside `id`:
 
 - `"pinned": true` keeps a post or thread at the front.

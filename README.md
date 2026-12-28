@@ -46,13 +46,13 @@ For implementation details, consult:
 - [Configuration reference](docs/configuration-reference.md), with versioned settings, defaults, and automatic relationships.
 - [Theme colours](docs/theme-colours.md), [text sizes](docs/text-sizes.md), and [labels and wording](docs/labels.md).
 - [Prepared post data](docs/prepared-post-data.md), for optional chunked output alongside canonical posts.
-- [Inline Markdown decision](docs/decisions/inline-markdown.md), for the supported grammar and rendering rules.
+- [Post Markdown](CLIENT_APPLICATION_SPEC.md#41-paragraphs-and-quotes), including the inline grammar and flat headings and lists.
 
 Use the documentation at the release tag matching a website's `VERSION` when implementing compatibility with that release.
 
 ## Releases
 
-The current release is **0.9.0**, tagged as `v0.9.0`. [site/VERSION](site/VERSION), the client specification, and configuration reference identify the same product release. The template receives matching release tags.
+This branch prepares **1.0.0**. The latest published release is **0.9.0**, tagged as `v0.9.0`. [site/VERSION](site/VERSION), the client specification, and configuration reference identify the version in this checkout. The template receives matching release tags.
 
 Before `1.0.0`, patches cover compatible fixes and documentation changes; minor releases add features and may change contracts. After `1.0.0`, breaking contracts require a major release. [CHANGELOG.md](CHANGELOG.md) records migration requirements, and published tags remain fixed.
 

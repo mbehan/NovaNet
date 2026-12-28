@@ -418,7 +418,7 @@ def content_block_html(block: dict, site: dict) -> str:
     block_type = block.get("type")
 
     if block_type == "paragraph":
-        return f'  <p>{paragraph_text_html(block.get("text", ""), site)}</p>'
+        return "  " + post_markdown_html(str(block.get("text") or ""), site)
 
     if block_type == "quote":
         return f'  <blockquote>{paragraph_text_html(block.get("text", ""), site)}</blockquote>'
@@ -479,6 +479,61 @@ def code_content_html(block: dict) -> str:
         if "type" in token else text_escape(token["text"])
         for token in tokens
     )
+
+
+def post_markdown_html(source: str, site: dict) -> str:
+    """Render headings and flat lists within a paragraph's literal source."""
+    marker = re.compile(r"(#{2,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)")
+    blank = re.compile(r"[ \t]*")
+    blocks = []
+    text = []
+    list_tag = None
+    list_start = ""
+    items = []
+    has_structure = False
+
+    def flush():
+        nonlocal list_tag
+        if list_tag:
+            blocks.append(f"<{list_tag}{list_start}>{''.join(items)}</{list_tag}>")
+            items.clear()
+            list_tag = None
+        while text and blank.fullmatch(text[-1]):
+            text.pop()
+        if text:
+            blocks.append("<p>" + paragraph_text_html("\n".join(text), site) + "</p>")
+            text.clear()
+
+    for line in source.replace("\r\n", "\n").split("\n"):
+        match = marker.fullmatch(line)
+        if not match:
+            if list_tag:
+                flush()
+            if text or not blank.fullmatch(line):
+                text.append(line)
+            continue
+
+        has_structure = True
+        prefix, label = match.groups()
+        label = inline_markdown_html(label, site)
+        if prefix.startswith("#"):
+            flush()
+            tag = f"h{len(prefix)}"
+            blocks.append(f"<{tag}>{label}</{tag}>")
+            continue
+
+        tag = "ol" if prefix.endswith(".") else "ul"
+        if list_tag != tag:
+            flush()
+            list_tag = tag
+            start = int(prefix[:-1]) if tag == "ol" else 1
+            list_start = f' start="{start}"' if start != 1 else ""
+        items.append(f"<li>{label}</li>")
+
+    if not has_structure:
+        return f"<p>{paragraph_text_html(source, site)}</p>"
+    flush()
+    return "\n  ".join(blocks)
 
 
 def paragraph_text_html(value: str, site: dict) -> str:

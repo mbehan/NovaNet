@@ -1079,7 +1079,7 @@ function pinnedTemplate(post) {
   return `<span class="pinned-label">${uiEmojiTemplate("📌", "")} ${escapeHtml(labelText("pinned"))}</span>`;
 }
 
-// Content blocks and lightweight inline Markdown
+// Content blocks and lightweight post Markdown
 function postBodyTemplate(post, isPreview) {
   const detailBlocks = isPreview ? [] : normalizeContentBlocks(post.content);
   const preview = isPreview ? preparedPreviews.get(post.id) ?? postPreview(post) : null;
@@ -1155,7 +1155,66 @@ function contentBlockTemplate(block, paragraphIndex, isPreview, isPhotoPost = fa
     paragraphIndex > 0 ? "post-paragraph-rest" : "",
     block.type === "quote" ? "post-quote" : ""
   ].filter(Boolean).join(" ");
+  if (block.type === "paragraph") {
+    const markdown = postMarkdownHtml(block.text);
+    if (markdown !== null) {
+      return `<div class="${paragraphClass} post-markdown">${markdown}</div>`;
+    }
+  }
   return `<p class="${paragraphClass}">${paragraphTextHtml(block.text || "")}</p>`;
+}
+
+// Recognise only unindented heading and list markers. Item and heading text uses
+// the same flat inline grammar as ordinary post text.
+function postMarkdownHtml(source) {
+  const lines = source.split(/\r?\n/);
+  const marker = /^(#{2,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)$/;
+  const blank = /^[ \t]*$/;
+  const blocks = [];
+  let text = [];
+  let list = null;
+  let hasStructure = false;
+
+  function flush() {
+    if (list) {
+      const start = list.tag === "ol" && list.start !== 1 ? ` start="${list.start}"` : "";
+      blocks.push(`<${list.tag}${start}>${list.items.join("")}</${list.tag}>`);
+      list = null;
+    }
+    if (text.length) {
+      while (text.length && blank.test(text[text.length - 1])) text.pop();
+      if (text.length) blocks.push(`<p>${paragraphTextHtml(text.join("\n"))}</p>`);
+      text = [];
+    }
+  }
+
+  for (const line of lines) {
+    const match = marker.exec(line);
+    if (!match) {
+      if (list) flush();
+      if (text.length || !blank.test(line)) text.push(line);
+      continue;
+    }
+
+    hasStructure = true;
+    const [, prefix, label] = match;
+    if (prefix[0] === "#") {
+      flush();
+      const tag = `h${prefix.length}`;
+      blocks.push(`<${tag}>${inlineMarkdownHtml(label)}</${tag}>`);
+      continue;
+    }
+
+    const tag = prefix.endsWith(".") ? "ol" : "ul";
+    if (list?.tag !== tag) {
+      flush();
+      list = { tag, start: Number.parseInt(prefix, 10), items: [] };
+    }
+    list.items.push(`<li>${inlineMarkdownHtml(label)}</li>`);
+  }
+  if (!hasStructure) return null;
+  flush();
+  return blocks.join("");
 }
 
 function paragraphTextHtml(value) {

@@ -1,5 +1,16 @@
 [
   {
+    "id": "demo-trail-notes",
+    "emoji": "🥾",
+    "date": "2026-05-07",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "## Trail notes\nThe short loop takes about an hour.\n\n### Pack\n- A flask of *hot tea*\n- A spare layer\n\n### On the way\n1. Follow the blue markers.\n2. Turn back at the old bridge."
+      }
+    ]
+  },
+  {
     "id": "demo-photo-gallery",
     "emoji": "📸",
     "date": "2026-05-07",

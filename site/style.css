@@ -546,7 +546,7 @@ a {
   text-transform: uppercase;
 }
 
-/* Text, inline Markdown, and spacing between content blocks */
+/* Text, Markdown, and spacing between content blocks */
 .post-body {
   min-width: 0;
   overflow-x: clip;
@@ -555,11 +555,11 @@ a {
   line-height: 1.15;
 }
 
-.post-body p {
+.post-body > p {
   margin: 0;
 }
 
-.post-body p + p {
+.post-body .post-paragraph + .post-paragraph {
   margin-top: 0.85rem;
 }
 
@@ -570,20 +570,20 @@ a {
   font-style: italic;
 }
 
-.post-body p a {
+.post-body .post-paragraph a {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 0.09em;
   text-underline-offset: 0.13em;
 }
 
-.post-body p a:hover,
-.post-body p a:focus-visible {
+.post-body .post-paragraph a:hover,
+.post-body .post-paragraph a:focus-visible {
   text-decoration-thickness: 0.14em;
   outline: none;
 }
 
-.post-body p code {
+.post-body .post-paragraph code {
   display: inline;
   padding: 0.08em 0.28em 0.12em;
   border: 1px solid var(--inverse-border);
@@ -597,22 +597,54 @@ a {
   white-space: break-spaces;
 }
 
+.post-markdown {
+  overflow-wrap: anywhere;
+}
+
+.post-markdown > * {
+  margin: 0;
+}
+
+.post-markdown > * + * {
+  margin-block-start: 0.6em;
+}
+
+.post-markdown :is(h2, h3, h4, h5, h6) {
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.post-markdown h2 { font-size: 1.35em; }
+.post-markdown h3 { font-size: 1.2em; }
+.post-markdown h4 { font-size: 1.1em; }
+.post-markdown h5 { font-size: 1em; }
+.post-markdown h6 { font-size: 0.9em; }
+
+.post-markdown :is(ul, ol) {
+  list-style-position: inside;
+  padding-inline-start: 0.65em;
+}
+
+.post-markdown li + li {
+  margin-block-start: 0.2em;
+}
+
 /* Keep these pairs explicit: paragraphs and media have different default spacing. */
-.post-body .post-code + p,
-.post-body p + .post-code,
+.post-body .post-code + .post-paragraph,
+.post-body .post-paragraph + .post-code,
 .post-body .post-code + .post-code,
-.post-body .link-previews + p,
-.post-body p + .link-previews,
+.post-body .link-previews + .post-paragraph,
+.post-body .post-paragraph + .link-previews,
 .post-body .post-code + .link-previews,
 .post-body .link-previews + .post-code,
-.post-body .post-content-image-link + p,
-.post-body p + .post-content-image-link,
-.post-body .post-content-image + p,
-.post-body p + .post-content-image,
+.post-body .post-content-image-link + .post-paragraph,
+.post-body .post-paragraph + .post-content-image-link,
+.post-body .post-content-image + .post-paragraph,
+.post-body .post-paragraph + .post-content-image,
 .post-body .post-content-image-link + .post-image-preview-grid,
 .post-body .post-image-preview-grid + .post-content-image-link,
-.post-body p + .post-image-preview-grid,
-.post-body .post-image-preview-grid + p,
+.post-body .post-paragraph + .post-image-preview-grid,
+.post-body .post-image-preview-grid + .post-paragraph,
 .post-body .post-code + .post-content-image-link,
 .post-body .post-content-image-link + .post-code,
 .post-body .post-code + .post-content-image,
@@ -629,8 +661,8 @@ a {
 .post-body .post-image-preview-grid + .post-code,
 .post-body .link-previews + .post-image-preview-grid,
 .post-body .post-image-preview-grid + .link-previews,
-.post-body .post-content-video + p,
-.post-body p + .post-content-video,
+.post-body .post-content-video + .post-paragraph,
+.post-body .post-paragraph + .post-content-video,
 .post-body .post-code + .post-content-video,
 .post-body .post-content-video + .post-code,
 .post-body .link-previews + .post-content-video,
