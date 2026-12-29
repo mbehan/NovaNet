@@ -1,6 +1,6 @@
 # Basic inline Markdown
 
-Accepted for NovaNet 0.4.0, 15 October 2026.
+Accepted for NovaNet 0.4.0, 15 October 2026. NovaNet 1.0 adds double and triple asterisks for bold and bold italic, and a separate paragraph syntax for headings and lists.
 
 ## Requirements
 

@@ -1,5 +1,5 @@
 {
-  "description": "Normative NovaNet 0.4.0 flat inline Markdown examples for CLIENT_APPLICATION_SPEC.md sections 4.1.1–4.1.2. Compare fragments before paragraph line-break conversion; safe equivalent HTML serialisation is acceptable.",
+  "description": "Normative NovaNet 1.0.0 flat inline Markdown examples for CLIENT_APPLICATION_SPEC.md sections 4.1.1–4.1.2. Compare fragments before paragraph line-break conversion; safe equivalent HTML serialisation is acceptable.",
   "openmoji": false,
   "feedBaseUrl": "https://example.com/journal",
   "cases": [
@@ -266,12 +266,12 @@
     {
       "id": "emphasis-double-star",
       "source": "**bold**",
-      "html": "**bold**"
+      "html": "<strong>bold</strong>"
     },
     {
       "id": "emphasis-triple-star",
       "source": "***x***",
-      "html": "***x***"
+      "html": "<strong><em>x</em></strong>"
     },
     {
       "id": "emphasis-opaque-bold",
@@ -316,7 +316,7 @@
     {
       "id": "emphasis-after-unsupported",
       "source": "**bold** then *valid*",
-      "html": "**bold** then <em>valid</em>"
+      "html": "<strong>bold</strong> then <em>valid</em>"
     },
     {
       "id": "emphasis-next-line-still-parses",
@@ -574,6 +574,26 @@
       "id": "link-reject-nonascii-casefold",
       "source": "[x](maİlto:hello@example.com)",
       "html": "[x](maİlto:hello@example.com)"
+    },
+    {
+      "id": "four-stars-literal",
+      "source": "****x****",
+      "html": "****x****"
+    },
+    {
+      "id": "strong-escapes-and-html",
+      "source": "**<b> \\*text\\* &**",
+      "html": "<strong>&lt;b&gt; *text* &amp;</strong>"
+    },
+    {
+      "id": "triple-stars-line-boundary",
+      "source": "***start\nend***",
+      "html": "***start\nend***"
+    },
+    {
+      "id": "triple-stars-opaque-code",
+      "source": "***a `b***c` d***",
+      "html": "***a `b***c` d***"
     }
   ]
 }

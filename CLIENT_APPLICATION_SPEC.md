@@ -94,7 +94,7 @@ Clients MUST allow adding, removing, and reordering blocks within a post without
 
 ### 4.1 Paragraphs And Quotes
 
-NovaNet supports `*emphasis*`, `[label](https://example.com)`, and inline code enclosed by single backticks in paragraph and quote text and the website's `profile.bio`. Inline formatting is flat and confined to one line. Link labels are plain text. Paragraph text also supports headings and flat lists as defined in section 4.1.3. Underscore emphasis, bold, images, HTML, and nested formatting are unsupported.
+NovaNet supports `*emphasis*`, `**bold**`, `***bold italic***`, `[label](https://example.com)`, and inline code enclosed by single backticks in paragraph and quote text and the website's `profile.bio`. Inline formatting is flat and confined to one line. Link labels are plain text. Paragraph text also supports headings and flat lists as defined in section 4.1.3. Underscore emphasis, images, HTML, and nested formatting are unsupported.
 
 Clients MUST store literal source text, not rendered HTML or pre-escaped entities. Newlines remain actual characters, serialised as `\n` or `\r` by a JSON serializer. A rich editor MUST only offer formatting it can faithfully encode in this grammar. Quote attribution can be written in the text or another paragraph; there is no separate attribution field.
 
@@ -102,16 +102,16 @@ This deliberately small, dependency-free grammar replaces the recursive parser f
 
 #### 4.1.1 Inline Markdown Parsing
 
-Clients MUST follow these rules for generated feeds and any independent previews. Scan source from left to right, attempting a backslash escape, a code expression, a link expression (including unsupported image syntax beginning `![`), then an emphasis expression. Ordinary characters accumulate as text. Expressions are consumed whole before rendering; there is no recursive rendering.
+Clients MUST follow these rules for generated feeds and any independent previews. Scan source from left to right, attempting a backslash escape, a code expression, a link expression (including unsupported image syntax beginning `![`), then an asterisk expression. Ordinary characters accumulate as text. Expressions are consumed whole before rendering; there is no recursive rendering.
 
 A **line boundary** is LF or CR. Stop expression searches before either character or at the end of the string. The inline stage preserves all line endings. **Whitespace** for delimiter checks and trimming is only ASCII U+0009–U+000D and U+0020. Other Unicode whitespace is ordinary text. Implementations MUST use these character definitions rather than their platform's defaults, and recognise ASCII delimiters even when followed by combining characters.
 
 | Construct | Parsing and rendering |
 | --- | --- |
-| Backslash escape | Outside code, a backslash escapes only `*`, U+0060 (backtick), `[`, `]`, `(`, `)`, and `\`. Consume both characters and append the second literally. Before any other character, or at end of input, retain the backslash. Escapes apply inside valid emphasis and link labels/destinations. Invalid expressions retain their original source, including backslashes. |
-| Delimiter runs | Count the entire contiguous run of `*` or backticks at the opener. Search for a closing run of exactly the same length on that line; other run lengths do not close it. Runs longer than one character are unsupported and render their entire expression literally, including any apparent formatting inside. |
+| Backslash escape | Outside code, a backslash escapes only `*`, U+0060 (backtick), `[`, `]`, `(`, `)`, and `\`. Consume both characters and append the second literally. Before any other character, or at end of input, retain the backslash. Escapes apply inside valid asterisk expressions and link labels/destinations. Invalid expressions retain their original source, including backslashes. |
+| Delimiter runs | Count the entire contiguous run of `*` or backticks at the opener. Search for a closing run of exactly the same length on that line; other run lengths do not close it. Asterisk runs longer than three and backtick runs longer than one render their entire expression literally, including any apparent formatting inside. |
 | Inline code | A matched pair of single backticks emits `<code>…</code>`. Its content is literal: preserve spaces, tabs, escapes, and Unicode; apply no Markdown or emoji substitution. A differing-length backtick run inside makes the expression unsupported and literal. Backslashes do not escape code delimiters. |
-| Emphasis | A matched pair of single `*` characters emits `<em>…</em>` when decoded content is non-empty and its first and last characters are not whitespace. Escape sequences decode to literal text. A differing-length star run, or an unescaped backtick or `[`, makes the expression unsupported. When searching for its close, consume such code/bracket expressions as units, so their stars cannot close the outer expression. Emphasis can occur inside a word; underscores have no delimiter role. |
+| Asterisk formatting | Emit `<em>…</em>` for one asterisk, `<strong>…</strong>` for two, or `<strong><em>…</em></strong>` for three when decoded content is non-empty and its first and last characters are not whitespace. Escape sequences decode to literal text. A differing-length star run, or an unescaped backtick or `[`, makes the expression unsupported. When searching for its close, consume such code/bracket expressions as units, so their stars cannot close the outer expression. Asterisk formatting can occur inside a word; underscores have no delimiter role. |
 | Link label | Starting at `[`, find the matching unescaped `]` on the same line using bracket depth. Decode escapes. Any unescaped nested `[` makes the link unsupported. The label must be non-empty after whitespace trimming, but rendering preserves its surrounding whitespace. Asterisks and backticks in a label are literal text. The `]` must be immediately followed by `(`. |
 | Link destination | Find the matching unescaped `)` using parenthesis depth, on the same line. Balanced nested parentheses are supported as URL characters. Decode escapes and trim whitespace at both ends; any remaining whitespace makes the link invalid. Do not decode entities or percent escapes. Link titles are unsupported. |
 | Link acceptance | Accept destinations with an ASCII case-insensitive prefix of `http://`, `https://`, `mailto:`, a single leading `/`, or `#`. Reject empty destinations, ordinary relative paths, protocol-relative `//`, and other schemes. This is a prefix allowlist, not full URL validation. Clients SHOULD author absolute HTTPS URLs for portable links. |
@@ -119,7 +119,7 @@ A **line boundary** is LF or CR. Stop expression searches before either characte
 | Image syntax | `![label](destination)` is unsupported. Consume the following bracket/link expression and retain the whole original source as literal text, without creating a link from its label. |
 | Invalid or incomplete expression | Emit the original consumed source as escaped text. A closed but invalid expression consumes through its closing delimiter. An unclosed expression consumes through the end of its line. A bracket label without the immediately following `(` consumes through its `]`. Resume scanning after that range; its contents MUST NOT be reconsidered as formatting. |
 
-Ordinary and decoded text MUST be HTML-escaped. Literal HTML and entity spellings are text: `<b>&amp;</b>` becomes `&lt;b&gt;&amp;amp;&lt;/b&gt;`. Attribute values MUST also escape quotes. Equivalent safe entity spellings are acceptable. Emoji substitution is a separate website display feature for ordinary text, emphasis, and plain link labels; feeds retain Unicode emoji.
+Ordinary and decoded text MUST be HTML-escaped. Literal HTML and entity spellings are text: `<b>&amp;</b>` becomes `&lt;b&gt;&amp;amp;&lt;/b&gt;`. Attribute values MUST also escape quotes. Equivalent safe entity spellings are acceptable. Emoji substitution is a separate website display feature for ordinary text, asterisk formatting, and plain link labels; feeds retain Unicode emoji.
 
 For prose within paragraphs and quote blocks, replace each LF or CRLF after inline rendering with `<br>`; the feed helper additionally writes formatting whitespace after the break. A lone CR is retained. Profile bios use the inline stage without this paragraph line-break conversion. Source strings MUST remain unchanged when saved.
 
@@ -134,7 +134,8 @@ Source                          Expected inline HTML
 *emphasis*                      <em>emphasis</em>
 word*inside*word                 word<em>inside</em>word
 _word_                          _word_
-**bold**                        **bold**
+**bold**                        <strong>bold</strong>
+***bold italic***               <strong><em>bold italic</em></strong>
 * leading*                      * leading*
 *one\* two*                      <em>one* two</em>
 `a\*b`                          <code>a\*b</code>
@@ -150,7 +151,7 @@ Scan each `paragraph.text` independently, one LF- or CRLF-delimited line at a ti
 
 | Syntax | Rendering |
 | --- | --- |
-| Two to six hashes, such as `## Heading` | Emit `<h2>` through `<h6>` according to the number of hashes. Trailing hashes are ordinary text. |
+| One to six hashes, such as `# Heading` | Emit `<h1>` through `<h6>` according to the number of hashes. Trailing hashes are ordinary text. |
 | `- Item`, `+ Item`, or `* Item` | Consecutive unordered lines form one `<ul>`, even if the markers differ. Each line is one `<li>`. |
 | One to nine ASCII digits and a period, such as `3. Item` | Consecutive ordered lines form one `<ol>`. Use the first marker's number as its start and count up for subsequent items regardless of their original numbers. Omit the `start` attribute when the start is 1. |
 

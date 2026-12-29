@@ -483,7 +483,7 @@ def code_content_html(block: dict) -> str:
 
 def post_markdown_html(source: str, site: dict) -> str:
     """Render headings and flat lists within a paragraph's literal source."""
-    marker = re.compile(r"(#{2,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)")
+    marker = re.compile(r"(#{1,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)")
     blank = re.compile(r"[ \t]*")
     blocks = []
     text = []
@@ -578,6 +578,10 @@ def inline_markdown_html(value: str, site: dict) -> str:
                 html.append(f"<code>{content}</code>")
             elif expression["type"] == "emphasis":
                 html.append(f"<em>{content}</em>")
+            elif expression["type"] == "strong":
+                html.append(f"<strong>{content}</strong>")
+            elif expression["type"] == "strongEmphasis":
+                html.append(f"<strong><em>{content}</em></strong>")
             else:
                 href = expression["href"]
                 target = ' target="_blank" rel="noopener noreferrer"' if re.match(r"^https?://", href, re.IGNORECASE) else ""
@@ -603,7 +607,10 @@ def parse_markdown_delimited(source: str, start: int, marker: str) -> dict:
     width = opening_end - start
     index = opening_end
     text = []
-    valid = width == 1
+    kind = ("code" if width == 1 else None) if marker == "`" else {
+        1: "emphasis", 2: "strong", 3: "strongEmphasis"
+    }.get(width)
+    valid = kind is not None
     while index < len(source) and source[index] not in "\r\n":
         character = source[index]
         if marker == "*" and character == "\\" and is_escapable_markdown_character(source[index + 1:index + 2]):
@@ -616,7 +623,7 @@ def parse_markdown_delimited(source: str, start: int, marker: str) -> dict:
                 valid = valid and bool(content) and (marker == "`" or (
                     content[0] not in MARKDOWN_WHITESPACE and content[-1] not in MARKDOWN_WHITESPACE
                 ))
-                return ({"type": "code" if marker == "`" else "emphasis", "text": content, "end_index": end}
+                return ({"type": kind, "text": content, "end_index": end}
                         if valid else literal_markdown_expression(source, start, end))
             valid = False
             text.append(source[index:end])

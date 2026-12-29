@@ -4,12 +4,13 @@ NovaNet and its client application specification share a release version. Each `
 
 ## 1.0.0 — Unreleased
 
-- Add headings and flat ordered and unordered lists to post paragraph text. Heading and list-item text uses the existing inline syntax for emphasis, links and code. Quotes and profile bios continue to use inline syntax only.
+- Add bold and combined bold italic using double and triple asterisks.
+- Add headings from `#` through `######` and flat ordered and unordered lists to post paragraph text. Heading and list-item text uses the existing inline syntax for emphasis, links and code. Quotes and profile bios continue to use inline syntax only.
 - Render the same syntax in post cards, detail pages, RSS and JSON Feed. Add shared conformance examples for clients and a demo post.
 - Limit website feed cards to the first prose paragraph within a selected Text block, including any leading headings. If a list comes first, show its first item. The card indicates when there is more to read.
 - Use the smaller continuation text size and full card width after the opening paragraph in a detail view, including when the opening and continuation are in one Text block.
 
-**Migration:** Existing HTML, configuration, and post data can be used as-is. Review paragraphs with lines that begin with heading or list markers, since those lines can now display as formatted text. Regenerate RSS and JSON Feed with the updated helper or a conforming client if existing posts use these markers. Prepared post data needs no regeneration for this change alone.
+**Migration:** Existing HTML, configuration, and post data can be used as-is. Review existing text that uses double or triple asterisks, or starts a line with a heading or list marker. Regenerate RSS and JSON Feed with the updated helper or a conforming client where the new syntax changes the rendered text. Prepared post data needs no regeneration for this change alone.
 
 ## 0.9.0 — 29 November 2026
 

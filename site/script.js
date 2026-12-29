@@ -1080,7 +1080,7 @@ function pinnedTemplate(post) {
 }
 
 // Content blocks and lightweight post Markdown
-const postMarkdownMarker = /^(#{2,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)$/;
+const postMarkdownMarker = /^(#{1,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)$/;
 const postMarkdownBlank = /^[ \t]*$/;
 
 function postBodyTemplate(post, isPreview) {
@@ -1310,6 +1310,10 @@ function inlineMarkdownHtml(value) {
         html += `<code>${escapeHtml(expression.text)}</code>`;
       } else if (expression.type === "emphasis") {
         html += `<em>${inlineEmojiHtml(expression.text)}</em>`;
+      } else if (expression.type === "strong") {
+        html += `<strong>${inlineEmojiHtml(expression.text)}</strong>`;
+      } else if (expression.type === "strongEmphasis") {
+        html += `<strong><em>${inlineEmojiHtml(expression.text)}</em></strong>`;
       } else {
         const target = /^https?:\/\//i.test(expression.href) ? ' target="_blank" rel="noopener noreferrer"' : "";
         html += `<a href="${escapeHtml(expression.href)}"${target}>${inlineEmojiHtml(expression.text)}</a>`;
@@ -1336,7 +1340,9 @@ function parseMarkdownDelimited(source, start, marker) {
   const width = openingEnd - start;
   let index = openingEnd;
   let text = "";
-  let valid = width === 1;
+  const type = marker === "`" ? (width === 1 ? "code" : null)
+    : ["emphasis", "strong", "strongEmphasis"][width - 1];
+  let valid = Boolean(type);
   while (index < source.length && !isMarkdownLineEnd(source[index])) {
     const character = source[index];
     if (marker === "*" && character === "\\" && isEscapableMarkdownCharacter(source[index + 1])) {
@@ -1349,7 +1355,7 @@ function parseMarkdownDelimited(source, start, marker) {
           !isMarkdownWhitespace(text[0]) && !isMarkdownWhitespace(text[text.length - 1])
         ));
         return valid
-          ? { type: marker === "`" ? "code" : "emphasis", text, endIndex: end }
+          ? { type, text, endIndex: end }
           : literalMarkdownExpression(source, start, end);
       }
       valid = false;

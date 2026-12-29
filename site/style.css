@@ -609,16 +609,22 @@ a {
   margin-block-start: 0.6em;
 }
 
-.post-markdown :is(h2, h3, h4, h5, h6) {
+.post-markdown :is(h1, h2, h3, h4, h5, h6) {
   font-weight: 900;
   line-height: 1.15;
 }
 
+.post-markdown h1 { font-size: 1.55em; }
 .post-markdown h2 { font-size: 1.35em; }
 .post-markdown h3 { font-size: 1.2em; }
 .post-markdown h4 { font-size: 1.1em; }
 .post-markdown h5 { font-size: 1em; }
 .post-markdown h6 { font-size: 0.9em; }
+
+.post-paragraph strong,
+.profile-card p strong {
+  font-weight: 900;
+}
 
 .post-markdown :is(ul, ol) {
   list-style-position: inside;

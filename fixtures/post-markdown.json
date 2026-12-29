@@ -4,8 +4,8 @@
   "cases": [
     {
       "id": "heading-levels",
-      "source": "## Second\n### Third\n#### Fourth\n##### Fifth\n###### Sixth",
-      "html": "<h2>Second</h2><h3>Third</h3><h4>Fourth</h4><h5>Fifth</h5><h6>Sixth</h6>"
+      "source": "# First\n## Second\n### Third\n#### Fourth\n##### Fifth\n###### Sixth",
+      "html": "<h1>First</h1><h2>Second</h2><h3>Third</h3><h4>Fourth</h4><h5>Fifth</h5><h6>Sixth</h6>"
     },
     {
       "id": "mixed-markers",
@@ -35,13 +35,18 @@
     },
     {
       "id": "unsupported-markers-and-plain-breaks",
-      "source": "# Page\n####### Too deep\n##No space\n\\## Literal\n  - Indented\n- \n1) Other\n1234567890. Too many digits\n\nText",
-      "html": "<p># Page<br>####### Too deep<br>##No space<br>\\## Literal<br>  - Indented<br>- <br>1) Other<br>1234567890. Too many digits<br><br>Text</p>"
+      "source": "#No space\n####### Too deep\n##No space\n\\## Literal\n  - Indented\n- \n1) Other\n1234567890. Too many digits\n\nText",
+      "html": "<p>#No space<br>####### Too deep<br>##No space<br>\\## Literal<br>  - Indented<br>- <br>1) Other<br>1234567890. Too many digits<br><br>Text</p>"
     },
     {
       "id": "lone-carriage-return",
       "source": "## One\r- Two\n### Three",
       "html": "<p>## One\r- Two</p><h3>Three</h3>"
+    },
+    {
+      "id": "strong-and-emphasis-in-blocks",
+      "source": "# ***Trail***\n- **A map**",
+      "html": "<h1><strong><em>Trail</em></strong></h1><ul><li><strong>A map</strong></li></ul>"
     }
   ]
 }
