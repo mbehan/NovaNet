@@ -75,20 +75,8 @@ const defaultConfig = {
       postHover: "0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28)",
       content: "0 8px 18px rgba(0, 0, 0, 0.16)"
     },
-    fontSizes: {
-      defaultText: "20px",
-      defaultTextMobile: "18px",
-      profileHeading: "clamp(2.2rem, 3.7vw, 3.2rem)",
-      profileHeadingMobile: "clamp(2.1rem, 11vw, 3.6rem)",
-      profileBio: "1.15rem",
-      postText: "clamp(1.3rem, 2.6vw, 1.75rem)",
-      postBody: "clamp(1.02rem, 1.7vw, 1.22rem)",
-      supportingText: "1rem",
-      code: "0.85rem",
-      postEmoji: "3.15rem",
-      postEmojiMobile: "2.55rem",
-      overrides: {}
-    },
+    // Scales every text size together. Optional theme.fontSizes values replace individual sizes.
+    textScale: 1,
     radii: {
       card: "24px",
       profilePhoto: "26px",
@@ -453,7 +441,9 @@ function applyTheme(theme) {
   const shadows = theme.shadows || {};
   const radii = theme.radii || {};
   const fontSizes = theme.fontSizes || {};
+  const textScale = Number.isFinite(theme.textScale) && theme.textScale > 0 ? theme.textScale : 1;
   const variables = {
+    "--text-scale": textScale,
     "--page-background": colors.pageBackground,
     "--page-text": colors.pageText,
     "--surface-background": colors.surfaceBackground,
@@ -496,16 +486,22 @@ function applyTheme(theme) {
   };
 
   for (const [name, value] of Object.entries(variables)) {
-    // A reset or invalid size falls back to CSS instead of retaining a previous preview.
-    if (name.startsWith("--font-size-")) {
-      root.style.removeProperty(name);
+    if (!name.startsWith("--font-size-")) {
+      if (value) {
+        root.style.setProperty(name, value);
+      }
+      continue;
     }
-    if (value && (!name.startsWith("--font-size-") || CSS.supports("font-size", value))) {
-      root.style.setProperty(name, value);
+    // Sizes left out of config.json, or invalid, use the scaled defaults in style.css.
+    root.style.removeProperty(name);
+    // Hand-set profile headings keep a fixed cap so they fit the sidebar.
+    const size = value && name.startsWith("--font-size-profile-heading") ? `min(${value}, 2.2rem)` : value;
+    if (size && CSS.supports("font-size", size)) {
+      root.style.setProperty(name, size);
     }
   }
 
-  // Removing an override restores the stylesheet's proportional default.
+  // Detail sizes follow the main sizes in style.css unless overridden here.
   const overrides = fontSizes.overrides || {};
   const textOverrides = {
     "--font-size-navigation-text": overrides.navigationText,

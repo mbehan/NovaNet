@@ -1,5 +1,5 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "novaNetVersion": "1.0.0",
   "description": "Versioned client documentation, not a website configuration or a runtime dependency. Defaults describe omitted keys in the browser; empty-value and generated-output differences are explained per setting and in the client specification.",
   "groups": [
@@ -40,13 +40,13 @@
     },
     {
       "id": "textSizes",
-      "label": "Text sizes",
-      "description": "The eleven primary text sizes."
+      "label": "Text size",
+      "description": "One scale for all text on the website."
     },
     {
       "id": "advancedTextSizes",
       "label": "Advanced text sizes",
-      "description": "Optional overrides; omitted settings remain automatic."
+      "description": "Optional hand-set sizes that replace the scaled defaults; omitted settings remain automatic."
     },
     {
       "id": "radii",
@@ -809,191 +809,225 @@
       "starterValue": "0 8px 18px rgba(0, 0, 0, 0.16)"
     },
     {
-      "path": "theme.fontSizes.defaultText",
+      "path": "theme.textScale",
       "group": "textSizes",
-      "label": "Default text",
-      "description": "Inherited body text where no specific size applies. This is not a scale for other sizes.",
-      "type": "string",
-      "format": "css-font-size",
+      "label": "Text size",
+      "description": "Scales all text together. 1 is the standard size, 0.9 is 10% smaller and 1.2 is 20% larger. Sizes set by hand in theme.fontSizes do not change.",
+      "type": "number",
+      "format": "text-scale",
       "level": "primary",
       "default": {
         "kind": "literal",
+        "value": 1
+      },
+      "reset": "remove",
+      "suggestedRange": {
+        "minimum": 0.8,
+        "maximum": 1.4,
+        "step": 0.05
+      },
+      "cssVariable": "--text-scale",
+      "help": "text-sizes.md",
+      "emptyBehavior": "Anything other than a positive number is treated as 1.",
+      "starterValue": 1
+    },
+    {
+      "path": "theme.fontSizes.defaultText",
+      "group": "advancedTextSizes",
+      "label": "Default text",
+      "description": "Inherited body text where no specific size applies. This is not a scale for other sizes; use theme.textScale for that.",
+      "type": "string",
+      "format": "css-font-size",
+      "level": "advanced",
+      "default": {
+        "kind": "textScale",
         "value": "20px"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-default-text",
       "help": "text-sizes.md",
-      "starterValue": "20px"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.defaultTextMobile",
-      "group": "textSizes",
+      "group": "advancedTextSizes",
       "label": "Default text on phones",
       "description": "Inherited body text at widths up to 560px.",
       "type": "string",
       "format": "css-font-size",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "18px"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-default-text-mobile",
       "help": "text-sizes.md",
-      "starterValue": "18px"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.profileHeading",
-      "group": "textSizes",
+      "group": "advancedTextSizes",
       "label": "Profile name or handle",
-      "description": "Main profile heading; capped at 2.2rem and reduced further to fit a single-word name or handle.",
+      "description": "Main profile heading. A hand-set size is capped at 2.2rem; a single-word name or handle shrinks further when needed to fit.",
       "type": "string",
       "format": "css-font-size",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "clamp(2.2rem, 3.7vw, 3.2rem)"
+        "kind": "textScale",
+        "value": "2.2rem"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-profile-heading",
       "help": "text-sizes.md",
-      "starterValue": "clamp(2.2rem, 3.7vw, 3.2rem)"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.profileHeadingMobile",
-      "group": "textSizes",
+      "group": "advancedTextSizes",
       "label": "Profile name or handle on smaller screens",
       "description": "Profile heading when the profile sits above the feed, at widths up to 820px; the same cap and fitting apply.",
       "type": "string",
       "format": "css-font-size",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "clamp(2.1rem, 11vw, 3.6rem)"
+        "kind": "textScale",
+        "value": "clamp(2.1rem, 11vw, 2.2rem)"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-profile-heading-mobile",
       "help": "text-sizes.md",
-      "starterValue": "clamp(2.1rem, 11vw, 3.6rem)"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.profileBio",
-      "group": "textSizes",
+      "group": "advancedTextSizes",
       "label": "Profile bio",
       "description": "Profile biography text.",
       "type": "string",
       "format": "css-font-size",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "1.15rem"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-profile-bio",
       "help": "text-sizes.md",
-      "starterValue": "1.15rem"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.postText",
-      "group": "textSizes",
+      "group": "advancedTextSizes",
       "label": "Post text",
       "description": "Feed text and the opening text in detail views.",
       "type": "string",
       "format": "css-font-size",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "clamp(1.3rem, 2.6vw, 1.75rem)"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-post-text",
       "help": "text-sizes.md",
-      "starterValue": "clamp(1.3rem, 2.6vw, 1.75rem)"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.postBody",
-      "group": "textSizes",
+      "group": "advancedTextSizes",
       "label": "Longer post body",
       "description": "Text after the opening paragraph or quote in multi-paragraph detail views.",
       "type": "string",
       "format": "css-font-size",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "clamp(1.02rem, 1.7vw, 1.22rem)"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-post-body",
       "help": "text-sizes.md",
-      "starterValue": "clamp(1.02rem, 1.7vw, 1.22rem)"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.supportingText",
-      "group": "textSizes",
+      "group": "advancedTextSizes",
       "label": "Buttons, labels and details",
       "description": "Starting size for navigation, handles and automatic supporting sizes.",
       "type": "string",
       "format": "css-font-size",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "1rem"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-supporting-text",
       "help": "text-sizes.md",
-      "starterValue": "1rem"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.code",
-      "group": "textSizes",
+      "group": "advancedTextSizes",
       "label": "Code blocks",
       "description": "Monospaced code-block text; independent of inline code.",
       "type": "string",
       "format": "css-font-size",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "0.85rem"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-code",
       "help": "text-sizes.md",
-      "starterValue": "0.85rem"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.postEmoji",
-      "group": "textSizes",
+      "group": "advancedTextSizes",
       "label": "Post emoji",
       "description": "Native emoji text on wider screens; does not resize OpenMoji artwork or its layout boxes.",
       "type": "string",
       "format": "css-font-size",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "3.15rem"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-post-emoji",
       "help": "text-sizes.md",
-      "starterValue": "3.15rem"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.postEmojiMobile",
-      "group": "textSizes",
+      "group": "advancedTextSizes",
       "label": "Post emoji on phones",
       "description": "Native emoji text at widths up to 560px; does not resize OpenMoji artwork or its layout boxes.",
       "type": "string",
       "format": "css-font-size",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "2.55rem"
       },
       "reset": "remove",
+      "automatic": true,
       "cssVariable": "--font-size-post-emoji-mobile",
       "help": "text-sizes.md",
-      "starterValue": "2.55rem"
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.fontSizes.overrides.navigationText",
@@ -1251,7 +1285,7 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "2.55rem"
       },
       "reset": "remove",
@@ -1363,7 +1397,7 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "1.55rem"
       },
       "reset": "remove",
@@ -1381,7 +1415,7 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "literal",
+        "kind": "textScale",
         "value": "1.4rem"
       },
       "reset": "remove",

@@ -22,26 +22,26 @@ const flatten = (object, prefix = '') => Object.entries(object).flatMap(([key, v
   return value && typeof value === 'object' && !Array.isArray(value)
     ? flatten(value, dotted) : [dotted];
 });
-assert.equal(reference.formatVersion, 1);
+assert.equal(reference.formatVersion, 2);
 assert.equal(reference.novaNetVersion, read('site/VERSION').trim());
 assert(read('CLIENT_APPLICATION_SPEC.md').startsWith(`# NovaNet ${reference.novaNetVersion} Client Application Specification`));
 const groups = new Set(reference.groups.map(group => group.id));
 assert.equal(groups.size, reference.groups.length, 'Duplicate groups');
 const entries = new Map(reference.settings.map(setting => [setting.path, setting]));
 assert.equal(entries.size, reference.settings.length, 'Duplicate setting paths');
-const formats = new Set(['text', 'nonempty-text', 'inline-markdown', 'public-url', 'link-url', 'asset-url', 'stylesheet-url', 'language-tag', 'unicode-emoji', 'boolean', 'color-scheme', 'css-font-family', 'css-color', 'css-box-shadow', 'css-font-size', 'css-border-radius', 'css-color-list', 'profile-links', 'label-template']);
+const formats = new Set(['text', 'nonempty-text', 'inline-markdown', 'public-url', 'link-url', 'asset-url', 'stylesheet-url', 'language-tag', 'unicode-emoji', 'boolean', 'color-scheme', 'css-font-family', 'css-color', 'css-box-shadow', 'css-font-size', 'text-scale', 'css-border-radius', 'css-color-list', 'profile-links', 'label-template']);
 for (const entry of reference.settings) {
   const message = entry.path;
   assert.match(entry.path, /^(site|profile|assets|features|theme|labels)(\.[A-Za-z][A-Za-z0-9]*)+$/);
   assert(groups.has(entry.group), message + ': missing group');
   assert(entry.label?.trim() && entry.description?.trim(), message + ': missing editor wording');
-  assert(['string', 'boolean', 'array'].includes(entry.type), message + ': type');
+  assert(['string', 'boolean', 'array', 'number'].includes(entry.type), message + ': type');
   assert(formats.has(entry.format), message + ': format');
   assert(['primary', 'advanced'].includes(entry.level), message + ': level');
   assert.equal(entry.reset, 'remove', message);
   const rule = entry.default;
-  assert(['literal', 'scale', 'plural', 'unset'].includes(rule?.kind), message + ': default kind');
-  if (rule.kind === 'literal') {
+  assert(['literal', 'scale', 'textScale', 'plural', 'unset'].includes(rule?.kind), message + ': default kind');
+  if (['literal', 'textScale'].includes(rule.kind)) {
     assert(Object.hasOwn(rule, 'value'), message + ': missing literal');
     assert.equal(Array.isArray(rule.value) ? 'array' : typeof rule.value, entry.type, message);
   } else assert(!Object.hasOwn(rule, 'value'), message + ': unexpected literal value');
@@ -49,6 +49,7 @@ for (const entry of reference.settings) {
     assert(entries.has(rule.source), message + ': missing default source');
     assert.equal(entries.get(rule.source).format, entry.format, message + ': incompatible source');
   }
+  if (rule.kind === 'textScale') assert.equal(entry.format, 'css-font-size', message);
   if (rule.kind === 'scale') assert(Number.isFinite(rule.multiplier) && rule.multiplier > 0, message);
   if (entry.help) assert(fs.existsSync(path.resolve(root, 'docs', entry.help)), message + ': help link');
   const initial = get(starter, entry.path);
@@ -101,7 +102,7 @@ for (const [key, value] of Object.entries(helper.labels)) assert.equal(value, st
 
 const variableMap = new Map([...script.matchAll(/"(--font-size-[^"]+)": (fontSizes|overrides)\.([A-Za-z]+)/g)]
   .map(([, variable, section, key]) => [`theme.fontSizes.${section === 'overrides' ? 'overrides.' : ''}${key}`, variable]));
-assert.equal(variableMap.size, 32, 'Expected eleven primary and twenty-one advanced text sizes');
+assert.equal(variableMap.size, 32, 'Expected eleven main and twenty-one detail text sizes');
 const cssDefaults = new Map([...css.slice(0, css.indexOf('\n}\n')).matchAll(/(--[\w-]+): (.+);/g)].map(([, key, value]) => [key, value]));
 for (const [, variable, section, key] of script.matchAll(/"(--[^"\s]+)": (colors|shadows|radii|theme)\.([A-Za-z]+)/g)) {
   const dotted = section === 'theme' ? `theme.${key}` : `theme.${section}.${key}`;
@@ -114,17 +115,19 @@ for (const [dotted, variable] of variableMap) {
   assert.equal(entry.cssVariable, variable, dotted);
   const rule = entry.default;
   let expected = rule.value;
+  if (rule.kind === 'textScale') expected = `calc(${rule.value} * var(--text-scale))`;
   if (rule.kind === 'scale') {
     const sourceVariable = entries.get(rule.source).cssVariable;
     expected = rule.multiplier === 1 ? `var(${sourceVariable})` : `calc(var(${sourceVariable}) * ${rule.multiplier})`;
   }
   assert.equal(cssDefaults.get(variable), expected, dotted + ': automatic CSS mismatch');
-  if (dotted.includes('.overrides.')) {
-    assert.equal(entry.level, 'advanced', dotted);
-    assert.equal(entry.automatic, true, dotted);
-    assert.equal(get(starter, dotted), undefined, dotted + ': starter must retain Automatic');
-  }
+  assert.equal(entry.level, 'advanced', dotted);
+  assert.equal(entry.automatic, true, dotted);
 }
+const textScale = entries.get('theme.textScale');
+assert.equal(textScale.level, 'primary');
+assert.equal(cssDefaults.get(textScale.cssVariable), String(textScale.default.value));
+assert(textScale.suggestedRange.minimum > 0 && textScale.suggestedRange.minimum < 1 && textScale.suggestedRange.maximum > 1);
 for (const family of ['postCount', 'daysAgo', 'moreImages']) for (const category of ['zero', 'one', 'two', 'few', 'many', 'other']) {
   const dotted = `labels.${family}${category[0].toUpperCase()}${category.slice(1)}`;
   const entry = entries.get(dotted);
@@ -140,5 +143,5 @@ assert.deepEqual(starter.labels, defaults.labels, 'Starter must expose all fixed
 const supported = new Set([...flatten(defaults), ...extraPaths, ...variableMap.keys(),
   ...['postCount', 'daysAgo', 'moreImages'].flatMap(family => ['Zero', 'Two', 'Few', 'Many'].map(category => `labels.${family}${category}`))]);
 assert.deepEqual([...entries.keys()].sort(), [...supported].sort(), 'Reference contains unsupported settings');
-assert.equal(get(starter, 'theme.fontSizes.overrides'), undefined);
+assert.equal(get(starter, 'theme.fontSizes'), undefined, 'Starter must leave every size automatic');
 console.log(`Configuration reference ${reference.novaNetVersion}: ${entries.size} settings, ${variableMap.size} text sizes and 48 base labels agree with the renderer, CSS, starter and output helper.`);

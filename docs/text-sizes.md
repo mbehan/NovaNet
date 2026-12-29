@@ -1,19 +1,49 @@
 # Text Sizes
 
-NovaNet 0.7.0 retains the 0.6.0 separation of everyday text sizes from optional advanced overrides. The starter keeps the same appearance as 0.6.0. Fixed fallback values now match the starter, including both profile-heading expressions; review [partial-config upgrades](configuration-reference.md#upgrading-from-060). Settings live in `theme.fontSizes`; values are CSS font-size strings such as `18px`, `0.95rem` or `clamp(1rem, 2vw, 1.3rem)`.
+Set `theme.textScale` in `config.json` to make all the text on your website larger or smaller:
 
-NovaNet 0.8.0 adds the optional `mediaCaption` advanced size; existing configs need no changes. Caption colours reuse the existing post-text and inverse media-overlay roles.
+```json
+{
+  "theme": {
+    "textScale": 1.1
+  }
+}
+```
 
-## Primary Sizes
+`1` is the standard size, `0.9` is 10% smaller and `1.2` is 20% larger. Every size changes by the same proportion, so headings, posts and labels keep their relationship on desktop and phones. Use a plain number, without quotes or a percent sign. Values from `0.8` to `1.4` suit the standard layout. Leaving the setting out, or using anything other than a positive number, gives the standard size.
 
-Start with these eleven settings. Missing settings use the defaults below.
+Text scaling does not change spacing, photos, OpenMoji artwork or the boxes around emoji. A single-word name or handle still shrinks when needed to fit the profile panel.
 
-| Key | Suggested client label | What changes | Default |
+## Setting Individual Sizes
+
+Most websites only need `textScale`. For finer control, edit `config.json` by hand and add individual sizes to `theme.fontSizes`. Values are CSS font sizes such as `18px`, `0.95rem` or `clamp(1rem, 2vw, 1.3rem)`.
+
+A size you set here is used exactly as written. It replaces the scaled default and does not change with `textScale`. Sizes you leave out keep following the scale. In this example the website's text is 10% larger, while code blocks and dates stay at fixed sizes:
+
+```json
+{
+  "theme": {
+    "textScale": 1.1,
+    "fontSizes": {
+      "code": "0.85rem",
+      "overrides": {
+        "postDate": "0.9rem"
+      }
+    }
+  }
+}
+```
+
+Delete a size to return it to automatic. An empty or invalid size is ignored.
+
+### Main Sizes
+
+| Key | Suggested client label | What changes | Default at scale 1 |
 | --- | --- | --- | --- |
 | `defaultText` | Default text | The body's inherited text size, used where no more specific size applies | `20px` |
 | `defaultTextMobile` | Default text on phones | Inherited body text at widths up to 560px | `18px` |
-| `profileHeading` | Profile name or handle | The main profile heading | `clamp(2.2rem, 3.7vw, 3.2rem)` |
-| `profileHeadingMobile` | Profile name or handle on smaller screens | The heading when the profile sits above the feed, at widths up to 820px | `clamp(2.1rem, 11vw, 3.6rem)` |
+| `profileHeading` | Profile name or handle | The main profile heading | `2.2rem` |
+| `profileHeadingMobile` | Profile name or handle on smaller screens | The heading when the profile sits above the feed, at widths up to 820px | `clamp(2.1rem, 11vw, 2.2rem)` |
 | `profileBio` | Profile bio | The biography | `1.15rem` |
 | `postText` | Post text | Feed text and opening text in detail views | `clamp(1.3rem, 2.6vw, 1.75rem)` |
 | `postBody` | Longer post body | Text after the opening paragraph or quote in detail views, including continuation within a single saved block | `clamp(1.02rem, 1.7vw, 1.22rem)` |
@@ -22,15 +52,15 @@ Start with these eleven settings. Missing settings use the defaults below.
 | `postEmoji` | Post emoji | Native post emoji text on wider screens | `3.15rem` |
 | `postEmojiMobile` | Post emoji on phones | Native post emoji text at widths up to 560px | `2.55rem` |
 
-`defaultText` is not a website-wide scale. `rem` units refer to the browser's root text size, not the body size; `em` units refer to the surrounding text size. Setting `defaultText` does not rescale the other roles. The profile heading remains capped at `2.2rem` and a single-word name/handle shrinks further when needed to fit. Smaller configured heading sizes are honoured.
+`defaultText` does not scale the other sizes; use `textScale` for that. `rem` units refer to the browser's root text size, not the body size; `em` units refer to the surrounding text size. A profile heading size set by hand is capped at `2.2rem`.
 
-The emoji settings change native emoji glyphs. With OpenMoji enabled, images fill a proportion of their fixed layout boxes; these font sizes do not resize that artwork or the boxes. Follow-ups have separate advanced native-emoji sizes. Gallery counts have their own independent default, even though it happens to equal the starter's phone emoji size.
+The emoji settings change native emoji glyphs. With OpenMoji enabled, images fill a proportion of their fixed layout boxes; these font sizes do not resize that artwork or the boxes. Follow-ups have separate native-emoji sizes. Gallery counts have their own independent default, even though it happens to equal the phone emoji size.
 
-## Advanced Overrides
+### Detail Sizes
 
-Normally omit `overrides` entirely. Each key inside `theme.fontSizes.overrides` replaces one automatic size. Omitted keys keep following the primary settings. Changing a primary size updates its automatic dependants; an explicit override keeps its own value or CSS expression. An override affects size only: existing weights, line heights, layout and responsive rules remain.
+Each key inside `theme.fontSizes.overrides` sets one smaller part of the design. Most detail sizes normally follow a main size. If you set `supportingText` by hand, its details follow your value instead of the scale, unless you set them here too. These settings affect size only: existing weights, line heights, layout and responsive rules remain.
 
-In this table, “supporting text” means the resolved `supportingText` value. Percentages describe multiplication of that size, not literal CSS percentage values to save in JSON.
+In this table, “supporting text” means the size in use for `supportingText`. Percentages describe multiplication of that size, not CSS percentage values to save in JSON. “Scaled” means multiplied by `textScale`.
 
 | Override | Suggested client label / affected text | Automatic default |
 | --- | --- | --- |
@@ -47,40 +77,40 @@ In this table, “supporting text” means the resolved `supportingText` value. 
 | `pinnedLabel` | Pinned labels | 82% of supporting text |
 | `codeLabel` | Code-block headings | 82% of supporting text |
 | `feedLabel` | The “latest posts” section label | 78% of supporting text |
-| `galleryCount` | Extra-image counts, such as “+2” | `2.55rem`, independent of emoji settings |
+| `galleryCount` | Extra-image counts, such as “+2” | `2.55rem`, scaled, independent of emoji settings |
 | `inlineCode` | Inline code inside paragraphs/quotes | `0.78em`, relative to the surrounding text |
 | `followUpText` | Follow-up feed/opening text | 80% of `postText` |
 | `followUpBody` | Longer follow-up body | 90% of `postBody` |
 | `followUpHandle` | Follow-up handles | 88% of the resolved `postHandle` size |
 | `followUpDate` | Follow-up dates | 88% of the resolved `postHandle` size, preserving the previous design; independently overridable |
-| `followUpEmoji` | Follow-up native emoji | `1.55rem` |
-| `followUpEmojiMobile` | Follow-up native emoji on phones | `1.4rem` at widths up to 560px |
-
-For example, this partial configuration changes the common size, while giving dates and code headings their own sizes:
-
-```json
-{
-  "theme": {
-    "fontSizes": {
-      "supportingText": "1.1rem",
-      "overrides": {
-        "postDate": "0.9rem",
-        "codeLabel": "0.8rem"
-      }
-    }
-  }
-}
-```
-
-Delete an override to restore its automatic default. Do not save all the calculated defaults as explicit overrides: that would stop those sizes following future primary edits. Empty or invalid override values are ignored by the renderer; clients must validate edits and represent “Automatic” by removing the key, not by writing an empty string or `null`.
+| `followUpEmoji` | Follow-up native emoji | `1.55rem`, scaled |
+| `followUpEmojiMobile` | Follow-up native emoji on phones | `1.4rem`, scaled, at widths up to 560px |
 
 ## Client Editing Requirements
 
-Clients that support configuration editing MUST distinguish the eleven primary settings from **Advanced text sizes**. Primary settings MUST be presented first; overrides MUST be in a separate, labelled advanced section or editor, initially collapsed where the interface supports disclosure. A raw undifferentiated list is not sufficient.
+Clients that support configuration editing MUST offer one text-size control for `theme.textScale`. Individual sizes are intended for hand editing, so clients need not offer controls for them. Section 8.4 of the [client specification](../CLIENT_APPLICATION_SPEC.md#84-theme-settings) covers preserving individual sizes, telling owners when some text will not follow the control, and moving earlier configs to the scale.
 
-Clients MUST explain which text each setting affects, support all documented overrides, show whether each advanced setting is automatic or overridden, and offer a reset-to-automatic action that removes only that key. They MUST NOT materialise missing overrides on ordinary saves. Resetting a primary setting removes its explicit value and restores the renderer default; it does not remove the owner's advanced overrides. Primary edits MUST retain overrides, unrelated settings and unknown fields, including unknown keys inside `overrides`.
+## Moving From 0.9.x
 
-Clients MUST retain valid CSS expressions they cannot represent with a slider, validate new values against CSS `font-size`, and preview automatic relationships, heading caps/fitting and the applicable desktop/phone layouts. They SHOULD use the suggested labels above or equally clear localised wording. Unsupported clients must preserve these settings or refuse the unsupported edit rather than flattening the model.
+Your website keeps its current text sizes without any config changes. Earlier starters listed every main size, and those saved sizes do not follow `textScale`. To use the single setting, remove the sizes you have not customised from `theme.fontSizes` and add `"textScale": 1`. If nothing else remains in `fontSizes`, remove that too.
+
+These are the values earlier starters supplied. Removing a value that matches leaves its size unchanged at scale 1:
+
+| Key in `theme.fontSizes` | Earlier starter value |
+| --- | --- |
+| `defaultText` | `20px` |
+| `defaultTextMobile` | `18px` |
+| `profileHeading` | `clamp(2.2rem, 3.7vw, 3.2rem)` |
+| `profileHeadingMobile` | `clamp(2.1rem, 11vw, 3.6rem)` |
+| `profileBio` | `1.15rem` |
+| `postText` | `clamp(1.3rem, 2.6vw, 1.75rem)` |
+| `postBody` | `clamp(1.02rem, 1.7vw, 1.22rem)` |
+| `supportingText` | `1rem` |
+| `code` | `0.85rem` |
+| `postEmoji` | `3.15rem` |
+| `postEmojiMobile` | `2.55rem` |
+
+Keep any size you chose deliberately, including everything in `overrides`. Adopt the 1.0.0 `script.js` and `style.css` together. No HTML, post-data or feed changes are needed. Custom stylesheets that read `--font-size-*` properties continue to work.
 
 ## Migrating From 0.5.x
 

@@ -66,19 +66,7 @@
       "postHover": "0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28)",
       "content": "0 8px 18px rgba(0, 0, 0, 0.16)"
     },
-    "fontSizes": {
-      "defaultText": "20px",
-      "defaultTextMobile": "18px",
-      "profileHeading": "2.2rem",
-      "profileHeadingMobile": "2.2rem",
-      "profileBio": "1.15rem",
-      "postText": "clamp(1.3rem, 2.6vw, 1.75rem)",
-      "postBody": "clamp(1.02rem, 1.7vw, 1.22rem)",
-      "supportingText": "1rem",
-      "code": "0.85rem",
-      "postEmoji": "3.15rem",
-      "postEmojiMobile": "2.55rem"
-    },
+    "textScale": 1,
     "radii": {
       "card": "24px",
       "profilePhoto": "26px",

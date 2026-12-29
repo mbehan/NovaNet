@@ -32,11 +32,11 @@ See [Theme Colours](docs/theme-colours.md) for configurable colour roles and the
 
 ## Text Sizes
 
-Start with the eleven primary values in `theme.fontSizes`. Optional `theme.fontSizes.overrides` adjusts individual labels and details; omit an override to follow its automatic default. [Text Sizes](docs/text-sizes.md) explains the affected text, proportions and required 0.5.x migration. `defaultText` is inherited body text, not a website-wide scale.
+Change `theme.textScale` to make all text larger or smaller. `1` is the standard size and `1.1` is 10% larger. To set particular sizes yourself, add them to `theme.fontSizes`; those sizes stay fixed when the scale changes. [Text Sizes](docs/text-sizes.md) lists every size and explains how to move an earlier config to the single setting.
 
 ## Labels And Wording
 
-The starter lists all fixed base labels. Existing configs can omit them and use the same wording; there is no need to copy the list into a personal site. Optional extra plural forms and automatic advanced text sizes remain absent. The product's [configuration reference](docs/configuration-reference.md) explains missing settings and defaults for client developers without adding a file to your website. In 0.7.0, fixed fallbacks match starter values; read the upgrade notes before adopting this change in a partial config.
+The starter lists all fixed base labels. Existing configs can omit them and use the same wording; there is no need to copy the list into a personal site. Optional extra plural forms and individual text sizes remain absent. The product's [configuration reference](docs/configuration-reference.md) explains missing settings and defaults for client developers without adding a file to your website. In 0.7.0, fixed fallbacks match starter values; read the upgrade notes before adopting this change in a partial config.
 
 Use optional `labels` settings for button text, dates, counts, accessibility descriptions and generated feed wording. [Labels And Wording](docs/labels.md) lists the defaults and named placeholders. Missing settings keep the English defaults. Save labels as plain text, then refresh managed metadata and feeds as part of a completed config edit.
 

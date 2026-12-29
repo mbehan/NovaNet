@@ -42,18 +42,20 @@
   --link-preview-image-radius: 12px;
   --control-radius: 999px;
   --font-family: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-size-default-text: 20px;
-  --font-size-default-text-mobile: 18px;
-  --font-size-profile-heading: clamp(2.2rem, 3.7vw, 3.2rem);
-  --font-size-profile-heading-mobile: clamp(2.1rem, 11vw, 3.6rem);
-  --font-size-profile-bio: 1.15rem;
-  --font-size-post-text: clamp(1.3rem, 2.6vw, 1.75rem);
-  --font-size-post-body: clamp(1.02rem, 1.7vw, 1.22rem);
-  --font-size-supporting-text: 1rem;
-  --font-size-code: 0.85rem;
-  --font-size-post-emoji: 3.15rem;
-  --font-size-post-emoji-mobile: 2.55rem;
-  /* Optional overrides follow the main sizes unless explicitly configured. */
+  /* One value scales all text. Sizes set in theme.fontSizes replace these and are not scaled. */
+  --text-scale: 1;
+  --font-size-default-text: calc(20px * var(--text-scale));
+  --font-size-default-text-mobile: calc(18px * var(--text-scale));
+  --font-size-profile-heading: calc(2.2rem * var(--text-scale));
+  --font-size-profile-heading-mobile: calc(clamp(2.1rem, 11vw, 2.2rem) * var(--text-scale));
+  --font-size-profile-bio: calc(1.15rem * var(--text-scale));
+  --font-size-post-text: calc(clamp(1.3rem, 2.6vw, 1.75rem) * var(--text-scale));
+  --font-size-post-body: calc(clamp(1.02rem, 1.7vw, 1.22rem) * var(--text-scale));
+  --font-size-supporting-text: calc(1rem * var(--text-scale));
+  --font-size-code: calc(0.85rem * var(--text-scale));
+  --font-size-post-emoji: calc(3.15rem * var(--text-scale));
+  --font-size-post-emoji-mobile: calc(2.55rem * var(--text-scale));
+  /* Detail sizes follow the main sizes, and so the scale, unless explicitly configured. */
   --font-size-navigation-text: var(--font-size-supporting-text);
   --font-size-post-handle: var(--font-size-supporting-text);
   --font-size-profile-links: calc(var(--font-size-supporting-text) * 0.95);
@@ -67,14 +69,14 @@
   --font-size-pinned-label: calc(var(--font-size-supporting-text) * 0.82);
   --font-size-code-label: calc(var(--font-size-supporting-text) * 0.82);
   --font-size-feed-label: calc(var(--font-size-supporting-text) * 0.78);
-  --font-size-gallery-count: 2.55rem;
+  --font-size-gallery-count: calc(2.55rem * var(--text-scale));
   --font-size-inline-code: 0.78em;
   --font-size-follow-up-text: calc(var(--font-size-post-text) * 0.8);
   --font-size-follow-up-body: calc(var(--font-size-post-body) * 0.9);
   --font-size-follow-up-handle: calc(var(--font-size-post-handle) * 0.88);
   --font-size-follow-up-date: calc(var(--font-size-post-handle) * 0.88);
-  --font-size-follow-up-emoji: 1.55rem;
-  --font-size-follow-up-emoji-mobile: 1.4rem;
+  --font-size-follow-up-emoji: calc(1.55rem * var(--text-scale));
+  --font-size-follow-up-emoji-mobile: calc(1.4rem * var(--text-scale));
   --post-intro-gap: 0.45rem;
   --post-hover-rotation: -0.8deg;
 }
@@ -170,7 +172,7 @@ a {
   min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
-  font-size: min(var(--font-size-profile-heading), 2.2rem);
+  font-size: var(--font-size-profile-heading);
   line-height: 0.92;
   letter-spacing: 0;
 }
@@ -1263,7 +1265,7 @@ a {
   }
 
   .profile-card h1 {
-    font-size: min(var(--font-size-profile-heading-mobile), 2.2rem);
+    font-size: var(--font-size-profile-heading-mobile);
   }
 
   .profile-card p {

@@ -9,8 +9,10 @@ NovaNet and its client application specification share a release version. Each `
 - Render the same syntax in post cards, detail pages, RSS and JSON Feed. Add shared conformance examples for clients and a demo post.
 - Limit website feed cards to the first prose paragraph within a selected Text block, including any leading headings. If a list comes first, show its first item. The card indicates when there is more to read.
 - Use the smaller continuation text size and full card width after the opening paragraph in a detail view, including when the opening and continuation are in one Text block.
+- Add `theme.textScale`, one number that makes all website text larger or smaller in proportion. The starter now uses it in place of the list of individual sizes, with the same appearance. Sizes in `theme.fontSizes` remain available for hand editing and replace the scaled defaults.
+- Require clients that edit configuration to offer one text-size control. Individual size controls are now optional. The configuration reference moves to format 2 to describe scaled defaults.
 
-**Migration:** Existing HTML, configuration, and post data can be used as-is. Review existing text that uses double or triple asterisks, or starts a line with a heading or list marker. Regenerate RSS and JSON Feed with the updated helper or a conforming client where the new syntax changes the rendered text. Prepared post data needs no regeneration for this change alone.
+**Migration:** Existing HTML, configuration, and post data can be used as-is. Saved `theme.fontSizes` values keep their current size and do not follow `theme.textScale`. To use the single setting, remove the sizes you have not customised, following [Moving From 0.9.x](docs/text-sizes.md#moving-from-09x). A Git merge may remove unchanged starter sizes from a personal config; the text keeps the same size. Clients must support reference format 2 before using the 1.0.0 reference. Review existing text that uses double or triple asterisks, or starts a line with a heading or list marker. Regenerate RSS and JSON Feed with the updated helper or a conforming client where the new syntax changes the rendered text. Prepared post data needs no regeneration for this change alone.
 
 ## 0.9.0 — 29 November 2026
 
