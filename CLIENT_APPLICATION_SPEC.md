@@ -243,7 +243,11 @@ Clients MUST expose pinning and preview options per post. A thread-level unpin c
 | Omitted `previewCode` or `"single"` | Include a snippet in abbreviated previews when there is exactly one code block. |
 | `previewCode: "none"` | Hide code blocks in website feed previews. |
 
-These policies are per member, do not hide link-preview images or video posters, and do not shorten detail or feed output. NovaNet also derives text and mixed-content previews from block composition. Clients MUST NOT discard full content to produce a preview. A preview feature SHOULD use the actual shared renderer; a separate approximation MUST make clear that the deployed site can differ. There is no supported field for a custom excerpt, text-length limit, or saved card colour.
+These policies are per member, do not hide link-preview images or video posters, and do not shorten detail or feed output. NovaNet also derives text and mixed-content previews from block composition.
+
+The website feed shows the first prose paragraph inside each selected `paragraph` block, along with any leading headings. Blank lines and recognised headings or list markers end the prose paragraph. Single line breaks within prose are preserved. When a list comes before prose, its first item serves as the excerpt. The card shows the configured `moreInside` label when it omits content within a paragraph block.
+
+Clients MUST NOT discard full content to produce a preview. A preview feature SHOULD use the actual shared renderer; a separate approximation MUST make clear that the deployed site can differ. There is no supported field for a custom excerpt, text-length limit, or saved card colour.
 
 ## 6. Creating, Editing, And Deleting Posts
 

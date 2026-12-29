@@ -1080,11 +1080,15 @@ function pinnedTemplate(post) {
 }
 
 // Content blocks and lightweight post Markdown
+const postMarkdownMarker = /^(#{2,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)$/;
+const postMarkdownBlank = /^[ \t]*$/;
+
 function postBodyTemplate(post, isPreview) {
   const detailBlocks = isPreview ? [] : normalizeContentBlocks(post.content);
   const preview = isPreview ? preparedPreviews.get(post.id) ?? postPreview(post) : null;
   const contentBlocks = preview?.blocks ?? detailBlocks;
   const bodyClass = detailBlocks.filter(isTextBlock).length > 1 ? "post-body post-body-long" : "post-body";
+  let clipped = preview?.clipped ?? false;
   let paragraphIndex = -1;
   const contentMarkup = contentBlocks.map((block) => {
     if (isTextBlock(block)) {
@@ -1093,10 +1097,37 @@ function postBodyTemplate(post, isPreview) {
     if (isPreview && block.type === "gallery") {
       return imagePreviewGalleryTemplate(block.images, block.count);
     }
+    if (isPreview && block.type === "paragraph" && block.text) {
+      const text = paragraphPreviewText(block.text);
+      if (text !== block.text) {
+        clipped = true;
+        block = { ...block, text };
+      }
+    }
     return contentBlockTemplate(block, paragraphIndex, isPreview, preview?.photo);
   }).join("");
-  const more = preview?.clipped ? `<span class="read-more">${escapeHtml(labelText("moreInside"))}</span>` : "";
+  const more = clipped ? `<span class="read-more">${escapeHtml(labelText("moreInside"))}</span>` : "";
   return `<div class="${bodyClass}">${contentMarkup}${more}</div>`;
+}
+
+// Keep leading headings with the introduction. If a list comes first, show its first item.
+function paragraphPreviewText(source) {
+  const lines = source.split(/\r?\n/);
+  let hasProse = false;
+  let end = 0;
+  for (; end < lines.length; end += 1) {
+    const marker = postMarkdownMarker.exec(lines[end]);
+    const blank = postMarkdownBlank.test(lines[end]);
+    if (hasProse && (blank || marker)) break;
+    if (marker && !marker[1].startsWith("#")) {
+      end += 1;
+      break;
+    }
+    if (!blank && !marker) hasProse = true;
+  }
+  return lines.slice(end).some((line) => !postMarkdownBlank.test(line))
+    ? lines.slice(0, end).join("\n")
+    : source;
 }
 
 function postPreview(post) {
@@ -1168,8 +1199,6 @@ function contentBlockTemplate(block, paragraphIndex, isPreview, isPhotoPost = fa
 // the same flat inline grammar as ordinary post text.
 function postMarkdownHtml(source) {
   const lines = source.split(/\r?\n/);
-  const marker = /^(#{2,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)$/;
-  const blank = /^[ \t]*$/;
   const blocks = [];
   let text = [];
   let list = null;
@@ -1182,17 +1211,17 @@ function postMarkdownHtml(source) {
       list = null;
     }
     if (text.length) {
-      while (text.length && blank.test(text[text.length - 1])) text.pop();
+      while (text.length && postMarkdownBlank.test(text[text.length - 1])) text.pop();
       if (text.length) blocks.push(`<p>${paragraphTextHtml(text.join("\n"))}</p>`);
       text = [];
     }
   }
 
   for (const line of lines) {
-    const match = marker.exec(line);
+    const match = postMarkdownMarker.exec(line);
     if (!match) {
       if (list) flush();
-      if (text.length || !blank.test(line)) text.push(line);
+      if (text.length || !postMarkdownBlank.test(line)) text.push(line);
       continue;
     }
 

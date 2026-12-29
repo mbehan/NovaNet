@@ -39,8 +39,8 @@ Each preview record contains the canonical `id`, `date`, and any `emoji` and `pi
 | --- | --- |
 | `blocks` | The blocks drawn in the card, in display order. |
 | `photo` | True only when the full supported content is exactly one image or video. This controls caption overlays. |
-| `clipped` | True when the card shows the “more inside” label under the existing feed preview rules. |
+| `clipped` | True when block selection or code hiding requires the “more inside” label. |
 
 The preview blocks use ordinary content fields for paragraphs, quotes, links, images, and code. Include the source and optional tokens only for code shown in the feed. A preview video uses its poster, alternative text and any displayed caption. Playable video sources and format hints belong in detail records. Include a caption in a preview only for a single-media post. An image gallery is a generated `{"type":"gallery","count":5,"images":[...]}` block, with the total number of selected images and at most the first four `{src, alt}` records. Store raw text and data. The browser applies labels, Markdown, theme, media layout and escaping when it draws the cards.
 
-Follow the [feed preview contract](../CLIENT_APPLICATION_SPEC.md#5-threads-pinning-and-feed-previews) for deciding which blocks to include. Use the actual website renderer to check parity. The reference generator is `scripts/update-site.py --prepare-post-data`, and the [demo first page](../demo/posts-first-page.json) and [demo archive index](../demo/posts-index.json) contain working examples.
+Follow the [feed preview contract](../CLIENT_APPLICATION_SPEC.md#5-threads-pinning-and-feed-previews) for deciding which blocks to include. Store the full text of selected paragraph blocks. The browser chooses the excerpt and supplies the “more inside” label when it clips text within a block. Use the actual website renderer to check parity. The reference generator is `scripts/update-site.py --prepare-post-data`, and the [demo first page](../demo/posts-first-page.json) and [demo archive index](../demo/posts-index.json) contain working examples.
