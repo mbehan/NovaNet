@@ -827,9 +827,9 @@ function threadTemplate(posts, isLink, color, selectedPostId = "") {
   return `<article class="${className}" style="background: ${background}; --tilt: ${tilt}deg;">${parentMarkup}${childrenMarkup}</article>`;
 }
 
-// Multi-block detail cards keep the introduction beside the emoji, then span both columns.
+// Expanded detail cards keep the introduction beside the emoji, then span both columns.
 function detailLayoutClass(post, isPreview = false) {
-  return !isPreview && normalizeContentBlocks(post.content).length > 1 ? "post-detail-expanded" : "";
+  return !isPreview && detailContentBlocks(post).length > 1 ? "post-detail-expanded" : "";
 }
 
 function postTemplate(post, index, isLink, colorOverride, options = {}) {
@@ -1084,7 +1084,7 @@ const postMarkdownMarker = /^(#{2,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)$/
 const postMarkdownBlank = /^[ \t]*$/;
 
 function postBodyTemplate(post, isPreview) {
-  const detailBlocks = isPreview ? [] : normalizeContentBlocks(post.content);
+  const detailBlocks = isPreview ? [] : detailContentBlocks(post);
   const preview = isPreview ? preparedPreviews.get(post.id) ?? postPreview(post) : null;
   const contentBlocks = preview?.blocks ?? detailBlocks;
   const bodyClass = detailBlocks.filter(isTextBlock).length > 1 ? "post-body post-body-long" : "post-body";
@@ -1098,8 +1098,8 @@ function postBodyTemplate(post, isPreview) {
       return imagePreviewGalleryTemplate(block.images, block.count);
     }
     if (isPreview && block.type === "paragraph" && block.text) {
-      const text = paragraphPreviewText(block.text);
-      if (text !== block.text) {
+      const [text, continuation] = splitOpeningParagraph(block.text, { isPreview: true });
+      if (continuation) {
         clipped = true;
         block = { ...block, text };
       }
@@ -1110,24 +1110,45 @@ function postBodyTemplate(post, isPreview) {
   return `<div class="${bodyClass}">${contentMarkup}${more}</div>`;
 }
 
-// Keep leading headings with the introduction. If a list comes first, show its first item.
-function paragraphPreviewText(source) {
+function detailContentBlocks(post) {
+  const blocks = normalizeContentBlocks(post.content);
+  const openingIndex = blocks.findIndex(isTextBlock);
+  const opening = blocks[openingIndex];
+  if (opening?.type === "paragraph") {
+    const [text, continuation] = splitOpeningParagraph(opening.text);
+    if (continuation) {
+      blocks.splice(openingIndex, 1, { ...opening, text }, { ...opening, text: continuation });
+    }
+  }
+  return blocks;
+}
+
+// Keep leading headings with the introduction, and keep an opening list together in details.
+function splitOpeningParagraph(source, { isPreview = false } = {}) {
   const lines = source.split(/\r?\n/);
   let hasProse = false;
+  let openingList = "";
   let end = 0;
   for (; end < lines.length; end += 1) {
-    const marker = postMarkdownMarker.exec(lines[end]);
+    const prefix = postMarkdownMarker.exec(lines[end])?.[1];
     const blank = postMarkdownBlank.test(lines[end]);
-    if (hasProse && (blank || marker)) break;
-    if (marker && !marker[1].startsWith("#")) {
-      end += 1;
-      break;
+    const list = prefix && !prefix.startsWith("#") ? (prefix.endsWith(".") ? "ol" : "ul") : "";
+    if (openingList && list !== openingList) break;
+    if (hasProse && (blank || prefix)) break;
+    if (list) {
+      if (isPreview) {
+        end += 1;
+        break;
+      }
+      openingList = list;
     }
-    if (!blank && !marker) hasProse = true;
+    if (!blank && !prefix) hasProse = true;
   }
-  return lines.slice(end).some((line) => !postMarkdownBlank.test(line))
-    ? lines.slice(0, end).join("\n")
-    : source;
+  const rest = lines.slice(end);
+  const continuation = rest.findIndex((line) => !postMarkdownBlank.test(line));
+  return continuation < 0
+    ? [source]
+    : [lines.slice(0, end).join("\n"), rest.slice(continuation).join("\n")];
 }
 
 function postPreview(post) {

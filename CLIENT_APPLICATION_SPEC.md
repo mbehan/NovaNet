@@ -77,7 +77,7 @@ The site accepts `previewCode: false` as an alias for `none` and recognises prev
 
 ## 4. Content Blocks
 
-In multi-block detail views, the attribution stays above the opening paragraph or quote, and the post emoji stays aligned to the top of the introduction, matching shorter posts. The attribution-to-opening-text gap is `0.45rem` in both short and multi-block posts, independently of spacing between later blocks. Subsequent blocks use the full inner width of the card. The same layout applies to thread roots and follow-ups; feed preview layout is unchanged.
+In detail views, the attribution stays above the opening paragraph or quote and the post emoji aligns with the top of the introduction. The attribution-to-opening-text gap is `0.45rem`. Continuation text uses the longer body text size and the full inner width of the card, including text after the opening paragraph within one saved block. Leading headings stay with the opening paragraph. When a list comes before prose, the entire first list serves as the introduction in the detail view. The same layout applies to thread roots and follow-ups, which use their own text sizes.
 
 Every block MUST have the exact `type` below. Required text and source fields MUST be strings and contain meaningful content. Optional fields, when present, MUST use the listed types. Repeating a type is supported: a post can contain several paragraphs, quotes, snippets, images, videos, or links.
 

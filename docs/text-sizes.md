@@ -16,7 +16,7 @@ Start with these eleven settings. Missing settings use the defaults below.
 | `profileHeadingMobile` | Profile name or handle on smaller screens | The heading when the profile sits above the feed, at widths up to 820px | `clamp(2.1rem, 11vw, 3.6rem)` |
 | `profileBio` | Profile bio | The biography | `1.15rem` |
 | `postText` | Post text | Feed text and opening text in detail views | `clamp(1.3rem, 2.6vw, 1.75rem)` |
-| `postBody` | Longer post body | Text after the opening paragraph/quote in multi-paragraph detail views | `clamp(1.02rem, 1.7vw, 1.22rem)` |
+| `postBody` | Longer post body | Text after the opening paragraph or quote in detail views, including continuation within a single saved block | `clamp(1.02rem, 1.7vw, 1.22rem)` |
 | `supportingText` | Buttons, labels and details | Starting size for navigation, handles and the supporting sizes below | `1rem` |
 | `code` | Code blocks | Monospaced code-block text, independently of inline code | `0.85rem` |
 | `postEmoji` | Post emoji | Native post emoji text on wider screens | `3.15rem` |

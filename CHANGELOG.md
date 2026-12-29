@@ -7,6 +7,7 @@ NovaNet and its client application specification share a release version. Each `
 - Add headings and flat ordered and unordered lists to post paragraph text. Heading and list-item text uses the existing inline syntax for emphasis, links and code. Quotes and profile bios continue to use inline syntax only.
 - Render the same syntax in post cards, detail pages, RSS and JSON Feed. Add shared conformance examples for clients and a demo post.
 - Limit website feed cards to the first prose paragraph within a selected Text block, including any leading headings. If a list comes first, show its first item. The card indicates when there is more to read.
+- Use the smaller continuation text size and full card width after the opening paragraph in a detail view, including when the opening and continuation are in one Text block.
 
 **Migration:** Existing HTML, configuration, and post data can be used as-is. Review paragraphs with lines that begin with heading or list markers, since those lines can now display as formatted text. Regenerate RSS and JSON Feed with the updated helper or a conforming client if existing posts use these markers. Prepared post data needs no regeneration for this change alone.
 
