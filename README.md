@@ -44,7 +44,7 @@ The [client specification](CLIENT_APPLICATION_SPEC.md) defines the contracts for
 For implementation details, consult:
 
 - [Configuration reference](docs/configuration-reference.md), with versioned settings, defaults, and automatic relationships.
-- [Theme colours](docs/theme-colours.md), [text sizes](docs/text-sizes.md), and [labels and wording](docs/labels.md).
+- [Theme colours](docs/theme-colours.md), [text sizes](docs/text-sizes.md), [rounded corners and shadows](docs/corners-and-shadows.md), and [labels and wording](docs/labels.md).
 - [Prepared post data](docs/prepared-post-data.md), for optional chunked output alongside canonical posts.
 - [Post Markdown](CLIENT_APPLICATION_SPEC.md#41-paragraphs-and-quotes), including the inline grammar and flat headings and lists.
 

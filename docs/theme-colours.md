@@ -56,7 +56,7 @@ Five syntax roles cover the nine allowlisted token types without duplicating ide
 
 Check each syntax colour against `inverseBackground`. Untyped text and plain-code fallback use `inverseText`. These settings change presentation, not the token schema or highlighting algorithm.
 
-`theme.shadows` contains CSS box-shadow strings, including their colours. `surface` styles the profile panel; `post` and `postHover` style outer cards; `content` is shared by profile images, nested follow-ups, snippets and video play badges. `none` disables any shadow. `features.postHoverShadow: false` uses `post` for hover as well.
+`theme.shadowColor` colours every shadow, alongside `theme.shadowScale` and `theme.shadowDirection`. Its opacity applies to the strongest shadow, and lighter shadows use a fixed share of it. Optional CSS box-shadow strings in `theme.shadows` replace individual shadows, including their colours. [Rounded Corners And Shadows](corners-and-shadows.md) lists the defaults and where each shadow appears.
 
 ## Moving From 0.4.x
 
@@ -78,7 +78,7 @@ This is a config-contract change. Clients must support the new model before edit
 | `theme.postColors` | `theme.postBackgrounds`, retaining array order |
 | Previously fixed white tints | Set `theme.colors.postSurfaceBackground`; the starter uses `#ffffff`. |
 | Previously fixed syntax colours | Set the five `syntax*` keys above, or remove overrides to use renderer defaults. |
-| Previously fixed small shadows | Set `theme.shadows.content`, or omit it for the default. |
+| Previously fixed small shadows | Set `theme.shadows.content`, or omit it to follow the shared shadow settings. |
 
 Where merged values differ, clients must show the effect or request an explicit choice; they must not silently discard a distinct owner value. Remove migrated old keys only as part of an explicit, completed version upgrade. Ordinary post/config saves are not permission to upgrade a site's implementation or rewrite its theme model. A client that cannot interpret the installed model must preserve it or refuse the unsupported edit.
 

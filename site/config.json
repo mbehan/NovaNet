@@ -60,22 +60,11 @@
       "syntaxComment": "#8b949e",
       "syntaxMeta": "#ffa657"
     },
-    "shadows": {
-      "surface": "0 24px 60px rgba(0, 0, 0, 0.28)",
-      "post": "0 12px 0 rgba(0, 0, 0, 0.16), 0 26px 48px rgba(0, 0, 0, 0.18)",
-      "postHover": "0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28)",
-      "content": "0 8px 18px rgba(0, 0, 0, 0.16)"
-    },
     "textScale": 1,
-    "radii": {
-      "card": "24px",
-      "profilePhoto": "26px",
-      "emoji": "20px",
-      "media": "18px",
-      "linkPreview": "16px",
-      "linkPreviewImage": "12px",
-      "control": "999px"
-    },
+    "radiusScale": 1,
+    "shadowScale": 1,
+    "shadowColor": "rgba(0, 0, 0, 0.28)",
+    "shadowDirection": 180,
     "postBackgrounds": [
       "#f8d66d",
       "#9ee6c9",

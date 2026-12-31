@@ -36,7 +36,12 @@
     {
       "id": "shadows",
       "label": "Shadows",
-      "description": "Profile, post and content shadows."
+      "description": "One size, colour and direction for every shadow on the website."
+    },
+    {
+      "id": "advancedShadows",
+      "label": "Advanced shadows",
+      "description": "Optional hand-set shadows that replace the shared settings; omitted settings remain automatic."
     },
     {
       "id": "textSizes",
@@ -51,7 +56,12 @@
     {
       "id": "radii",
       "label": "Rounded corners",
-      "description": "Corner rounding for cards, media, buttons and badges."
+      "description": "One scale for every rounded corner on the website."
+    },
+    {
+      "id": "advancedRadii",
+      "label": "Advanced rounded corners",
+      "description": "Optional hand-set corners that replace the scaled defaults; omitted settings remain automatic."
     },
     {
       "id": "palette",
@@ -749,64 +759,174 @@
       "starterValue": "#ffa657"
     },
     {
-      "path": "theme.shadows.surface",
+      "path": "theme.shadowScale",
       "group": "shadows",
+      "label": "Shadow size",
+      "description": "Scales the distance and softness of all shadows together. 0 removes them, 1 is the standard size and 2 is twice as large. Shadows set by hand in theme.shadows do not change.",
+      "type": "number",
+      "format": "scale",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": 1
+      },
+      "reset": "remove",
+      "suggestedRange": {
+        "minimum": 0,
+        "maximum": 2,
+        "step": 0.1
+      },
+      "cssVariable": "--shadow-scale",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Anything other than zero or a positive number is treated as 1.",
+      "starterValue": 1
+    },
+    {
+      "path": "theme.shadowColor",
+      "group": "shadows",
+      "label": "Shadow colour",
+      "description": "Colour and opacity of the strongest shadow. Lighter shadows use a fixed share of its opacity.",
+      "type": "string",
+      "format": "css-color",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "rgba(0, 0, 0, 0.28)"
+      },
+      "reset": "remove",
+      "cssVariable": "--shadow-color",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "An empty or invalid colour uses the standard shadow colour.",
+      "starterValue": "rgba(0, 0, 0, 0.28)"
+    },
+    {
+      "path": "theme.shadowDirection",
+      "group": "shadows",
+      "label": "Shadow direction",
+      "description": "Direction every shadow falls, in degrees clockwise: 0 is up, 90 is right, 180 is down and 270 is left.",
+      "type": "number",
+      "format": "degrees",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": 180
+      },
+      "reset": "remove",
+      "suggestedRange": {
+        "minimum": 0,
+        "maximum": 360,
+        "step": 15
+      },
+      "cssVariable": "--shadow-direction",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Anything other than a number is treated as 180.",
+      "starterValue": 180
+    },
+    {
+      "path": "theme.shadows.surface",
+      "group": "advancedShadows",
       "label": "Profile panel shadow",
       "description": "Shadow around the profile panel.",
       "type": "string",
       "format": "css-box-shadow",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "0 24px 60px rgba(0, 0, 0, 0.28)"
+        "kind": "shadow",
+        "layers": [
+          {
+            "distance": 24,
+            "blur": 60,
+            "strength": 1
+          }
+        ]
       },
       "reset": "remove",
-      "starterValue": "0 24px 60px rgba(0, 0, 0, 0.28)"
+      "automatic": true,
+      "cssVariable": "--surface-shadow",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.shadows.post",
-      "group": "shadows",
+      "group": "advancedShadows",
       "label": "Post shadow",
       "description": "Normal shadow around outer post cards.",
       "type": "string",
       "format": "css-box-shadow",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "0 12px 0 rgba(0, 0, 0, 0.16), 0 26px 48px rgba(0, 0, 0, 0.18)"
+        "kind": "shadow",
+        "layers": [
+          {
+            "distance": 12,
+            "blur": 0,
+            "strength": 0.5714
+          },
+          {
+            "distance": 26,
+            "blur": 48,
+            "strength": 0.6429
+          }
+        ]
       },
       "reset": "remove",
-      "starterValue": "0 12px 0 rgba(0, 0, 0, 0.16), 0 26px 48px rgba(0, 0, 0, 0.18)"
+      "automatic": true,
+      "cssVariable": "--post-shadow",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.shadows.postHover",
-      "group": "shadows",
+      "group": "advancedShadows",
       "label": "Post hover shadow",
       "description": "Stronger shadow around outer post cards when the hover-shadow feature is enabled.",
       "type": "string",
       "format": "css-box-shadow",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28)"
+        "kind": "shadow",
+        "layers": [
+          {
+            "distance": 18,
+            "blur": 0,
+            "strength": 0.4643
+          },
+          {
+            "distance": 34,
+            "blur": 58,
+            "strength": 1
+          }
+        ]
       },
       "reset": "remove",
-      "starterValue": "0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28)"
+      "automatic": true,
+      "cssVariable": "--post-hover-shadow-config",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.shadows.content",
-      "group": "shadows",
+      "group": "advancedShadows",
       "label": "Content shadow",
       "description": "Shadow shared by profile images, nested follow-ups, code snippets and play badges.",
       "type": "string",
       "format": "css-box-shadow",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "0 8px 18px rgba(0, 0, 0, 0.16)"
+        "kind": "shadow",
+        "layers": [
+          {
+            "distance": 8,
+            "blur": 18,
+            "strength": 0.5714
+          }
+        ]
       },
       "reset": "remove",
-      "starterValue": "0 8px 18px rgba(0, 0, 0, 0.16)"
+      "automatic": true,
+      "cssVariable": "--content-shadow",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.textScale",
@@ -840,8 +960,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "20px"
+        "kind": "scaled",
+        "value": "20px",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -858,8 +979,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "18px"
+        "kind": "scaled",
+        "value": "18px",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -876,8 +998,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "2.2rem"
+        "kind": "scaled",
+        "value": "2.2rem",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -894,8 +1017,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "clamp(2.1rem, 11vw, 2.2rem)"
+        "kind": "scaled",
+        "value": "clamp(2.1rem, 11vw, 2.2rem)",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -912,8 +1036,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "1.15rem"
+        "kind": "scaled",
+        "value": "1.15rem",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -930,8 +1055,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "clamp(1.3rem, 2.6vw, 1.75rem)"
+        "kind": "scaled",
+        "value": "clamp(1.3rem, 2.6vw, 1.75rem)",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -948,8 +1074,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "clamp(1.02rem, 1.7vw, 1.22rem)"
+        "kind": "scaled",
+        "value": "clamp(1.02rem, 1.7vw, 1.22rem)",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -966,8 +1093,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "1rem"
+        "kind": "scaled",
+        "value": "1rem",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -984,8 +1112,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "0.85rem"
+        "kind": "scaled",
+        "value": "0.85rem",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -1002,8 +1131,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "3.15rem"
+        "kind": "scaled",
+        "value": "3.15rem",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -1020,8 +1150,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "2.55rem"
+        "kind": "scaled",
+        "value": "2.55rem",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -1285,8 +1416,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "2.55rem"
+        "kind": "scaled",
+        "value": "2.55rem",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -1397,8 +1529,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "1.55rem"
+        "kind": "scaled",
+        "value": "1.55rem",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -1415,8 +1548,9 @@
       "format": "css-font-size",
       "level": "advanced",
       "default": {
-        "kind": "textScale",
-        "value": "1.4rem"
+        "kind": "scaled",
+        "value": "1.4rem",
+        "by": "theme.textScale"
       },
       "reset": "remove",
       "automatic": true,
@@ -1425,109 +1559,161 @@
       "emptyBehavior": "Empty or invalid values are ignored by the renderer; clients must remove the key for Automatic."
     },
     {
-      "path": "theme.radii.card",
+      "path": "theme.radiusScale",
       "group": "radii",
+      "label": "Rounded corners",
+      "description": "Scales all rounded corners together. 0 gives square corners, 1 is the standard rounding and 2 is twice as round. Corners set by hand in theme.radii do not change.",
+      "type": "number",
+      "format": "scale",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": 1
+      },
+      "reset": "remove",
+      "suggestedRange": {
+        "minimum": 0,
+        "maximum": 2,
+        "step": 0.1
+      },
+      "cssVariable": "--radius-scale",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Anything other than zero or a positive number is treated as 1.",
+      "starterValue": 1
+    },
+    {
+      "path": "theme.radii.card",
+      "group": "advancedRadii",
       "label": "Cards",
       "description": "Profile panel and outer post cards. A value of 0 gives square corners; 999px normally gives a pill shape.",
       "type": "string",
       "format": "css-border-radius",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "24px"
+        "kind": "scaled",
+        "value": "24px",
+        "by": "theme.radiusScale"
       },
       "reset": "remove",
-      "starterValue": "24px"
+      "automatic": true,
+      "cssVariable": "--radius",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.radii.profilePhoto",
-      "group": "radii",
+      "group": "advancedRadii",
       "label": "Profile photo",
       "description": "The profile photo. A value of 0 gives square corners; 999px normally gives a pill shape.",
       "type": "string",
       "format": "css-border-radius",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "26px"
+        "kind": "scaled",
+        "value": "26px",
+        "by": "theme.radiusScale"
       },
       "reset": "remove",
-      "starterValue": "26px"
+      "automatic": true,
+      "cssVariable": "--profile-photo-radius",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.radii.emoji",
-      "group": "radii",
+      "group": "advancedRadii",
       "label": "Emoji tiles",
       "description": "Post emoji containers. A value of 0 gives square corners; 999px normally gives a pill shape.",
       "type": "string",
       "format": "css-border-radius",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "20px"
+        "kind": "scaled",
+        "value": "20px",
+        "by": "theme.radiusScale"
       },
       "reset": "remove",
-      "starterValue": "20px"
+      "automatic": true,
+      "cssVariable": "--emoji-radius",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.radii.media",
-      "group": "radii",
+      "group": "advancedRadii",
       "label": "Post media",
       "description": "Post images, videos and gallery media. A value of 0 gives square corners; 999px normally gives a pill shape.",
       "type": "string",
       "format": "css-border-radius",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "18px"
+        "kind": "scaled",
+        "value": "18px",
+        "by": "theme.radiusScale"
       },
       "reset": "remove",
-      "starterValue": "18px"
+      "automatic": true,
+      "cssVariable": "--media-radius",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.radii.linkPreview",
-      "group": "radii",
+      "group": "advancedRadii",
       "label": "Link previews",
       "description": "Outer link-preview cards. A value of 0 gives square corners; 999px normally gives a pill shape.",
       "type": "string",
       "format": "css-border-radius",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "16px"
+        "kind": "scaled",
+        "value": "16px",
+        "by": "theme.radiusScale"
       },
       "reset": "remove",
-      "starterValue": "16px"
+      "automatic": true,
+      "cssVariable": "--link-preview-radius",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.radii.linkPreviewImage",
-      "group": "radii",
+      "group": "advancedRadii",
       "label": "Link-preview images",
       "description": "Images inside link previews. A value of 0 gives square corners; 999px normally gives a pill shape.",
       "type": "string",
       "format": "css-border-radius",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "12px"
+        "kind": "scaled",
+        "value": "12px",
+        "by": "theme.radiusScale"
       },
       "reset": "remove",
-      "starterValue": "12px"
+      "automatic": true,
+      "cssVariable": "--link-preview-image-radius",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.radii.control",
-      "group": "radii",
+      "group": "advancedRadii",
       "label": "Buttons and badges",
       "description": "Profile links, location, filter/navigation links, pinned badges and video placeholders. A value of 0 gives square corners; 999px normally gives a pill shape.",
       "type": "string",
       "format": "css-border-radius",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "999px"
+        "kind": "scaled",
+        "value": "1.25em",
+        "by": "theme.radiusScale",
+        "pillFrom": 1
       },
       "reset": "remove",
-      "starterValue": "999px"
+      "automatic": true,
+      "cssVariable": "--control-radius",
+      "help": "corners-and-shadows.md",
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
     },
     {
       "path": "theme.postBackgrounds",

@@ -34,9 +34,13 @@ See [Theme Colours](docs/theme-colours.md) for configurable colour roles and the
 
 Change `theme.textScale` to make all text larger or smaller. `1` is the standard size and `1.1` is 10% larger. To set particular sizes yourself, add them to `theme.fontSizes`; those sizes stay fixed when the scale changes. [Text Sizes](docs/text-sizes.md) lists every size and explains how to move an earlier config to the single setting.
 
+## Rounded Corners And Shadows
+
+Change `theme.radiusScale` to make all corners rounder or squarer, from `0` for square corners to `2` for twice the standard rounding. `theme.shadowScale`, `theme.shadowColor` and `theme.shadowDirection` set the size, colour and direction of every shadow. To set particular corners or shadows yourself, add them to `theme.radii` or `theme.shadows`. [Rounded Corners And Shadows](docs/corners-and-shadows.md) lists every value and explains how to move an earlier config to the shared settings.
+
 ## Labels And Wording
 
-The starter lists all fixed base labels. Existing configs can omit them and use the same wording; there is no need to copy the list into a personal site. Optional extra plural forms and individual text sizes remain absent. The product's [configuration reference](docs/configuration-reference.md) explains missing settings and defaults for client developers without adding a file to your website. In 0.7.0, fixed fallbacks match starter values; read the upgrade notes before adopting this change in a partial config.
+The starter lists all fixed base labels. Existing configs can omit them and use the same wording; there is no need to copy the list into a personal site. Optional extra plural forms and individual text sizes, corners and shadows remain absent. The product's [configuration reference](docs/configuration-reference.md) explains missing settings and defaults for client developers without adding a file to your website. In 0.7.0, fixed fallbacks match starter values; read the upgrade notes before adopting this change in a partial config.
 
 Use optional `labels` settings for button text, dates, counts, accessibility descriptions and generated feed wording. [Labels And Wording](docs/labels.md) lists the defaults and named placeholders. Missing settings keep the English defaults. Save labels as plain text, then refresh managed metadata and feeds as part of a completed config edit.
 

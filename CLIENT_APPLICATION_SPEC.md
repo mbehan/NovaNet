@@ -356,13 +356,17 @@ Clients MUST support editing the following current theme groups. They SHOULD off
 | `theme.fontFamily` | CSS font-family string, including fallback fonts. |
 | `theme.fontStylesheet` | Site-relative stylesheet path, absolute HTTP/HTTPS URL, or `""` for no external font stylesheet. Changing a font name alone does not download that font. |
 | `theme.colors` | `pageBackground`, `pageText`, `surfaceBackground`, `accent`, `controlBackground`, `controlHoverBackground`, `postText`, `postSurfaceBackground`, `inverseBackground`, `inverseText`, `syntaxKeyword`, `syntaxType`, `syntaxLiteral`, `syntaxComment`, `syntaxMeta`. Values are non-empty CSS colour strings, including alpha colours. |
-| `theme.shadows` | `surface`, `post`, `postHover`, `content`. Values are CSS box-shadow strings, including multi-shadow values and `none`. |
+| `theme.shadowScale` | JSON number of zero or more that scales every shadow. `1` is the standard size and `0` removes shadows. |
+| `theme.shadowColor` | Non-empty CSS colour string for every shadow. Its opacity sets the strength of the strongest shadow. |
+| `theme.shadowDirection` | JSON number: the direction every shadow falls, in degrees clockwise. `0` is up, `90` is right and `180`, the standard, is down. |
+| `theme.shadows` | Optional advanced settings, normally absent: `surface`, `post`, `postHover`, `content`. CSS box-shadow strings, including multi-shadow values and `none`, that replace the shared settings. Clients need not offer controls for them, but MUST preserve them as described below. |
 | `theme.textScale` | Positive JSON number that scales all text together. `1` is the standard size. |
 | `theme.fontSizes` | Optional advanced settings, normally absent. Individual CSS font sizes that replace the scaled defaults. Clients need not offer controls for them, but MUST preserve them as described below. [Text Sizes](docs/text-sizes.md) defines every key, default and relationship. |
-| `theme.radii` | `card`, `profilePhoto`, `emoji`, `media`, `linkPreview`, `linkPreviewImage`, `control`. Values are CSS border-radius strings; `"0"` gives square corners. |
+| `theme.radiusScale` | JSON number of zero or more that scales every rounded corner. `1` is the standard rounding and `0` gives square corners. |
+| `theme.radii` | Optional advanced settings, normally absent: `card`, `profilePhoto`, `emoji`, `media`, `linkPreview`, `linkPreviewImage`, `control`. CSS border-radius strings that replace the scaled defaults; `"0"` gives square corners. Clients need not offer controls for them, but MUST preserve them as described below. |
 | `theme.postBackgrounds` | Ordered array of non-empty CSS colour strings. One colour gives a uniform card background. A missing, empty or unusable array uses the complete starter palette documented in the configuration reference. The first active palette entry also backs missing, empty-filter and load-error cards. |
 
-Clients SHOULD refer to the `control` role as **Buttons and badges** in editor UIs, including the `controlBackground` and `controlHoverBackground` colours and `theme.radii.control` corner rounding. Keep the saved configuration keys unchanged.
+Clients SHOULD refer to the `control` role as **Buttons and badges** in editor UIs, including the `controlBackground` and `controlHoverBackground` colours and any `theme.radii.control` corner rounding. Keep the saved configuration keys unchanged.
 
 `pageText` is used on `pageBackground`, `surfaceBackground` and both control backgrounds. `postText` is used on every `postBackgrounds` entry and the tints derived from `postSurfaceBackground`. `inverseText` is used on `inverseBackground` for inline/block code and on its media-overlay tint. Clients MUST present these relationships together and preview contrast for every relevant background; equal starter values do not make `pageText` and `inverseText` interchangeable.
 
@@ -381,6 +385,12 @@ Individual sizes in `theme.fontSizes` are advanced settings, intended for hand e
 Configs from before 1.0.0 usually contain all eleven starter sizes, which would stop the text-size control having any effect. When an owner changes the text size and the saved config has no `theme.textScale` key, clients SHOULD remove main sizes that exactly match the [earlier starter values](docs/text-sizes.md#moving-from-09x) in the same edit. If `theme.textScale` is already saved, clients MUST treat every individual size as the owner's choice. Clients MUST NOT remove sizes when opening a config or saving another setting.
 
 Clients that also offer individual size controls MUST place them in a separate **Advanced text sizes** section, initially collapsed where disclosure is supported. They MUST explain affected text, show whether each size is automatic or set by hand, and reset a size by removing its key. New values MUST be valid CSS `font-size` strings, and valid expressions unsupported by simple controls MUST survive round trips. Clients MUST NOT save calculated automatic sizes. See [Text Sizes](docs/text-sizes.md) for the defaults.
+
+**1.0.0 corners and shadows:** Clients supporting configuration editing MUST offer a single rounded-corner control that edits `theme.radiusScale`, and one set of shadow controls that edits `theme.shadowScale`, `theme.shadowColor` and `theme.shadowDirection`. Sliders from 0% to 200% in steps of 10% are recommended for both scales. Save scales and directions as JSON numbers. The colour control MUST support opacity. Resetting a control removes its key. Preserve and show valid saved values outside a control's range until the owner changes them.
+
+Individual values in `theme.radii` and `theme.shadows` follow the same rules as individual text sizes. A saved value replaces the shared settings. Clients MUST tell the owner when saved individual corners or shadows will not follow the controls, and MAY offer an explicit action that removes them. Edits to the shared settings MUST preserve individual values and unknown fields in both groups, apart from the starter values described next.
+
+When an owner changes the corner control and the saved config has no `theme.radiusScale` key, clients SHOULD remove `theme.radii` values that exactly match the [earlier starter values](docs/corners-and-shadows.md#moving-from-09x) in the same edit. When an owner changes a shadow control and the saved config has none of the three shared shadow keys, clients SHOULD do the same for `theme.shadows`. If a group's shared setting is already saved, clients MUST treat its individual values as the owner's choice. Clients MUST NOT remove individual values when opening a config or saving another setting. Clients that also offer individual controls MUST place them in a separate, initially collapsed advanced section.
 
 Before upgrading a 0.5.x config, clients MUST apply the [text-size migration](docs/text-sizes.md#migrating-from-05x) to the owner's existing values, snapshotting the old object because `postBody` changes meaning. Preserve distinct sizes with overrides, including the formerly emoji-derived gallery count. `feedHeading` is removed without a runtime alias. Upgrades MUST NOT replace personal config with an example or run silently during ordinary saves. No post/feed or managed HTML regeneration is required for this change alone.
 
@@ -611,9 +621,7 @@ The following is an example of configuration values an owner might edit, not a r
   },
   "theme": {
     "textScale": 1.1,
-    "radii": {
-      "card": "0"
-    }
+    "radiusScale": 0.5
   }
 }
 ```
@@ -648,6 +656,7 @@ These are requirements to test when implementing a client. They are not an exist
 | File completion | Asset preparation, generation, and file-write failures retain recoverable edits and cannot report completion with partial output. Retrying a save does not duplicate posts. |
 | Static preview | The completed file set displays the intended feed, details, media, and configuration through an ordinary HTTP static-file server, without `update-site.py`, a GitHub Action, a build step, authentication, or deployment. Subpath hosting uses correct media and feed URLs. |
 | Text-size editing | One control edits `theme.textScale` as a JSON number, and resetting it removes the key. Earlier starter sizes are cleared only with a text-size edit to a config that has no saved scale. Other individual sizes and unknown nested fields survive, and the owner is told which text does not follow the control. |
+| Corner and shadow editing | One control edits `theme.radiusScale` and one set of controls edits the three shared shadow settings, with numbers saved as JSON numbers. Earlier starter values are cleared only with an edit to the matching shared setting on a config that has not saved one. Other individual values survive, and the owner is told which corners or shadows do not follow the controls. |
 | Preservation | Round trips retain unknown post, block, and config fields; unsupported block types are retained or saving is blocked. Source/config edits leave customised HTML/CSS/JavaScript untouched except authorised generated head changes. |
 
 ## 12. Decisions For Client Implementation

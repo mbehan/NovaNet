@@ -29,7 +29,7 @@ const groups = new Set(reference.groups.map(group => group.id));
 assert.equal(groups.size, reference.groups.length, 'Duplicate groups');
 const entries = new Map(reference.settings.map(setting => [setting.path, setting]));
 assert.equal(entries.size, reference.settings.length, 'Duplicate setting paths');
-const formats = new Set(['text', 'nonempty-text', 'inline-markdown', 'public-url', 'link-url', 'asset-url', 'stylesheet-url', 'language-tag', 'unicode-emoji', 'boolean', 'color-scheme', 'css-font-family', 'css-color', 'css-box-shadow', 'css-font-size', 'text-scale', 'css-border-radius', 'css-color-list', 'profile-links', 'label-template']);
+const formats = new Set(['text', 'nonempty-text', 'inline-markdown', 'public-url', 'link-url', 'asset-url', 'stylesheet-url', 'language-tag', 'unicode-emoji', 'boolean', 'color-scheme', 'css-font-family', 'css-color', 'css-box-shadow', 'css-font-size', 'text-scale', 'scale', 'degrees', 'css-border-radius', 'css-color-list', 'profile-links', 'label-template']);
 for (const entry of reference.settings) {
   const message = entry.path;
   assert.match(entry.path, /^(site|profile|assets|features|theme|labels)(\.[A-Za-z][A-Za-z0-9]*)+$/);
@@ -40,8 +40,8 @@ for (const entry of reference.settings) {
   assert(['primary', 'advanced'].includes(entry.level), message + ': level');
   assert.equal(entry.reset, 'remove', message);
   const rule = entry.default;
-  assert(['literal', 'scale', 'textScale', 'plural', 'unset'].includes(rule?.kind), message + ': default kind');
-  if (['literal', 'textScale'].includes(rule.kind)) {
+  assert(['literal', 'scale', 'scaled', 'shadow', 'plural', 'unset'].includes(rule?.kind), message + ': default kind');
+  if (['literal', 'scaled'].includes(rule.kind)) {
     assert(Object.hasOwn(rule, 'value'), message + ': missing literal');
     assert.equal(Array.isArray(rule.value) ? 'array' : typeof rule.value, entry.type, message);
   } else assert(!Object.hasOwn(rule, 'value'), message + ': unexpected literal value');
@@ -49,7 +49,11 @@ for (const entry of reference.settings) {
     assert(entries.has(rule.source), message + ': missing default source');
     assert.equal(entries.get(rule.source).format, entry.format, message + ': incompatible source');
   }
-  if (rule.kind === 'textScale') assert.equal(entry.format, 'css-font-size', message);
+  if (rule.kind === 'scaled') assert.equal(entries.get(rule.by)?.type, 'number', message + ': scale setting');
+  if (rule.kind === 'shadow') {
+    assert(rule.layers?.length, message + ': shadow layers');
+    for (const layer of rule.layers) assert(layer.distance >= 0 && layer.blur >= 0 && layer.strength > 0 && layer.strength <= 1, message + ': shadow layer');
+  }
   if (rule.kind === 'scale') assert(Number.isFinite(rule.multiplier) && rule.multiplier > 0, message);
   if (entry.help) assert(fs.existsSync(path.resolve(root, 'docs', entry.help)), message + ': help link');
   const initial = get(starter, entry.path);
@@ -103,19 +107,27 @@ for (const [key, value] of Object.entries(helper.labels)) assert.equal(value, st
 const variableMap = new Map([...script.matchAll(/"(--font-size-[^"]+)": (fontSizes|overrides)\.([A-Za-z]+)/g)]
   .map(([, variable, section, key]) => [`theme.fontSizes.${section === 'overrides' ? 'overrides.' : ''}${key}`, variable]));
 assert.equal(variableMap.size, 32, 'Expected eleven main and twenty-one detail text sizes');
+const shapeMap = new Map([...script.matchAll(/"(--[^"\s]+)": (radii|shadows)\.([A-Za-z]+)/g)]
+  .map(([, variable, section, key]) => [`theme.${section}.${key}`, variable]));
+assert.equal(shapeMap.size, 11, 'Expected seven corners and four shadows');
 const cssDefaults = new Map([...css.slice(0, css.indexOf('\n}\n')).matchAll(/(--[\w-]+): (.+);/g)].map(([, key, value]) => [key, value]));
-for (const [, variable, section, key] of script.matchAll(/"(--[^"\s]+)": (colors|shadows|radii|theme)\.([A-Za-z]+)/g)) {
+for (const [, variable, section, key] of script.matchAll(/"(--[^"\s]+)": (colors|theme)\.([A-Za-z]+)/g)) {
   const dotted = section === 'theme' ? `theme.${key}` : `theme.${section}.${key}`;
   assert.equal(cssDefaults.get(variable), entries.get(dotted)?.default.value, dotted + ': CSS fixed fallback mismatch');
 }
 assert.equal(cssDefaults.get('--post-default-background'), starter.theme.postBackgrounds[0]);
-for (const [dotted, variable] of variableMap) {
+const scaleVariable = rule => `var(${entries.get(rule.by).cssVariable})`;
+for (const [dotted, variable] of [...variableMap, ...shapeMap]) {
   const entry = entries.get(dotted);
-  assert(entry, dotted + ': missing size');
+  assert(entry, dotted + ': missing individual setting');
   assert.equal(entry.cssVariable, variable, dotted);
   const rule = entry.default;
   let expected = rule.value;
-  if (rule.kind === 'textScale') expected = `calc(${rule.value} * var(--text-scale))`;
+  if (rule.kind === 'scaled') expected = rule.pillFrom === 1
+    ? `max(${rule.value} * ${scaleVariable(rule)}, (${scaleVariable(rule)} - 0.95) * 99999px)`
+    : `calc(${rule.value} * ${scaleVariable(rule)})`;
+  if (rule.kind === 'shadow') expected = rule.layers.map(({distance, blur, strength}) =>
+    `calc(var(--shadow-x) * ${distance}) calc(var(--shadow-y) * ${distance}) calc(var(--shadow-blur) * ${blur}) color-mix(in srgb, var(--shadow-color) ${+(strength * 100).toFixed(2)}%, transparent)`).join(', ');
   if (rule.kind === 'scale') {
     const sourceVariable = entries.get(rule.source).cssVariable;
     expected = rule.multiplier === 1 ? `var(${sourceVariable})` : `calc(var(${sourceVariable}) * ${rule.multiplier})`;
@@ -124,10 +136,14 @@ for (const [dotted, variable] of variableMap) {
   assert.equal(entry.level, 'advanced', dotted);
   assert.equal(entry.automatic, true, dotted);
 }
-const textScale = entries.get('theme.textScale');
-assert.equal(textScale.level, 'primary');
-assert.equal(cssDefaults.get(textScale.cssVariable), String(textScale.default.value));
-assert(textScale.suggestedRange.minimum > 0 && textScale.suggestedRange.minimum < 1 && textScale.suggestedRange.maximum > 1);
+for (const key of ['textScale', 'radiusScale', 'shadowScale', 'shadowColor', 'shadowDirection']) {
+  const entry = entries.get(`theme.${key}`);
+  const {level, type, default: rule, cssVariable, suggestedRange: range} = entry;
+  assert.equal(level, 'primary', key);
+  assert.equal(cssDefaults.get(cssVariable), String(rule.value), key + ': CSS fallback');
+  if (type === 'number') assert(range.step > 0 && range.minimum < rule.value && range.maximum > rule.value, key + ': range');
+}
+assert(entries.get('theme.textScale').suggestedRange.minimum > 0);
 for (const family of ['postCount', 'daysAgo', 'moreImages']) for (const category of ['zero', 'one', 'two', 'few', 'many', 'other']) {
   const dotted = `labels.${family}${category[0].toUpperCase()}${category.slice(1)}`;
   const entry = entries.get(dotted);
@@ -140,8 +156,10 @@ for (const family of ['postCount', 'daysAgo', 'moreImages']) for (const category
   }
 }
 assert.deepEqual(starter.labels, defaults.labels, 'Starter must expose all fixed base labels');
-const supported = new Set([...flatten(defaults), ...extraPaths, ...variableMap.keys(),
+const supported = new Set([...flatten(defaults), ...extraPaths, ...variableMap.keys(), ...shapeMap.keys(),
   ...['postCount', 'daysAgo', 'moreImages'].flatMap(family => ['Zero', 'Two', 'Few', 'Many'].map(category => `labels.${family}${category}`))]);
 assert.deepEqual([...entries.keys()].sort(), [...supported].sort(), 'Reference contains unsupported settings');
-assert.equal(get(starter, 'theme.fontSizes'), undefined, 'Starter must leave every size automatic');
-console.log(`Configuration reference ${reference.novaNetVersion}: ${entries.size} settings, ${variableMap.size} text sizes and 48 base labels agree with the renderer, CSS, starter and output helper.`);
+for (const key of ['fontSizes', 'radii', 'shadows']) {
+  assert.equal(get(starter, `theme.${key}`), undefined, `Starter must leave theme.${key} automatic`);
+}
+console.log(`Configuration reference ${reference.novaNetVersion}: ${entries.size} settings, ${variableMap.size} text sizes, ${shapeMap.size} corners and shadows, and 48 base labels agree with the renderer, CSS, starter and output helper.`);

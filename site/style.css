@@ -29,18 +29,29 @@
   --inverse-surface-background: color-mix(in srgb, var(--inverse-text) 6%, transparent);
   --media-overlay-background: color-mix(in srgb, var(--inverse-background) 82%, transparent);
   --post-default-background: #f8d66d;
-  --surface-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-  --post-shadow: 0 12px 0 rgba(0, 0, 0, 0.16), 0 26px 48px rgba(0, 0, 0, 0.18);
-  --post-hover-shadow-config: 0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28);
-  --content-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+  /* One size, colour and direction shape every shadow. Values set in theme.shadows replace these.
+     Directions run clockwise: 0 falls upwards, 90 to the right and 180 downwards. */
+  --shadow-scale: 1;
+  --shadow-color: rgba(0, 0, 0, 0.28);
+  --shadow-direction: 180;
+  --shadow-x: calc(sin(var(--shadow-direction) * 1deg) * var(--shadow-scale) * 1px);
+  --shadow-y: calc(cos(var(--shadow-direction) * 1deg) * var(--shadow-scale) * -1px);
+  --shadow-blur: calc(var(--shadow-scale) * 1px);
+  --surface-shadow: calc(var(--shadow-x) * 24) calc(var(--shadow-y) * 24) calc(var(--shadow-blur) * 60) color-mix(in srgb, var(--shadow-color) 100%, transparent);
+  --post-shadow: calc(var(--shadow-x) * 12) calc(var(--shadow-y) * 12) calc(var(--shadow-blur) * 0) color-mix(in srgb, var(--shadow-color) 57.14%, transparent), calc(var(--shadow-x) * 26) calc(var(--shadow-y) * 26) calc(var(--shadow-blur) * 48) color-mix(in srgb, var(--shadow-color) 64.29%, transparent);
+  --post-hover-shadow-config: calc(var(--shadow-x) * 18) calc(var(--shadow-y) * 18) calc(var(--shadow-blur) * 0) color-mix(in srgb, var(--shadow-color) 46.43%, transparent), calc(var(--shadow-x) * 34) calc(var(--shadow-y) * 34) calc(var(--shadow-blur) * 58) color-mix(in srgb, var(--shadow-color) 100%, transparent);
+  --content-shadow: calc(var(--shadow-x) * 8) calc(var(--shadow-y) * 8) calc(var(--shadow-blur) * 18) color-mix(in srgb, var(--shadow-color) 57.14%, transparent);
   --post-hover-shadow: var(--post-hover-shadow-config);
-  --radius: 24px;
-  --profile-photo-radius: 26px;
-  --emoji-radius: 20px;
-  --media-radius: 18px;
-  --link-preview-radius: 16px;
-  --link-preview-image-radius: 12px;
-  --control-radius: 999px;
+  /* One value scales all rounded corners. Values set in theme.radii replace these and are not scaled. */
+  --radius-scale: 1;
+  --radius: calc(24px * var(--radius-scale));
+  --profile-photo-radius: calc(26px * var(--radius-scale));
+  --emoji-radius: calc(20px * var(--radius-scale));
+  --media-radius: calc(18px * var(--radius-scale));
+  --link-preview-radius: calc(16px * var(--radius-scale));
+  --link-preview-image-radius: calc(12px * var(--radius-scale));
+  /* Buttons and badges are pills at the standard scale and above, and get squarer in proportion below it. */
+  --control-radius: max(1.25em * var(--radius-scale), (var(--radius-scale) - 0.95) * 99999px);
   --font-family: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   /* One value scales all text. Sizes set in theme.fontSizes replace these and are not scaled. */
   --text-scale: 1;
@@ -589,7 +600,7 @@ a {
   display: inline;
   padding: 0.08em 0.28em 0.12em;
   border: 1px solid var(--inverse-border);
-  border-radius: 0.32em;
+  border-radius: calc(0.32em * var(--radius-scale));
   color: var(--inverse-text);
   background: var(--inverse-background);
   font-family: "SFMono-Regular", "SF Mono", "Menlo", "Consolas", monospace;
@@ -981,7 +992,7 @@ a {
   margin-right: 0.2rem;
   padding: 0.4rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   background: transparent;
   color: var(--inverse-text);
   cursor: pointer;

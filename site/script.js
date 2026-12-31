@@ -69,23 +69,14 @@ const defaultConfig = {
       syntaxComment: "#8b949e",
       syntaxMeta: "#ffa657"
     },
-    shadows: {
-      surface: "0 24px 60px rgba(0, 0, 0, 0.28)",
-      post: "0 12px 0 rgba(0, 0, 0, 0.16), 0 26px 48px rgba(0, 0, 0, 0.18)",
-      postHover: "0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28)",
-      content: "0 8px 18px rgba(0, 0, 0, 0.16)"
-    },
     // Scales every text size together. Optional theme.fontSizes values replace individual sizes.
     textScale: 1,
-    radii: {
-      card: "24px",
-      profilePhoto: "26px",
-      emoji: "20px",
-      media: "18px",
-      linkPreview: "16px",
-      linkPreviewImage: "12px",
-      control: "999px"
-    },
+    // Scales every rounded corner together. Optional theme.radii values replace individual corners.
+    radiusScale: 1,
+    // One size, colour and direction for every shadow. Optional theme.shadows values replace individual shadows.
+    shadowScale: 1,
+    shadowColor: "rgba(0, 0, 0, 0.28)",
+    shadowDirection: 180,
     postBackgrounds: [
       "#f8d66d",
       "#9ee6c9",
@@ -442,8 +433,17 @@ function applyTheme(theme) {
   const radii = theme.radii || {};
   const fontSizes = theme.fontSizes || {};
   const textScale = Number.isFinite(theme.textScale) && theme.textScale > 0 ? theme.textScale : 1;
+  const radiusScale = Number.isFinite(theme.radiusScale) && theme.radiusScale >= 0 ? theme.radiusScale : 1;
+  const shadowScale = Number.isFinite(theme.shadowScale) && theme.shadowScale >= 0 ? theme.shadowScale : 1;
+  const shadowColor = typeof theme.shadowColor === "string" && CSS.supports("color", theme.shadowColor)
+    ? theme.shadowColor : defaultConfig.theme.shadowColor;
   const variables = {
     "--text-scale": textScale,
+    "--radius-scale": radiusScale,
+    "--shadow-scale": shadowScale,
+    // At zero, a shadow would still show faintly around curved edges.
+    "--shadow-color": shadowScale === 0 ? "transparent" : shadowColor,
+    "--shadow-direction": Number.isFinite(theme.shadowDirection) ? theme.shadowDirection : 180,
     "--page-background": colors.pageBackground,
     "--page-text": colors.pageText,
     "--surface-background": colors.surfaceBackground,
@@ -459,18 +459,7 @@ function applyTheme(theme) {
     "--syntax-literal": colors.syntaxLiteral,
     "--syntax-comment": colors.syntaxComment,
     "--syntax-meta": colors.syntaxMeta,
-    "--surface-shadow": shadows.surface,
-    "--post-shadow": shadows.post,
-    "--post-hover-shadow-config": shadows.postHover,
-    "--content-shadow": shadows.content,
     "--post-default-background": normalizedPostColorPalette({ theme })[0],
-    "--radius": radii.card,
-    "--profile-photo-radius": radii.profilePhoto,
-    "--emoji-radius": radii.emoji,
-    "--media-radius": radii.media,
-    "--link-preview-radius": radii.linkPreview,
-    "--link-preview-image-radius": radii.linkPreviewImage,
-    "--control-radius": radii.control,
     "--font-family": theme.fontFamily,
     "--font-size-default-text": fontSizes.defaultText,
     "--font-size-default-text-mobile": fontSizes.defaultTextMobile,
@@ -487,7 +476,7 @@ function applyTheme(theme) {
 
   for (const [name, value] of Object.entries(variables)) {
     if (!name.startsWith("--font-size-")) {
-      if (value) {
+      if (value || value === 0) {
         root.style.setProperty(name, value);
       }
       continue;
@@ -498,6 +487,27 @@ function applyTheme(theme) {
     const size = value && name.startsWith("--font-size-profile-heading") ? `min(${value}, 2.2rem)` : value;
     if (size && CSS.supports("font-size", size)) {
       root.style.setProperty(name, size);
+    }
+  }
+
+  // Corners and shadows follow the shared settings in style.css unless set individually here.
+  const shapes = {
+    "--radius": radii.card,
+    "--profile-photo-radius": radii.profilePhoto,
+    "--emoji-radius": radii.emoji,
+    "--media-radius": radii.media,
+    "--link-preview-radius": radii.linkPreview,
+    "--link-preview-image-radius": radii.linkPreviewImage,
+    "--control-radius": radii.control,
+    "--surface-shadow": shadows.surface,
+    "--post-shadow": shadows.post,
+    "--post-hover-shadow-config": shadows.postHover,
+    "--content-shadow": shadows.content
+  };
+  for (const [name, value] of Object.entries(shapes)) {
+    root.style.removeProperty(name);
+    if (typeof value === "string" && CSS.supports(name.endsWith("radius") ? "border-radius" : "box-shadow", value)) {
+      root.style.setProperty(name, value);
     }
   }
 
