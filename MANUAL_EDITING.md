@@ -28,7 +28,7 @@ For larger archives, add `--prepare-post-data` to the updater command to generat
 
 ## Theme Colours
 
-See [Theme Colours](docs/theme-colours.md) for configurable colour roles and the 0.4.x migration. Review the text/background pairs when changing a palette.
+Change `theme.palette` to choose a colour scheme for the whole website, such as `midnight` or `seaside`. [Theme Colours](docs/theme-colours.md) lists the palettes, and explains how to set individual colours and move an earlier config to a palette. Refresh managed metadata after changing the page background or palette, and review the text/background pairs when setting your own colours.
 
 ## Text Sizes
 
@@ -40,7 +40,7 @@ Change `theme.radiusScale` to make all corners rounder or squarer, from `0` for 
 
 ## Labels And Wording
 
-The starter lists all fixed base labels. Existing configs can omit them and use the same wording; there is no need to copy the list into a personal site. Optional extra plural forms and individual text sizes, corners and shadows remain absent. The product's [configuration reference](docs/configuration-reference.md) explains missing settings and defaults for client developers without adding a file to your website. In 0.7.0, fixed fallbacks match starter values; read the upgrade notes before adopting this change in a partial config.
+The starter lists all fixed base labels. Existing configs can omit them and use the same wording; there is no need to copy the list into a personal site. Optional extra plural forms and individual colours, text sizes, corners and shadows remain absent. The product's [configuration reference](docs/configuration-reference.md) explains missing settings and defaults for client developers without adding a file to your website. In 0.7.0, fixed fallbacks match starter values; read the upgrade notes before adopting this change in a partial config.
 
 Use optional `labels` settings for button text, dates, counts, accessibility descriptions and generated feed wording. [Labels And Wording](docs/labels.md) lists the defaults and named placeholders. Missing settings keep the English defaults. Save labels as plain text, then refresh managed metadata and feeds as part of a completed config edit.
 

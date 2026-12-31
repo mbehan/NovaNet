@@ -261,9 +261,26 @@ OUTPUT_DEFAULTS = {
         "shortcutIcon": "assets/site/favicons/favicon.ico",
     },
     "theme": {
-        "colors": {"pageBackground": "#292a2b"},
+        "palette": "confetti",
         "fontStylesheet": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&display=swap",
     },
+}
+
+
+# Page background of each theme.palette in the renderer, for the browser's theme colour.
+PALETTE_PAGE_BACKGROUNDS = {
+    "confetti": "#292a2b",
+    "midnight": "#0f1830",
+    "forest": "#17231c",
+    "ember": "#251a17",
+    "arcade": "#130d24",
+    "graphite": "#111213",
+    "linen": "#f6f0e4",
+    "seaside": "#e8f4f8",
+    "meadow": "#eff5e6",
+    "blossom": "#fdf0f3",
+    "sherbet": "#fff6df",
+    "gallery": "#ffffff",
 }
 
 
@@ -298,8 +315,9 @@ def apply_config(config: dict) -> None:
     site_title = config.get("site", {}).get("title") or OUTPUT_DEFAULTS["site"]["title"]
     site_description = config.get("site", {}).get("description") or ""
     site_language = config.get("site", {}).get("language") or OUTPUT_DEFAULTS["site"]["language"]
-    colors = config.get("theme", {}).get("colors", {})
-    theme_color = colors.get("pageBackground") or "#292a2b"
+    theme = config.get("theme", {})
+    palette_background = PALETTE_PAGE_BACKGROUNDS.get(theme.get("palette")) or PALETTE_PAGE_BACKGROUNDS["confetti"]
+    theme_color = theme.get("colors", {}).get("pageBackground") or palette_background
     font_stylesheet = config.get("theme", {}).get("fontStylesheet") or "data:text/css,"
     assets = config.get("assets", {})
 

@@ -29,9 +29,14 @@
       "description": "Font family, font stylesheet and browser colour scheme."
     },
     {
-      "id": "colors",
-      "label": "Colours",
-      "description": "Semantic surface, text and syntax colours."
+      "id": "palette",
+      "label": "Colour palette",
+      "description": "One choice for every colour on the website, including light or dark."
+    },
+    {
+      "id": "advancedColors",
+      "label": "Advanced colours",
+      "description": "Optional hand-set colours that replace the palette's; omitted settings remain automatic."
     },
     {
       "id": "shadows",
@@ -62,11 +67,6 @@
       "id": "advancedRadii",
       "label": "Advanced rounded corners",
       "description": "Optional hand-set corners that replace the scaled defaults; omitted settings remain automatic."
-    },
-    {
-      "id": "palette",
-      "label": "Post backgrounds",
-      "description": "An ordered palette for post cards."
     },
     {
       "id": "labelsNavigation",
@@ -473,21 +473,6 @@
       "starterValue": true
     },
     {
-      "path": "theme.colorScheme",
-      "group": "fonts",
-      "label": "Browser colour scheme",
-      "description": "Light/dark hint for browser-provided controls; it does not switch the website palette.",
-      "type": "string",
-      "format": "color-scheme",
-      "level": "primary",
-      "default": {
-        "kind": "literal",
-        "value": "dark"
-      },
-      "reset": "remove",
-      "starterValue": "dark"
-    },
-    {
       "path": "theme.fontFamily",
       "group": "fonts",
       "label": "Font family",
@@ -519,244 +504,296 @@
       "starterValue": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&display=swap"
     },
     {
+      "path": "theme.palette",
+      "group": "palette",
+      "label": "Colour palette",
+      "description": "Sets every colour, the post cards and the light or dark scheme. Colours set by hand replace the palette's.",
+      "type": "string",
+      "format": "palette",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "confetti"
+      },
+      "reset": "remove",
+      "help": "theme-colours.md",
+      "emptyBehavior": "An empty or unknown palette uses confetti.",
+      "starterValue": "confetti"
+    },
+    {
+      "path": "theme.colorScheme",
+      "group": "advancedColors",
+      "label": "Browser colour scheme",
+      "description": "Light/dark hint for browser-provided controls. It follows the palette and does not change the website's colours.",
+      "type": "string",
+      "format": "color-scheme",
+      "level": "advanced",
+      "default": {
+        "kind": "palette"
+      },
+      "reset": "remove",
+      "automatic": true,
+      "help": "theme-colours.md"
+    },
+    {
       "path": "theme.colors.pageBackground",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Page background",
       "description": "Page background behind the profile and controls.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#292a2b"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#292a2b"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.pageText",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Page text",
       "description": "Text on the page, profile panel, buttons and badges; also the source for page borders and muted text.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#f7f2e8"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#f7f2e8"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.surfaceBackground",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Profile panel background",
       "description": "Background of the profile panel, paired with page text.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#343536"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#343536"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.accent",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Accent",
       "description": "Footer hover/focus, selection background and native control accent.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#f8d66d"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#f8d66d"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.controlBackground",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Buttons and badges background",
       "description": "Background of profile links, the location badge, filter controls and navigation links.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "rgba(255, 255, 255, 0.055)"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "rgba(255, 255, 255, 0.055)"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.controlHoverBackground",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Buttons and badges hover background",
       "description": "Hover/focus background of profile links and feed pagination links.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "rgba(255, 255, 255, 0.12)"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "rgba(255, 255, 255, 0.12)"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.postText",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Post text",
       "description": "Text on every post palette colour and derived post surfaces, including muted text and borders.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#17191b"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#17191b"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.postSurfaceBackground",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Post inset surface",
       "description": "Source colour for tinted reply cards, emoji tiles, badges and link previews.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#ffffff"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#ffffff"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.inverseBackground",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Code and media background",
       "description": "Background for inline/block code and the source for media-overlay backgrounds.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#16181b"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#16181b"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.inverseText",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Code and media text",
       "description": "Plain code text and media-overlay text, also used for inverse muted text and borders.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#f7f2e8"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#f7f2e8"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.syntaxKeyword",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Code keywords and calls",
       "description": "Syntax colour for keyword, call and property tokens.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#ff7b72"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#ff7b72"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.syntaxType",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Code types",
       "description": "Syntax colour for type tokens.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#79c0ff"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#79c0ff"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.syntaxLiteral",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Code strings and numbers",
       "description": "Syntax colour for string and number tokens.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#a5d6ff"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#a5d6ff"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.syntaxComment",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Code comments",
       "description": "Syntax colour for comment tokens.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#8b949e"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#8b949e"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
     },
     {
       "path": "theme.colors.syntaxMeta",
-      "group": "colors",
+      "group": "advancedColors",
       "label": "Code punctuation and directives",
       "description": "Syntax colour for dotAccess and preprocessing tokens.",
       "type": "string",
       "format": "css-color",
-      "level": "primary",
+      "level": "advanced",
       "default": {
-        "kind": "literal",
-        "value": "#ffa657"
+        "kind": "palette"
       },
       "reset": "remove",
       "help": "theme-colours.md",
-      "starterValue": "#ffa657"
+      "automatic": true,
+      "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key to follow the palette."
+    },
+    {
+      "path": "theme.postBackgrounds",
+      "group": "advancedColors",
+      "label": "Post background colours",
+      "description": "Ordered palette for post cards; the first active colour also backs missing, empty-filter and load-error cards. Colours are assigned per browser session, not per post.",
+      "type": "array",
+      "format": "css-color-list",
+      "level": "advanced",
+      "default": {
+        "kind": "palette"
+      },
+      "reset": "remove",
+      "emptyBehavior": "A missing, empty or unusable list uses the palette's post colours.",
+      "items": {
+        "type": "string",
+        "format": "css-color"
+      },
+      "automatic": true,
+      "help": "theme-colours.md"
     },
     {
       "path": "theme.shadowScale",
@@ -1714,48 +1751,6 @@
       "cssVariable": "--control-radius",
       "help": "corners-and-shadows.md",
       "emptyBehavior": "Empty or invalid values are ignored by the renderer; remove the key for Automatic."
-    },
-    {
-      "path": "theme.postBackgrounds",
-      "group": "palette",
-      "label": "Post background colours",
-      "description": "Ordered palette for post cards; the first active colour also backs missing, empty-filter and load-error cards. Colours are assigned per browser session, not per post.",
-      "type": "array",
-      "format": "css-color-list",
-      "level": "primary",
-      "default": {
-        "kind": "literal",
-        "value": [
-          "#f8d66d",
-          "#9ee6c9",
-          "#ffb3ba",
-          "#b8d8ff",
-          "#ffd0a6",
-          "#c9f284",
-          "#f5c2ff",
-          "#ace7ef",
-          "#ffef99",
-          "#d7c7ff"
-        ]
-      },
-      "reset": "remove",
-      "emptyBehavior": "Missing, empty or unusable palettes use the complete starter palette.",
-      "items": {
-        "type": "string",
-        "format": "css-color"
-      },
-      "starterValue": [
-        "#f8d66d",
-        "#9ee6c9",
-        "#ffb3ba",
-        "#b8d8ff",
-        "#ffd0a6",
-        "#c9f284",
-        "#f5c2ff",
-        "#ace7ef",
-        "#ffef99",
-        "#d7c7ff"
-      ]
     },
     {
       "path": "labels.latestPosts",
@@ -2957,6 +2952,369 @@
       },
       "help": "labels.md",
       "emptyBehavior": "Empty or non-string values fall back to the resolved other phrase."
+    }
+  ],
+  "palettes": [
+    {
+      "id": "confetti",
+      "name": "Confetti",
+      "description": "Charcoal with a cheerful mix of pastel cards. Playful, friendly and colourful.",
+      "colorScheme": "dark",
+      "colors": {
+        "pageBackground": "#292a2b",
+        "pageText": "#f7f2e8",
+        "surfaceBackground": "#343536",
+        "accent": "#f8d66d",
+        "controlBackground": "rgba(255, 255, 255, 0.055)",
+        "controlHoverBackground": "rgba(255, 255, 255, 0.12)",
+        "postText": "#17191b",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#16181b",
+        "inverseText": "#f7f2e8",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#f8d66d",
+        "#9ee6c9",
+        "#ffb3ba",
+        "#b8d8ff",
+        "#ffd0a6",
+        "#c9f284",
+        "#f5c2ff",
+        "#ace7ef",
+        "#ffef99",
+        "#d7c7ff"
+      ]
+    },
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "description": "Deep navy with icy blue, periwinkle and lilac cards. Calm, cool and technical, like a night sky.",
+      "colorScheme": "dark",
+      "colors": {
+        "pageBackground": "#0f1830",
+        "pageText": "#e9effc",
+        "surfaceBackground": "#1a2645",
+        "accent": "#8ab8ff",
+        "controlBackground": "rgba(255, 255, 255, 0.055)",
+        "controlHoverBackground": "rgba(255, 255, 255, 0.12)",
+        "postText": "#101a33",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#0a1022",
+        "inverseText": "#e9effc",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#a9cdff",
+        "#c5c6ff",
+        "#a8e3ec",
+        "#dccbff",
+        "#c3dcf5"
+      ]
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "description": "Dark evergreen with moss, sage, honey and clay cards. Natural, earthy and outdoorsy.",
+      "colorScheme": "dark",
+      "colors": {
+        "pageBackground": "#17231c",
+        "pageText": "#eff3e6",
+        "surfaceBackground": "#22332a",
+        "accent": "#b5d67c",
+        "controlBackground": "rgba(255, 255, 255, 0.055)",
+        "controlHoverBackground": "rgba(255, 255, 255, 0.12)",
+        "postText": "#15211a",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#0f1813",
+        "inverseText": "#eff3e6",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#c5dc93",
+        "#a9d3b2",
+        "#ecd794",
+        "#e6bf98",
+        "#d5e3cb"
+      ]
+    },
+    {
+      "id": "ember",
+      "name": "Ember",
+      "description": "Dark cocoa with apricot, coral and golden cards. Warm, cosy and autumnal, like firelight.",
+      "colorScheme": "dark",
+      "colors": {
+        "pageBackground": "#251a17",
+        "pageText": "#fbeee3",
+        "surfaceBackground": "#362722",
+        "accent": "#ffa36b",
+        "controlBackground": "rgba(255, 255, 255, 0.055)",
+        "controlHoverBackground": "rgba(255, 255, 255, 0.12)",
+        "postText": "#2a1712",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#190f0d",
+        "inverseText": "#fbeee3",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#ffb98f",
+        "#ffd389",
+        "#f7a99b",
+        "#f4dcc0",
+        "#eec3a8"
+      ]
+    },
+    {
+      "id": "arcade",
+      "name": "Arcade",
+      "description": "Near-black violet with hot pink, aqua, lemon and lime cards. Neon, energetic, retro and futuristic.",
+      "colorScheme": "dark",
+      "colors": {
+        "pageBackground": "#130d24",
+        "pageText": "#f4efff",
+        "surfaceBackground": "#21183b",
+        "accent": "#ff7ad9",
+        "controlBackground": "rgba(255, 255, 255, 0.055)",
+        "controlHoverBackground": "rgba(255, 255, 255, 0.12)",
+        "postText": "#160d2b",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#0b0717",
+        "inverseText": "#f4efff",
+        "syntaxKeyword": "#ff7ad9",
+        "syntaxType": "#74f0dc",
+        "syntaxLiteral": "#ffe75c",
+        "syntaxComment": "#9a8fb8",
+        "syntaxMeta": "#a3b1ff"
+      },
+      "postBackgrounds": [
+        "#ff8fdc",
+        "#74f0dc",
+        "#ffe75c",
+        "#a3b1ff",
+        "#b6f774"
+      ]
+    },
+    {
+      "id": "graphite",
+      "name": "Graphite",
+      "description": "Black and grey throughout, with dark cards and light text. Minimal, sleek, serious and understated.",
+      "colorScheme": "dark",
+      "colors": {
+        "pageBackground": "#111213",
+        "pageText": "#f1f2f3",
+        "surfaceBackground": "#1b1d1f",
+        "accent": "#d5d9de",
+        "controlBackground": "rgba(255, 255, 255, 0.055)",
+        "controlHoverBackground": "rgba(255, 255, 255, 0.12)",
+        "postText": "#f1f2f3",
+        "postSurfaceBackground": "#66717c",
+        "inverseBackground": "#090a0b",
+        "inverseText": "#f1f2f3",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#292c30",
+        "#31343a",
+        "#25292b"
+      ]
+    },
+    {
+      "id": "linen",
+      "name": "Linen",
+      "description": "Warm cream with wheat, sage, rose and soft blue cards. Relaxed, literary and handcrafted, like good paper.",
+      "colorScheme": "light",
+      "colors": {
+        "pageBackground": "#f6f0e4",
+        "pageText": "#2b2620",
+        "surfaceBackground": "#fffaf0",
+        "accent": "#a2431c",
+        "controlBackground": "rgba(43, 38, 32, 0.05)",
+        "controlHoverBackground": "rgba(43, 38, 32, 0.11)",
+        "postText": "#2b2620",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#2b2620",
+        "inverseText": "#fbf4e8",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#f1d9a4",
+        "#cfdfc0",
+        "#f0c5b1",
+        "#c8d9e4",
+        "#e3cfdc"
+      ]
+    },
+    {
+      "id": "seaside",
+      "name": "Seaside",
+      "description": "Pale sky with sea blue, sand, foam and coral cards. Fresh, breezy and bright, like a summer beach.",
+      "colorScheme": "light",
+      "colors": {
+        "pageBackground": "#e8f4f8",
+        "pageText": "#12303c",
+        "surfaceBackground": "#ffffff",
+        "accent": "#0a6780",
+        "controlBackground": "rgba(18, 48, 60, 0.05)",
+        "controlHoverBackground": "rgba(18, 48, 60, 0.11)",
+        "postText": "#12303c",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#12303c",
+        "inverseText": "#eef8fb",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#aedcec",
+        "#fbe0a6",
+        "#b9e8d3",
+        "#ffcab8",
+        "#cbd8f8"
+      ]
+    },
+    {
+      "id": "meadow",
+      "name": "Meadow",
+      "description": "Soft leafy white with lime, buttercup, mint and peach cards. Fresh, optimistic and springlike.",
+      "colorScheme": "light",
+      "colors": {
+        "pageBackground": "#eff5e6",
+        "pageText": "#20301a",
+        "surfaceBackground": "#fcfff6",
+        "accent": "#3a6b1c",
+        "controlBackground": "rgba(32, 48, 26, 0.05)",
+        "controlHoverBackground": "rgba(32, 48, 26, 0.11)",
+        "postText": "#20301a",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#1d2b18",
+        "inverseText": "#f3f9ea",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#cde695",
+        "#fae58c",
+        "#b4e2bb",
+        "#f8cba0",
+        "#d3ebdf"
+      ]
+    },
+    {
+      "id": "blossom",
+      "name": "Blossom",
+      "description": "Blush white with pink, peach, lilac and rose cards. Soft, romantic and gentle.",
+      "colorScheme": "light",
+      "colors": {
+        "pageBackground": "#fdf0f3",
+        "pageText": "#3b1d2a",
+        "surfaceBackground": "#fffafb",
+        "accent": "#ad2159",
+        "controlBackground": "rgba(59, 29, 42, 0.05)",
+        "controlHoverBackground": "rgba(59, 29, 42, 0.11)",
+        "postText": "#3b1d2a",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#341a26",
+        "inverseText": "#fff1f5",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#ffc3d4",
+        "#ffdcc2",
+        "#e5d0f6",
+        "#f8d0e4",
+        "#ffd1cf"
+      ]
+    },
+    {
+      "id": "sherbet",
+      "name": "Sherbet",
+      "description": "Vanilla with bright raspberry, mango, mint, sky and grape cards. Bold, zesty, fun and summery.",
+      "colorScheme": "light",
+      "colors": {
+        "pageBackground": "#fff6df",
+        "pageText": "#33203f",
+        "surfaceBackground": "#fffdf6",
+        "accent": "#b81f5c",
+        "controlBackground": "rgba(51, 32, 63, 0.05)",
+        "controlHoverBackground": "rgba(51, 32, 63, 0.11)",
+        "postText": "#22132c",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#2b1a36",
+        "inverseText": "#fff6df",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#ff9db0",
+        "#ffc756",
+        "#7ee0c2",
+        "#8fcdf9",
+        "#c9abff"
+      ]
+    },
+    {
+      "id": "gallery",
+      "name": "Gallery",
+      "description": "White with pale grey cards and black text. Clean, modern, minimal and professional.",
+      "colorScheme": "light",
+      "colors": {
+        "pageBackground": "#ffffff",
+        "pageText": "#141414",
+        "surfaceBackground": "#f6f6f5",
+        "accent": "#141414",
+        "controlBackground": "rgba(20, 20, 20, 0.05)",
+        "controlHoverBackground": "rgba(20, 20, 20, 0.11)",
+        "postText": "#141414",
+        "postSurfaceBackground": "#ffffff",
+        "inverseBackground": "#141414",
+        "inverseText": "#f7f7f7",
+        "syntaxKeyword": "#ff7b72",
+        "syntaxType": "#79c0ff",
+        "syntaxLiteral": "#a5d6ff",
+        "syntaxComment": "#8b949e",
+        "syntaxMeta": "#ffa657"
+      },
+      "postBackgrounds": [
+        "#ececea",
+        "#e3e5e6",
+        "#f1efea"
+      ]
     }
   ]
 }

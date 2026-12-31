@@ -2,7 +2,7 @@
 
 [configuration-reference.json](configuration-reference.json) describes the settings supported by this NovaNet release. It is machine-readable product documentation, versioned alongside the [client specification](../CLIENT_APPLICATION_SPEC.md). It is not part of the deployable website, and site owners do not need to copy, maintain or publish it.
 
-NovaNet 1.0.0 uses reference format 2. It adds shared settings for all text, corners and shadows: `theme.textScale`, `theme.radiusScale`, `theme.shadowScale`, `theme.shadowColor` and `theme.shadowDirection`. It also adds the `number` type, the `scaled` and `shadow` default rules and `suggestedRange`. Releases 0.7.0 to 0.9.0 use format 1. The individual `theme.fontSizes`, `theme.radii` and `theme.shadows` settings are now advanced and absent from the starter.
+NovaNet 1.0.0 uses reference format 2. It adds shared settings for all colours, text, corners and shadows: `theme.palette`, `theme.textScale`, `theme.radiusScale`, `theme.shadowScale`, `theme.shadowColor` and `theme.shadowDirection`. It also adds the `number` type, the `scaled`, `shadow` and `palette` default rules, `suggestedRange` and the list of `palettes`. Releases 0.7.0 to 0.9.0 use format 1. The individual colours and the `theme.fontSizes`, `theme.radii` and `theme.shadows` settings are now advanced and absent from the starter.
 
 ## Selecting A Version
 
@@ -16,7 +16,7 @@ Clients may bundle supported references for offline editing or download and cach
 
 ## Format 2
 
-The top-level JSON object has `formatVersion: 2`, the exact `novaNetVersion`, a plain-text `description`, ordered `groups` and ordered `settings`. Group objects contain `id`, a suggested editor `label` and `description`. Each setting has:
+The top-level JSON object has `formatVersion: 2`, the exact `novaNetVersion`, a plain-text `description`, ordered `groups`, ordered `settings` and ordered `palettes`. Each palette has the `id` to save in `theme.palette`, a suggested `name` and `description`, and its complete `colorScheme`, `colors` and `postBackgrounds`. Group objects contain `id`, a suggested editor `label` and `description`. Each setting has:
 
 | Field | Meaning |
 | --- | --- |
@@ -25,11 +25,11 @@ The top-level JSON object has `formatVersion: 2`, the exact `novaNetVersion`, a 
 | `label`, `description` | Suggested English editor wording and explanation of where the setting is used. Clients may localise them. Render these as text. |
 | `type` | JSON type: `string`, `boolean`, `number` or `array`. Group objects are containers, not separately editable values. |
 | `format` | Validation/editor hint from the table below; it supplements `type`. The client spec remains the complete authoring contract. |
-| `level` | `primary` or `advanced`. Individual text sizes, corners and shadows are advanced; editors that offer them must keep them in separate advanced sections. Optional additional plural forms are advanced wording settings. |
-| `default` | The omitted-key rule, using one of the six kinds below. A default is not necessarily a fixed value. |
+| `level` | `primary` or `advanced`. Individual colours, text sizes, corners and shadows are advanced; editors that offer them must keep them in separate advanced sections. Optional additional plural forms are advanced wording settings. |
+| `default` | The omitted-key rule, using one of the seven kinds below. A default is not necessarily a fixed value. |
 | `reset` | Always `remove`: delete the saved key, preserving siblings and unknown fields. Do not write the reference's default or starter value. |
 | `starterValue` | Optional: the value explicitly supplied in this release's starter config. Its absence means the starter omits this setting. For fixed settings in 0.7.0 it matches the omitted-key default; automatic settings remain absent from the starter. |
-| `automatic` | Optional boolean: `true` for individual text sizes, corners and shadows. An absent saved key is **Automatic**, including sizes with independent fixed defaults. |
+| `automatic` | Optional boolean: `true` for individual colours, text sizes, corners and shadows. An absent saved key is **Automatic**, including sizes with independent fixed defaults. |
 | `emptyBehavior` | Optional explanation of intentionally empty values and defensive fallbacks. Empty and absent are not interchangeable. |
 | `placeholders` | For label templates, the complete list of allowed placeholder names, without braces. An empty list means no placeholders. |
 | `plural` | Optional `{ "family": "postCount", "category": "few" }` metadata for each supported plural form. |
@@ -49,6 +49,7 @@ Unknown descriptive fields may be ignored. A client must not guess the meaning o
 | `scaled` | `value`: a CSS size; `by`: the path of a scale setting. Multiply the size by the site's resolved scale. With the optional `pillFrom`, a scale of at least that number gives fully rounded ends instead. |
 | `shadow` | `layers`: ordered box-shadow layers, each with `distance` and `blur` in pixels and a `strength`. Multiply both lengths by the resolved `theme.shadowScale`. Offset the layer by its distance in the direction of `theme.shadowDirection`: `x = sin(direction) * distance`, `y = -cos(direction) * distance`. Multiply the opacity of `theme.shadowColor` by `strength`. |
 | `scale` | `source`: another setting path; `multiplier`: a positive number. Resolve the source from saved config or its own omitted-key rule, then multiply its CSS size by this factor. Source paths may themselves be advanced overrides. |
+| `palette` | Use the value at the same key in the site's resolved palette. For example, `theme.colors.accent` uses `colors.accent`. A missing or unknown `theme.palette` resolves to its default. |
 | `plural` | `source`: the corresponding `Other` label path. When this optional category is absent or empty, use the resolved other phrase. Category selection still follows the site's language. |
 | `unset` | No renderer default for this key. Do not manufacture a value. Show an appropriate unset/required state and use the setting description and client spec for output preparation. |
 
@@ -75,6 +76,7 @@ In 0.7.0, every fixed omitted-key default matches the starter value. The browser
 | `unicode-emoji` | Unicode emoji, including joined/skin-tone sequences; no custom named-icon syntax. |
 | `boolean` | JSON boolean. |
 | `color-scheme` | CSS colour-scheme string; simple editors should offer `light` and `dark`. |
+| `palette` | `id` of an entry in `palettes`. Preserve an unknown value until the owner chooses another. |
 | `css-font-family` | CSS font-family string, including fallback fonts. |
 | `css-color` | Non-empty CSS colour string, including alpha colours; not restricted to hex. |
 | `css-box-shadow` | CSS box-shadow string, including multiple shadows or `none`. |
@@ -98,7 +100,7 @@ Automatic · 95% of Buttons, labels and details
 
 Show a saved explicit value as a custom value even if it currently equals the default. Changing a parent setting must not silently overwrite an explicit override. Opening an editor, previewing, cancelling, or saving another setting must not materialise missing defaults. Reset removes only the chosen key. An unset value can still have a useful label and description even when there is no value to display.
 
-The starter config includes all fixed base labels to aid discovery and hand editing. It deliberately omits individual text sizes, corners, shadows and optional extra plural categories. Existing sites need not copy these label additions; the reference lets clients edit complete and partial configs equally. Review the changed fixed fallbacks below before adopting 0.7.0. Fixed OpenMoji attribution is not a configurable setting and is absent from the reference.
+The starter config includes all fixed base labels to aid discovery and hand editing. It deliberately omits individual colours, text sizes, corners, shadows and optional extra plural categories. Existing sites need not copy these label additions; the reference lets clients edit complete and partial configs equally. Review the changed fixed fallbacks below before adopting 0.7.0. Fixed OpenMoji attribution is not a configurable setting and is absent from the reference.
 
 ## Upgrading From 0.6.0
 

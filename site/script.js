@@ -6,6 +6,229 @@ const CODE_TOKEN_TYPES = [
   "comment", "dotAccess", "preprocessing"
 ];
 
+// Colour palettes for theme.palette. Each sets every colour, the post cards and the light or dark scheme.
+// Colours saved in config.json replace the palette's. Palettes are described in docs/theme-colours.md.
+const codeColors = {
+  syntaxKeyword: "#ff7b72",
+  syntaxType: "#79c0ff",
+  syntaxLiteral: "#a5d6ff",
+  syntaxComment: "#8b949e",
+  syntaxMeta: "#ffa657"
+};
+const palettes = {
+  confetti: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#292a2b",
+      pageText: "#f7f2e8",
+      surfaceBackground: "#343536",
+      accent: "#f8d66d",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#17191b",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#16181b",
+      inverseText: "#f7f2e8",
+      ...codeColors
+    },
+    postBackgrounds: [
+      "#f8d66d", "#9ee6c9", "#ffb3ba", "#b8d8ff", "#ffd0a6",
+      "#c9f284", "#f5c2ff", "#ace7ef", "#ffef99", "#d7c7ff"
+    ]
+  },
+  midnight: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#0f1830",
+      pageText: "#e9effc",
+      surfaceBackground: "#1a2645",
+      accent: "#8ab8ff",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#101a33",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#0a1022",
+      inverseText: "#e9effc",
+      ...codeColors
+    },
+    postBackgrounds: ["#a9cdff", "#c5c6ff", "#a8e3ec", "#dccbff", "#c3dcf5"]
+  },
+  forest: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#17231c",
+      pageText: "#eff3e6",
+      surfaceBackground: "#22332a",
+      accent: "#b5d67c",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#15211a",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#0f1813",
+      inverseText: "#eff3e6",
+      ...codeColors
+    },
+    postBackgrounds: ["#c5dc93", "#a9d3b2", "#ecd794", "#e6bf98", "#d5e3cb"]
+  },
+  ember: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#251a17",
+      pageText: "#fbeee3",
+      surfaceBackground: "#362722",
+      accent: "#ffa36b",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#2a1712",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#190f0d",
+      inverseText: "#fbeee3",
+      ...codeColors
+    },
+    postBackgrounds: ["#ffb98f", "#ffd389", "#f7a99b", "#f4dcc0", "#eec3a8"]
+  },
+  arcade: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#130d24",
+      pageText: "#f4efff",
+      surfaceBackground: "#21183b",
+      accent: "#ff7ad9",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#160d2b",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#0b0717",
+      inverseText: "#f4efff",
+      syntaxKeyword: "#ff7ad9",
+      syntaxType: "#74f0dc",
+      syntaxLiteral: "#ffe75c",
+      syntaxComment: "#9a8fb8",
+      syntaxMeta: "#a3b1ff"
+    },
+    postBackgrounds: ["#ff8fdc", "#74f0dc", "#ffe75c", "#a3b1ff", "#b6f774"]
+  },
+  graphite: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#111213",
+      pageText: "#f1f2f3",
+      surfaceBackground: "#1b1d1f",
+      accent: "#d5d9de",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#f1f2f3",
+      postSurfaceBackground: "#66717c",
+      inverseBackground: "#090a0b",
+      inverseText: "#f1f2f3",
+      ...codeColors
+    },
+    postBackgrounds: ["#292c30", "#31343a", "#25292b"]
+  },
+  linen: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#f6f0e4",
+      pageText: "#2b2620",
+      surfaceBackground: "#fffaf0",
+      accent: "#a2431c",
+      controlBackground: "rgba(43, 38, 32, 0.05)",
+      controlHoverBackground: "rgba(43, 38, 32, 0.11)",
+      postText: "#2b2620",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#2b2620",
+      inverseText: "#fbf4e8",
+      ...codeColors
+    },
+    postBackgrounds: ["#f1d9a4", "#cfdfc0", "#f0c5b1", "#c8d9e4", "#e3cfdc"]
+  },
+  seaside: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#e8f4f8",
+      pageText: "#12303c",
+      surfaceBackground: "#ffffff",
+      accent: "#0a6780",
+      controlBackground: "rgba(18, 48, 60, 0.05)",
+      controlHoverBackground: "rgba(18, 48, 60, 0.11)",
+      postText: "#12303c",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#12303c",
+      inverseText: "#eef8fb",
+      ...codeColors
+    },
+    postBackgrounds: ["#aedcec", "#fbe0a6", "#b9e8d3", "#ffcab8", "#cbd8f8"]
+  },
+  meadow: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#eff5e6",
+      pageText: "#20301a",
+      surfaceBackground: "#fcfff6",
+      accent: "#3a6b1c",
+      controlBackground: "rgba(32, 48, 26, 0.05)",
+      controlHoverBackground: "rgba(32, 48, 26, 0.11)",
+      postText: "#20301a",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#1d2b18",
+      inverseText: "#f3f9ea",
+      ...codeColors
+    },
+    postBackgrounds: ["#cde695", "#fae58c", "#b4e2bb", "#f8cba0", "#d3ebdf"]
+  },
+  blossom: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#fdf0f3",
+      pageText: "#3b1d2a",
+      surfaceBackground: "#fffafb",
+      accent: "#ad2159",
+      controlBackground: "rgba(59, 29, 42, 0.05)",
+      controlHoverBackground: "rgba(59, 29, 42, 0.11)",
+      postText: "#3b1d2a",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#341a26",
+      inverseText: "#fff1f5",
+      ...codeColors
+    },
+    postBackgrounds: ["#ffc3d4", "#ffdcc2", "#e5d0f6", "#f8d0e4", "#ffd1cf"]
+  },
+  sherbet: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#fff6df",
+      pageText: "#33203f",
+      surfaceBackground: "#fffdf6",
+      accent: "#b81f5c",
+      controlBackground: "rgba(51, 32, 63, 0.05)",
+      controlHoverBackground: "rgba(51, 32, 63, 0.11)",
+      postText: "#22132c",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#2b1a36",
+      inverseText: "#fff6df",
+      ...codeColors
+    },
+    postBackgrounds: ["#ff9db0", "#ffc756", "#7ee0c2", "#8fcdf9", "#c9abff"]
+  },
+  gallery: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#ffffff",
+      pageText: "#141414",
+      surfaceBackground: "#f6f6f5",
+      accent: "#141414",
+      controlBackground: "rgba(20, 20, 20, 0.05)",
+      controlHoverBackground: "rgba(20, 20, 20, 0.11)",
+      postText: "#141414",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#141414",
+      inverseText: "#f7f7f7",
+      ...codeColors
+    },
+    postBackgrounds: ["#ececea", "#e3e5e6", "#f1efea"]
+  }
+};
+
 // Missing config settings use these fallbacks; arrays such as links are replaced.
 const defaultConfig = {
   site: {
@@ -49,26 +272,10 @@ const defaultConfig = {
     postHoverShadow: true
   },
   theme: {
-    colorScheme: "dark",
+    // Sets every colour. Optional theme.colors, postBackgrounds and colorScheme values replace parts of it.
+    palette: "confetti",
     fontFamily: "\"Source Sans 3\", \"Source Sans Pro\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
     fontStylesheet: "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&display=swap",
-    colors: {
-      pageBackground: "#292a2b",
-      pageText: "#f7f2e8",
-      surfaceBackground: "#343536",
-      accent: "#f8d66d",
-      controlBackground: "rgba(255, 255, 255, 0.055)",
-      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
-      postText: "#17191b",
-      postSurfaceBackground: "#ffffff",
-      inverseBackground: "#16181b",
-      inverseText: "#f7f2e8",
-      syntaxKeyword: "#ff7b72",
-      syntaxType: "#79c0ff",
-      syntaxLiteral: "#a5d6ff",
-      syntaxComment: "#8b949e",
-      syntaxMeta: "#ffa657"
-    },
     // Scales every text size together. Optional theme.fontSizes values replace individual sizes.
     textScale: 1,
     // Scales every rounded corner together. Optional theme.radii values replace individual corners.
@@ -76,19 +283,7 @@ const defaultConfig = {
     // One size, colour and direction for every shadow. Optional theme.shadows values replace individual shadows.
     shadowScale: 1,
     shadowColor: "rgba(0, 0, 0, 0.28)",
-    shadowDirection: 180,
-    postBackgrounds: [
-      "#f8d66d",
-      "#9ee6c9",
-      "#ffb3ba",
-      "#b8d8ff",
-      "#ffd0a6",
-      "#c9f284",
-      "#f5c2ff",
-      "#ace7ef",
-      "#ffef99",
-      "#d7c7ff"
-    ]
+    shadowDirection: 180
   },
   labels: {
     latestPosts: "latest posts",
@@ -202,6 +397,7 @@ async function loadSiteData() {
   const preparedData = loadPreparedPostData().catch(() => null);
   // Apply the theme before rendering posts or any load error.
   siteConfig = mergeConfig(defaultConfig, await loadJson(configPath));
+  siteConfig.theme = resolvePalette(siteConfig.theme);
   applyConfig(siteConfig);
   const prepared = await preparedData;
   if (prepared) {
@@ -412,9 +608,23 @@ function mergeConfig(base, override) {
   return output;
 }
 
+// Fill in the chosen palette's colours, keeping any set individually in config.json.
+function resolvePalette(theme) {
+  const palette = Object.hasOwn(palettes, theme.palette) ? palettes[theme.palette] : palettes[defaultConfig.theme.palette];
+  const saved = Object.entries(theme.colors || {})
+    .filter(([, value]) => typeof value === "string" && CSS.supports("color", value));
+  const postBackgrounds = normalizedPostColorPalette({ theme });
+  return {
+    ...theme,
+    colorScheme: theme.colorScheme || palette.colorScheme,
+    colors: { ...palette.colors, ...Object.fromEntries(saved) },
+    postBackgrounds: postBackgrounds.length ? postBackgrounds : palette.postBackgrounds
+  };
+}
+
 function applyConfig(config) {
   document.documentElement.lang = config.site.language || defaultConfig.site.language;
-  document.documentElement.style.colorScheme = config.theme.colorScheme || "dark";
+  document.documentElement.style.colorScheme = config.theme.colorScheme;
   document.title = config.site.title || document.title;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", config.theme.colors.pageBackground);
   applyTheme(config.theme);
@@ -2114,10 +2324,9 @@ function nextPostColor(currentColor, index) {
 }
 
 function normalizedPostColorPalette(config) {
-  const palette = Array.isArray(config.theme?.postBackgrounds)
+  return Array.isArray(config.theme?.postBackgrounds)
     ? config.theme.postBackgrounds.filter((color) => typeof color === "string" && color.trim()).map((color) => color.trim())
     : [];
-  return palette.length ? palette : [...defaultConfig.theme.postBackgrounds];
 }
 
 function shuffle(items) {

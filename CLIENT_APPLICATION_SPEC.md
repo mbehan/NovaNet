@@ -352,10 +352,11 @@ Clients MUST support editing the following current theme groups. They SHOULD off
 
 | Group | Keys and validation |
 | --- | --- |
-| `theme.colorScheme` | CSS colour-scheme string; simple controls SHOULD offer `light` and `dark`. This does not automatically select a new colour palette. |
+| `theme.palette` | `id` of a palette in the [configuration reference](docs/configuration-reference.md). Sets every colour, the post cards and the light or dark scheme. |
+| `theme.colorScheme` | Optional advanced setting, normally absent. CSS colour-scheme string that replaces the palette's light or dark scheme. It does not select a palette. |
 | `theme.fontFamily` | CSS font-family string, including fallback fonts. |
 | `theme.fontStylesheet` | Site-relative stylesheet path, absolute HTTP/HTTPS URL, or `""` for no external font stylesheet. Changing a font name alone does not download that font. |
-| `theme.colors` | `pageBackground`, `pageText`, `surfaceBackground`, `accent`, `controlBackground`, `controlHoverBackground`, `postText`, `postSurfaceBackground`, `inverseBackground`, `inverseText`, `syntaxKeyword`, `syntaxType`, `syntaxLiteral`, `syntaxComment`, `syntaxMeta`. Values are non-empty CSS colour strings, including alpha colours. |
+| `theme.colors` | Optional advanced settings, normally absent, that replace the palette's colours: `pageBackground`, `pageText`, `surfaceBackground`, `accent`, `controlBackground`, `controlHoverBackground`, `postText`, `postSurfaceBackground`, `inverseBackground`, `inverseText`, `syntaxKeyword`, `syntaxType`, `syntaxLiteral`, `syntaxComment`, `syntaxMeta`. Values are non-empty CSS colour strings, including alpha colours. |
 | `theme.shadowScale` | JSON number of zero or more that scales every shadow. `1` is the standard size and `0` removes shadows. |
 | `theme.shadowColor` | Non-empty CSS colour string for every shadow. Its opacity sets the strength of the strongest shadow. |
 | `theme.shadowDirection` | JSON number: the direction every shadow falls, in degrees clockwise. `0` is up, `90` is right and `180`, the standard, is down. |
@@ -364,7 +365,7 @@ Clients MUST support editing the following current theme groups. They SHOULD off
 | `theme.fontSizes` | Optional advanced settings, normally absent. Individual CSS font sizes that replace the scaled defaults. Clients need not offer controls for them, but MUST preserve them as described below. [Text Sizes](docs/text-sizes.md) defines every key, default and relationship. |
 | `theme.radiusScale` | JSON number of zero or more that scales every rounded corner. `1` is the standard rounding and `0` gives square corners. |
 | `theme.radii` | Optional advanced settings, normally absent: `card`, `profilePhoto`, `emoji`, `media`, `linkPreview`, `linkPreviewImage`, `control`. CSS border-radius strings that replace the scaled defaults; `"0"` gives square corners. Clients need not offer controls for them, but MUST preserve them as described below. |
-| `theme.postBackgrounds` | Ordered array of non-empty CSS colour strings. One colour gives a uniform card background. A missing, empty or unusable array uses the complete starter palette documented in the configuration reference. The first active palette entry also backs missing, empty-filter and load-error cards. |
+| `theme.postBackgrounds` | Optional advanced setting, normally absent. Ordered array of non-empty CSS colour strings that replaces all the palette's card colours. One colour gives a uniform card background. A missing, empty or unusable array uses the palette's card colours. The first active palette entry also backs missing, empty-filter and load-error cards. |
 
 Clients SHOULD refer to the `control` role as **Buttons and badges** in editor UIs, including the `controlBackground` and `controlHoverBackground` colours and any `theme.radii.control` corner rounding. Keep the saved configuration keys unchanged.
 
@@ -372,11 +373,17 @@ Clients SHOULD refer to the `control` role as **Buttons and badges** in editor U
 
 Secondary text, borders, emoji/badge/link-preview backgrounds, hover treatments and reply backgrounds derive from the configured surface colours. Clients implementing independent previews MUST follow the [theme colour rules](docs/theme-colours.md#derived-colours), including CSS colour mixing rather than a hex-only white tint. A preview using the shared renderer inherits these rules directly. Selection uses `accent` on `pageBackground`; scrollbars use the corresponding page or inverse pair where the browser supports author styling. Native browser controls and intrinsic media/artwork colours are outside this palette.
 
-Syntax roles group the nine token classes: `syntaxKeyword` covers `keyword`, `call`, and `property`; `syntaxType` covers `type`; `syntaxLiteral` covers `string` and `number`; `syntaxComment` covers `comment`; `syntaxMeta` covers `dotAccess` and `preprocessing`. Untyped/plain code uses `inverseText`. Clients MUST support editing all five roles without changing token data. `theme.shadows.content` is shared by profile images, nested follow-ups, snippets and play badges; `surface` is for the profile panel, and `post`/`postHover` are for outer cards.
+Syntax roles group the nine token classes: `syntaxKeyword` covers `keyword`, `call`, and `property`; `syntaxType` covers `type`; `syntaxLiteral` covers `string` and `number`; `syntaxComment` covers `comment`; `syntaxMeta` covers `dotAccess` and `preprocessing`. Untyped/plain code uses `inverseText`. Clients offering individual colours MUST support all five roles without changing token data. `theme.shadows.content` is shared by profile images, nested follow-ups, snippets and play badges; `surface` is for the profile panel, and `post`/`postHover` are for outer cards.
 
 **0.5.0 theme migration:** The former colour names are not runtime aliases. Clients MUST implement the [old-to-new mapping and merge review](docs/theme-colours.md#moving-from-04x) before upgrading a site's config. Merged values that differ require a visible preview or an explicit owner choice. Rename `postColors` to `postBackgrounds` without reordering it; move shadow strings out of `colors` into `shadows`; retain unrelated and unknown fields. Ordinary post/config edits MUST NOT silently perform a version upgrade. Unsupported clients MUST preserve the model unchanged or refuse the unsupported edit. Preparing migrated metadata uses `pageBackground`; feed colours and token data do not change.
 
 Clients MUST validate new values against their corresponding CSS property instead of accepting only hex colours or numeric sizes. They MUST NOT inject values as arbitrary stylesheet source. Values depending on custom CSS variables MAY need the owner's stylesheet to preview correctly.
+
+**1.0.0 palettes:** Clients supporting configuration editing MUST offer the palettes in the configuration reference, showing each palette's name and most prominent colours and whether it is light or dark. Save the chosen `id` in `theme.palette`. Clients MUST NOT ask separately for a light or dark scheme when a palette is chosen.
+
+Saved `theme.colors`, `theme.postBackgrounds` and `theme.colorScheme` values replace the palette's. When all of a site's resolved colours equal a palette, clients SHOULD show that palette as selected, even if the config lists the colours. Otherwise they MUST show that the site uses custom colours. When the owner chooses a palette, clients MUST remove those saved individual values in the same edit, apart from unknown fields, so the palette appears as designed. They MUST tell the owner beforehand that custom colours will be replaced, and let them return to the saved colours before saving. Clients MUST NOT remove individual colours when opening a config or saving another setting. Preserve an unknown saved palette until the owner chooses another.
+
+Clients that also offer individual colour controls MUST place them in a separate, initially collapsed advanced section. A client that suggests or generates themes SHOULD choose one of these palettes.
 
 **1.0.0 text size:** Clients supporting configuration editing MUST offer a single text-size control that edits `theme.textScale`. A slider from 80% to 140% in steps of 5% is recommended. Save a JSON number, such as `1.1`. Resetting the control removes the key. Preserve and show a valid saved value outside the control's range until the owner changes it.
 
@@ -457,7 +464,7 @@ Optional changes to NovaNet's example HTML need not be adopted. Required shell-c
 | `<html lang>` | `site.language`, falling back to `en-IE`. Preserve other attributes. |
 | `<title>` | `site.title`, falling back to `Your site name`. |
 | `<meta name="description">` | `site.description`; omitted uses `Your home on the internet.`, explicitly empty remains empty. |
-| `<meta name="theme-color">` | `theme.colors.pageBackground`, otherwise `#292a2b`. |
+| `<meta name="theme-color">` | `theme.colors.pageBackground`, otherwise the page background of the site's palette, otherwise `#292a2b`. |
 | RSS alternate-link title | `labels.rssTitle`, substituting `{title}` with the resolved site title; default `{title} RSS`. Keep its feed path. |
 | JSON Feed alternate-link title | `labels.jsonFeedTitle`, substituting `{title}` with the resolved site title; default `{title} JSON Feed`. Keep its feed path. |
 | `<link data-config-font>` stylesheet href | Resolved `theme.fontStylesheet`, using the starter stylesheet when omitted; `data:text/css,` when explicitly empty. |
@@ -657,6 +664,7 @@ These are requirements to test when implementing a client. They are not an exist
 | Static preview | The completed file set displays the intended feed, details, media, and configuration through an ordinary HTTP static-file server, without `update-site.py`, a GitHub Action, a build step, authentication, or deployment. Subpath hosting uses correct media and feed URLs. |
 | Text-size editing | One control edits `theme.textScale` as a JSON number, and resetting it removes the key. Earlier starter sizes are cleared only with a text-size edit to a config that has no saved scale. Other individual sizes and unknown nested fields survive, and the owner is told which text does not follow the control. |
 | Corner and shadow editing | One control edits `theme.radiusScale` and one set of controls edits the three shared shadow settings, with numbers saved as JSON numbers. Earlier starter values are cleared only with an edit to the matching shared setting on a config that has not saved one. Other individual values survive, and the owner is told which corners or shadows do not follow the controls. |
+| Palettes | Choosing a palette saves its `id`, removes individual colours and the saved colour scheme, preserves unknown colour fields, and refreshes the managed theme colour. Listed colours equal to a palette show as that palette. Other colours show as custom and can be restored before saving. |
 | Preservation | Round trips retain unknown post, block, and config fields; unsupported block types are retained or saving is blocked. Source/config edits leave customised HTML/CSS/JavaScript untouched except authorised generated head changes. |
 
 ## 12. Decisions For Client Implementation
