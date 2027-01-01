@@ -473,6 +473,21 @@
       "starterValue": true
     },
     {
+      "path": "features.hideProfile",
+      "group": "features",
+      "label": "Hide profile",
+      "description": "Hide the profile area, including its links and lists of pages and categories. Profile details stay saved and still name the author of posts and feeds.",
+      "type": "boolean",
+      "format": "boolean",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": false
+      },
+      "reset": "remove",
+      "starterValue": false
+    },
+    {
       "path": "theme.fontFamily",
       "group": "fonts",
       "label": "Font family",

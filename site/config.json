@@ -37,7 +37,8 @@
     "postHandle": true,
     "filterByEmoji": true,
     "postHoverRotation": true,
-    "postHoverShadow": true
+    "postHoverShadow": true,
+    "hideProfile": false
   },
   "theme": {
     "palette": "confetti",

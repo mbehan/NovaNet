@@ -365,6 +365,7 @@ All values in `features` below MUST be JSON booleans. Turning a feature off MUST
 | `filterByEmoji` | Enable clicking post icons to filter the feed. From 1.0.0, also show every emoji used on the site as categories in the profile area. The categories need `postEmoji` too. |
 | `postHoverRotation` | Enable post-card hover rotation. |
 | `postHoverShadow` | Enable the stronger post-card hover shadow. |
+| `hideProfile` | From 1.0.0, when `true`, hide the whole profile area, including its links and lists of pages and categories. Defaults to `false`. Saved profile details are kept and still supply post attribution and feed authors. |
 
 Clients MUST preserve OpenMoji attribution when artwork is enabled. Selecting a standard Unicode emoji does not require downloading a new asset as part of posting; standard artwork is vendored with the website. Clients MUST NOT introduce custom named-icon syntax.
 

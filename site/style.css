@@ -156,6 +156,25 @@ a {
   box-shadow: var(--surface-shadow);
 }
 
+/* Keep an empty card out of sight while settings load. */
+.profile-card:empty {
+  visibility: hidden;
+}
+
+/* features.hideProfile leaves one centred column of posts. */
+.profile-hidden .profile-card {
+  display: none;
+}
+
+.profile-hidden .page-shell,
+.profile-hidden .site-footer {
+  width: min(760px, calc(100% - 2rem));
+}
+
+.profile-hidden .page-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .profile-photo {
   width: 100%;
   aspect-ratio: 1;

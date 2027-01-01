@@ -269,7 +269,8 @@ const defaultConfig = {
     postHandle: true,
     filterByEmoji: true,
     postHoverRotation: true,
-    postHoverShadow: true
+    postHoverShadow: true,
+    hideProfile: false
   },
   theme: {
     // Sets every colour. Optional theme.colors, postBackgrounds and colorScheme values replace parts of it.
@@ -435,9 +436,9 @@ async function loadCanonicalPosts() {
   buildThreads();
 }
 
-// Hiding post emoji also hides the categories, which are made of them.
+// Hiding post emoji also hides the categories, which are made of them. Hiding the profile hides both lists.
 function showsCategories() {
-  return siteConfig.features.filterByEmoji !== false && siteConfig.features.postEmoji !== false;
+  return siteConfig.features.hideProfile !== true && siteConfig.features.filterByEmoji !== false && siteConfig.features.postEmoji !== false;
 }
 
 // The list is an extra way to browse. Leave it out if its data cannot be loaded.
@@ -830,10 +831,11 @@ function applyFeatureStyles(features) {
   const root = document.documentElement;
   root.style.setProperty("--post-hover-rotation", features.postHoverRotation === false ? "0deg" : "-0.8deg");
   root.style.setProperty("--post-hover-shadow", features.postHoverShadow === false ? "var(--post-shadow)" : "var(--post-hover-shadow-config)");
+  root.classList.toggle("profile-hidden", features.hideProfile === true);
 }
 
 function renderProfile(config) {
-  if (!profileElement) {
+  if (!profileElement || config.features.hideProfile === true) {
     return;
   }
 
@@ -906,7 +908,7 @@ function renderBrowsing() {
     { id: "pages-heading", label: labelText("pagesHeading"), content: pageLinksTemplate() },
     { id: "categories-heading", label: labelText("categoriesHeading"), content: categoriesTemplate() }
   ].filter((section) => section.content);
-  if (!profileElement || !sections.length) {
+  if (!profileElement || siteConfig.features.hideProfile === true || !sections.length) {
     return;
   }
 
