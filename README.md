@@ -59,6 +59,8 @@ Before `1.0.0`, patches cover compatible fixes and documentation changes; minor 
 
 Follow [Preparing NovaNet Releases](UPDATING.md#preparing-novanet-releases) for validation, version alignment, and template synchronisation. Consumer websites adopt completed releases independently, following the [update guide](UPDATING.md).
 
-## Credits
+## Licence and credits
+
+NovaNet is licensed under the [MIT Licence](LICENSE).
 
 The local emoji artwork and default globe favicons come from [OpenMoji](https://openmoji.org/), licensed under CC BY-SA 4.0.
