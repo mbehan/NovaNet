@@ -145,11 +145,8 @@ a {
 
 .profile-card {
   position: sticky;
-  top: 2rem;
-  /* A profile taller than the window scrolls on its own, keeping everything in reach. */
-  max-height: calc(100vh - 4rem);
-  overflow-y: auto;
-  scrollbar-width: thin;
+  /* A profile taller than the window scrolls with the page, then sticks once its end is in view. */
+  top: min(2rem, calc(100vh - var(--profile-height, 0px) - 2rem));
   display: grid;
   gap: 1rem;
   padding: var(--profile-padding);
@@ -211,8 +208,7 @@ a {
   padding-top: 0.2rem;
 }
 
-.profile-links .eyebrow,
-.profile-categories .eyebrow {
+.profile-links .eyebrow {
   font-size: var(--font-size-feed-label);
   font-weight: 900;
 }
@@ -224,7 +220,7 @@ a {
 }
 
 .profile-links .profile-link-row > span,
-.profile-links a {
+.profile-link-row a {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -239,22 +235,30 @@ a {
   text-decoration: none;
 }
 
-.profile-links a:hover,
-.profile-links a:focus-visible,
-.profile-links a[aria-current="page"] {
+.profile-link-row a:hover,
+.profile-link-row a:focus-visible,
+.profile-link-row a[aria-current="page"] {
   background: var(--control-hover-background);
   outline: none;
 }
 
-/* Spans the whole card, so it runs under the photo on smaller screens. */
-.profile-categories {
+/* Pages and categories span the whole card, so they run under the photo on smaller screens. */
+.profile-browse {
   grid-column: 1 / -1;
-  display: grid;
-  gap: 0.55rem;
   min-width: 0;
 }
 
+.profile-browse-sections {
+  display: grid;
+  gap: 1rem;
+}
+
+.profile-browse-toggle {
+  display: none;
+}
+
 .profile-category-grid {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr));
   gap: 0.35rem;
@@ -1334,14 +1338,64 @@ a {
 
   .profile-card {
     position: static;
-    max-height: none;
-    overflow: visible;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
 
   .profile-card-with-photo {
     grid-template-columns: clamp(4.5rem, 20vw, 7rem) minmax(0, 1fr);
+  }
+
+  .profile-browse {
+    margin-bottom: calc(-1 * var(--profile-padding));
+    border-top: 1px solid var(--page-border);
+  }
+
+  .profile-browse-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    line-height: 1.45;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .profile-browse-toggle::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin: -0.25rem 0.25rem 0 0;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .profile-browse-toggle[aria-expanded="true"]::after {
+    margin-top: 0.25rem;
+    transform: rotate(225deg);
+  }
+
+  .profile-browse-toggle:focus-visible {
+    outline: 2px solid var(--page-text);
+    outline-offset: -2px;
+    border-radius: 0.4rem;
+  }
+
+  .profile-browse-sections {
+    padding-bottom: var(--profile-padding);
+  }
+
+  .profile-browse-toggle[aria-expanded="false"] + .profile-browse-sections,
+  .profile-browse-single .profile-links .eyebrow {
+    display: none;
   }
 
   .profile-card h1 {

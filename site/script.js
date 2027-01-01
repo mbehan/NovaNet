@@ -381,11 +381,16 @@ const filterReturnPage = currentFilterReturnPage();
 postsElement.addEventListener("click", handlePostClick);
 postsElement.addEventListener("keydown", handlePostKeydown);
 window.addEventListener("resize", updateProfileHeadingSize);
+// The stylesheet uses the height to let a long profile scroll with the page before it sticks.
+if (profileElement && typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(() => {
+    profileElement.style.setProperty("--profile-height", `${profileElement.offsetHeight}px`);
+  }).observe(profileElement);
+}
 
 loadSiteData()
   .then(() => {
-    renderPageLinks();
-    renderCategories();
+    renderBrowsing();
     postColorPalette = normalizedPostColorPalette(siteConfig);
     sessionColors = getSessionPostColors();
     render();
@@ -894,30 +899,52 @@ function profileDetailsTemplate(profile, config) {
     : "";
 }
 
+// Pages and categories. Smaller screens fold them behind one button, closed at first.
+function renderBrowsing() {
+  const sections = [
+    { id: "pages-heading", label: labelText("pagesHeading"), content: pageLinksTemplate() },
+    { id: "categories-heading", label: labelText("categoriesHeading"), content: categoriesTemplate() }
+  ].filter((section) => section.content);
+  if (!profileElement || !sections.length) {
+    return;
+  }
+
+  const sectionMarkup = sections.map((section) => `
+    <nav class="profile-links" aria-labelledby="${section.id}">
+      <p id="${section.id}" class="eyebrow">${escapeHtml(section.label)}</p>
+      ${section.content}
+    </nav>
+  `).join("");
+  const toggleLabel = sections.map((section) => section.label).join(" · ");
+  profileElement.insertAdjacentHTML("beforeend", `
+    <div class="profile-browse${sections.length === 1 ? " profile-browse-single" : ""}">
+      <button class="profile-browse-toggle eyebrow" type="button" aria-expanded="false" aria-controls="profile-browse-sections">
+        ${escapeHtml(toggleLabel)}
+      </button>
+      <div id="profile-browse-sections" class="profile-browse-sections">${sectionMarkup}</div>
+    </div>
+  `);
+
+  const toggle = profileElement.querySelector(".profile-browse-toggle");
+  toggle.addEventListener("click", () => {
+    toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+  });
+}
+
 // Pages choose whether to appear here. Others open from their own address or a link.
-function renderPageLinks() {
+function pageLinksTemplate() {
   const links = pages.filter((page) => page.listed === true).map((page) => {
     const icon = typeof page.emoji === "string" && page.emoji ? `${uiEmojiTemplate(page.emoji, "")} ` : "";
     const current = page.id === pageId ? ' aria-current="page"' : "";
     return `<a href="${escapeHtml(pageUrl(page.id))}"${current}>${icon}${escapeHtml(page.title)}</a>`;
   }).join("");
-  if (!profileElement || !links) {
-    return;
-  }
-
-  const container = profileElement.querySelector(".profile-content") || profileElement;
-  container.insertAdjacentHTML("beforeend", `
-    <nav class="profile-links" aria-labelledby="pages-heading">
-      <p id="pages-heading" class="eyebrow">${escapeHtml(labelText("pagesHeading"))}</p>
-      <div class="profile-link-row">${links}</div>
-    </nav>
-  `);
+  return links ? `<div class="profile-link-row">${links}</div>` : "";
 }
 
 // Each category filters the feed like the emoji on a post. One category would filter nothing.
-function renderCategories() {
-  if (!profileElement || categoryIcons.length < 2) {
-    return;
+function categoriesTemplate() {
+  if (categoryIcons.length < 2) {
+    return "";
   }
 
   const links = categoryIcons.map((icon) => {
@@ -932,13 +959,7 @@ function renderCategories() {
     });
     return `<a href="${escapeHtml(url)}" aria-label="${escapeHtml(label)}"${isCurrent ? ' aria-current="true"' : ""}>${artwork}</a>`;
   }).join("");
-
-  profileElement.insertAdjacentHTML("beforeend", `
-    <nav class="profile-categories" aria-labelledby="categories-heading">
-      <p id="categories-heading" class="eyebrow">${escapeHtml(labelText("categoriesHeading"))}</p>
-      <div class="profile-category-grid">${links}</div>
-    </nav>
-  `);
+  return `<div class="profile-category-grid">${links}</div>`;
 }
 
 // Recognise our feeds by URL, keeping their configured labels and destinations.

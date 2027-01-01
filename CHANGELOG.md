@@ -17,7 +17,8 @@ NovaNet and its client application specification share a release version. Each `
 - Add [pages](docs/pages.md): standalone content in an optional `pages.json`, using the same content blocks as posts. Pages open at `?page=` followed by their `id` and stay out of the feed. Each page can choose to appear in a new list in the profile area.
 - Show the emoji used on the site as categories in the profile area, most used first. Choosing one filters the feed like the emoji on a post, and choosing it again clears the filter. The categories appear when `features.filterByEmoji` and `features.postEmoji` are on and the site uses at least two emoji.
 - Add `icons` to the prepared first page, so the homepage can show the categories without loading the archive index.
-- Let a profile taller than the window scroll on its own on larger screens.
+- On smaller screens, fold the lists of pages and categories behind one button, closed at first, so posts start higher up.
+- On larger screens, let a profile taller than the window scroll with the page until its end is in view.
 - Return to the right page of the feed after changing from one emoji filter to another.
 - Require clients that edit configuration to offer a choice of palettes, one text-size control, one corner control and one set of shadow controls. Individual controls are now optional. The configuration reference moves to format 2 to describe these defaults.
 

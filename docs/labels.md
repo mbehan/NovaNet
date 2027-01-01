@@ -57,7 +57,7 @@ The number values are plain decimal strings, matching the original count display
 | `loadError` | `Posts could not be loaded.` |
 | `pageLoadError` | `This page could not be loaded.` |
 
-`previousPost`/`nextPost` apply only to individual-post navigation. `previousPage`/`nextPage` apply only to feed pagination. `postCount*` appears in the active emoji filter. `pagesHeading` appears above the list of pages in the profile area, and `categoriesHeading` above the emoji that filter the feed. `missingPage` and `pageLoadError` replace `missingPost` and `loadError` on a [page](pages.md). Error/empty/missing cards also use `today` for their existing date caption.
+`previousPost`/`nextPost` apply only to individual-post navigation. `previousPage`/`nextPage` apply only to feed pagination. `postCount*` appears in the active emoji filter. `pagesHeading` appears above the list of pages in the profile area, and `categoriesHeading` above the emoji that filter the feed. On smaller screens both also name the button that shows the two lists. `missingPage` and `pageLoadError` replace `missingPost` and `loadError` on a [page](pages.md). Error/empty/missing cards also use `today` for their existing date caption.
 
 ## Dates And Media
 
