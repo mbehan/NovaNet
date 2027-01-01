@@ -20,6 +20,7 @@ Authentication, repository selection, branches, commits, uploads, remote synchro
 | --- | --- |
 | `posts.json` | Canonical ordered array of posts. |
 | `posts-first-page.json`, `posts-index.json`, `posts-data/` | Optional static output for faster post browsing. See [Prepared Post Data](docs/prepared-post-data.md). |
+| `pages.json` | Optional ordered array of standalone pages, kept out of the feed. |
 | `config.json` | Production site settings. |
 | `VERSION` | NovaNet implementation version, stored as a plain version string. |
 | `assets/` | Site images, videos, posters, link-preview images, profile assets, and icons. |
@@ -74,6 +75,27 @@ The array supplies the display order. Clients MUST preserve the relative order o
 Clients MUST preserve unknown fields on retained posts and blocks. If a client encounters an unknown block type, it MUST retain it unchanged or prevent saving an edit that would discard it. Validation errors in existing data MUST be explained; clients MUST NOT silently fix unrelated content or replace the whole array with only the posts they understand.
 
 The site accepts `previewCode: false` as an alias for `none` and recognises preview strings without regard to case. Clients SHOULD write the canonical lowercase strings and preserve existing equivalent values unless changing that setting. Client validation is intentionally stricter than the renderer's defensive fallbacks: authoring MUST reject wrong field types, duplicate IDs, invalid dates, and empty required content.
+
+### 3.1 Pages
+
+`pages.json` is optional UTF-8 JSON containing one array of page objects. Pages use the content blocks in section 4 and never appear in the post feed, filters, RSS, JSON Feed or prepared post data. [Pages](docs/pages.md) explains the format for site owners. Websites before 1.0.0 do not support pages; clients MUST NOT offer them there.
+
+| Field | Type | Authoring rule |
+| --- | --- | --- |
+| `id` | Required string | Unique among pages. Starts with a lowercase ASCII letter, followed by lowercase ASCII letters, digits and hyphens. It is the page's public address, `?page=<id>`. |
+| `title` | Required string | Non-blank plain text. |
+| `content` | Required array | One or more content blocks, with the same rules as a post. |
+| `listed` | Optional boolean | `true` shows the page in the profile area's list; omitted or `false` leaves it out. |
+| `emoji` | Optional string | A Unicode emoji; omit it for no icon. |
+| `date` | Optional string | A real calendar date in `YYYY-MM-DD` format, shown as the date the page was updated; omit it for no date. |
+
+Posts and pages have separate IDs. `parentId`, `pinned`, `previewImages` and `previewCode` have no meaning on a page. The array supplies the order of the list. Clients MUST preserve page order, unknown fields and unsupported blocks as they do for posts.
+
+A missing `pages.json` means the website has no pages. Clients MUST create the file when the first page is saved and MUST NOT report its absence as an error. Some hosts answer a missing file with an HTML page, so clients reading a published website SHOULD treat non-JSON content the same way. An unreadable file in the site's own files MUST stop page editing with an explanation rather than being replaced.
+
+Clients that support pages MUST allow creating, editing, deleting and reordering them, and choosing whether each is listed. They MUST explain that an unlisted page is still public. They SHOULD suggest an ID from the title when creating a page and show the resulting address. They MUST NOT change an existing ID when the title changes; changing it MUST be an explicit choice that explains existing links will stop working. Deleting a page MUST be confirmed and follows the asset rules in section 7.
+
+Saving pages changes `pages.json` and any new assets. Feeds, prepared post data and the managed HTML head do not depend on pages and need no regeneration.
 
 ## 4. Content Blocks
 
@@ -288,7 +310,7 @@ Stored local paths MUST be relative to the website root, such as `assets/posts/w
 
 Clients MUST verify that local assets referenced by known post fields, config, and managed HTML links exist in the resulting site files. They MUST copy new media into that file set and retain the existing assets needed by the page shell, stylesheet, renderer, and optional OpenMoji artwork. Completed JSON, generated files, and assets MUST form a coherent snapshot; a JSON-only edit that still requires copying media or regenerating files is not complete.
 
-Editing or deleting a post, replacing a profile photo, or removing a preview image MUST NOT delete the old file by default. Media may be shared by other posts, config, HTML, or custom pages. An optional cleanup feature MUST check all relevant references, show the proposed removals, and require explicit approval. The repository's unused-media audit remains a separate deferred task.
+Editing or deleting a post, replacing a profile photo, or removing a preview image MUST NOT delete the old file by default. Media may be shared by other posts, pages, config, HTML, or custom pages. An optional cleanup feature MUST check all relevant references, show the proposed removals, and require explicit approval. The repository's unused-media audit remains a separate deferred task.
 
 ## 8. Configuration Editing
 
@@ -439,6 +461,7 @@ Clients MUST perform these steps as part of the operation:
 | Change | Required file results |
 | --- | --- |
 | Create, edit, reorder, or delete posts | Updated `posts.json`, required new assets, and both regenerated feeds. The main HTML head must still match the current config. |
+| Create, edit, reorder, or delete pages | Updated `pages.json` and required new assets. |
 | Edit production config | Updated `config.json`, required new assets, synchronised `index.html` head, and both regenerated feeds. |
 
 Clients MUST own the metadata and feed generation below. They MUST NOT depend on `scripts/update-site.py`, GitHub Actions, Python being installed, or a hosting build. A client MAY use a shared library or its own equivalent implementation. The current script is a temporary reference for parity checks; the file contracts below remain required after that script is removed.
@@ -659,6 +682,7 @@ These are requirements to test when implementing a client. They are not an exist
 | File changes | Two editors changing different posts/settings can preserve both changes. Overlapping edits, deletion conflicts, reorder conflicts, and changed thread graphs are detected before replacing files. Derived output uses the final resolved data. |
 | Generated feeds | Both formats match section 9 for metadata, entry IDs, dates, summaries, block content, escaping, tokens, related links, and valid empty feeds. Editing config or deleting posts updates all affected output. |
 | Prepared post data, if supported | The prepared first page, older pages, filters and detail views agree with the canonical renderer. A post edit or deletion refreshes affected previews, threads and links without serving stale prepared data. Empty sites and sites using only the canonical files remain usable. |
+| Pages, if supported | Create, edit, reorder, list, unlist and delete pages with every content type. A missing file is created on the first save. IDs stay fixed when titles change. Feeds and prepared post data are unchanged. |
 | Managed HTML | Every config-managed head value updates correctly, including fonts and favicons. Unrelated markup and attributes survive. Missing managed targets produce an error or an explicit repair choice. |
 | File completion | Asset preparation, generation, and file-write failures retain recoverable edits and cannot report completion with partial output. Retrying a save does not duplicate posts. |
 | Static preview | The completed file set displays the intended feed, details, media, and configuration through an ordinary HTTP static-file server, without `update-site.py`, a GitHub Action, a build step, authentication, or deployment. Subpath hosting uses correct media and feed URLs. |

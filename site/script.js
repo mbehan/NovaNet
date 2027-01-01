@@ -291,13 +291,16 @@ const defaultConfig = {
     previousPost: "← Previous",
     nextPost: "Next →",
     pinned: "Pinned",
+    pagesHeading: "Pages",
     thread: "Thread",
     threadReplies: "Thread replies",
     wrapCode: "Wrap code",
     unwrapCode: "Unwrap code",
     missingPost: "That post seems to have wandered off.",
+    missingPage: "That page seems to have wandered off.",
     emptyFilter: "Nothing in the feed matches that icon.",
     loadError: "Posts could not be loaded.",
+    pageLoadError: "This page could not be loaded.",
     previousPage: "← Previous",
     nextPage: "Next →",
     moreInside: "More inside",
@@ -308,6 +311,7 @@ const defaultConfig = {
     today: "today",
     daysAgoOne: "{count} day ago",
     daysAgoOther: "{count} days ago",
+    pageUpdated: "Updated {date}",
     code: "Code",
     video: "Video",
     videoPreview: "Video preview",
@@ -320,6 +324,7 @@ const defaultConfig = {
     profileDetails: "Profile details",
     feedsNavigation: "Feeds",
     postNavigation: "Post navigation",
+    pageNavigation: "Page navigation",
     feedFilter: "Feed filter",
     feedPagination: "Feed pagination",
     openPost: "Open post by {author}",
@@ -350,6 +355,7 @@ let feedPosts = [];
 let sessionColors = {};
 let postColorPalette = [];
 let codeResizeObserver;
+let pages = [];
 const configPath = document.currentScript?.dataset.configPath || "config.json";
 // Shared icons sit beside script.js, even when the page lives in demo/ or a subfolder.
 const sharedAssetPath = document.currentScript?.src
@@ -364,6 +370,8 @@ const footerElement = document.querySelector("#site-footer");
 const titleElement = document.querySelector("#feed-title");
 const searchParams = new URLSearchParams(window.location.search);
 const postId = searchParams.get("post");
+// Page ids start with a letter, so ?page=about opens a page and ?page=2 is still the feed's second page.
+const pageId = !postId && /^[a-z]/i.test(searchParams.get("page") || "") ? searchParams.get("page") : "";
 const detailColor = searchParams.get("color");
 const iconFilter = searchParams.get("icon") || searchParams.get("emoji");
 const filterReturnPage = currentFilterReturnPage();
@@ -374,32 +382,32 @@ window.addEventListener("resize", updateProfileHeadingSize);
 
 loadSiteData()
   .then(() => {
+    renderPageLinks();
     postColorPalette = normalizedPostColorPalette(siteConfig);
     sessionColors = getSessionPostColors();
     render();
   })
   .catch((error) => {
     console.error(error);
-    postsElement.innerHTML = `
-      <article class="post post-detail" style="background: var(--post-default-background); --tilt: 0deg;">
-        ${emojiTemplate({ emoji: "🧐" })}
-        <div class="post-content">
-          <div class="handle">${escapeHtml(profileHandle())}</div>
-          <p class="post-body">${escapeHtml(labelText("loadError"))}</p>
-          <time class="date">${uiEmojiTemplate("🕒", "")} ${escapeHtml(labelText("today"))}</time>
-        </div>
-      </article>
-    `;
+    postsElement.innerHTML = noticeTemplate(labelText(pageId ? "pageLoadError" : "loadError"));
   });
 
 // Settings and profile
 async function loadSiteData() {
-  const preparedData = loadPreparedPostData().catch(() => null);
+  const pagesData = loadPages();
+  // A missing or damaged pages.json hides the list of pages without affecting posts.
+  const listedPages = pagesData.catch(() => []);
+  const preparedData = pageId ? null : loadPreparedPostData().catch(() => null);
   // Apply the theme before rendering posts or any load error.
   siteConfig = mergeConfig(defaultConfig, await loadJson(configPath));
   siteConfig.theme = resolvePalette(siteConfig.theme);
   applyConfig(siteConfig);
+  if (pageId) {
+    pages = await pagesData;
+    return;
+  }
   const prepared = await preparedData;
+  pages = await listedPages;
   if (prepared) {
     installPreparedPostData(prepared);
     return;
@@ -423,6 +431,15 @@ async function loadJson(path, options = {}) {
   }
 
   return response.json();
+}
+
+// Pages are optional. They use the same content blocks as posts and stay out of the feed.
+async function loadPages() {
+  const value = await loadJson("pages.json");
+  return Array.isArray(value) ? value.filter((page) => (
+    page && typeof page.id === "string" && page.id
+    && typeof page.title === "string" && page.title.trim()
+  )) : [];
 }
 
 // Prepared files are optional. A missing or unusable file falls back to posts.json.
@@ -827,6 +844,26 @@ function profileDetailsTemplate(profile, config) {
     : "";
 }
 
+// Pages choose whether to appear here. Others open from their own address or a link.
+function renderPageLinks() {
+  const links = pages.filter((page) => page.listed === true).map((page) => {
+    const icon = typeof page.emoji === "string" && page.emoji ? `${uiEmojiTemplate(page.emoji, "")} ` : "";
+    const current = page.id === pageId ? ' aria-current="page"' : "";
+    return `<a href="${escapeHtml(pageUrl(page.id))}"${current}>${icon}${escapeHtml(page.title)}</a>`;
+  }).join("");
+  if (!profileElement || !links) {
+    return;
+  }
+
+  const container = profileElement.querySelector(".profile-content") || profileElement;
+  container.insertAdjacentHTML("beforeend", `
+    <nav class="profile-links" aria-labelledby="pages-heading">
+      <p id="pages-heading" class="eyebrow">${escapeHtml(labelText("pagesHeading"))}</p>
+      <div class="profile-link-row">${links}</div>
+    </nav>
+  `);
+}
+
 // Recognise our feeds by URL, keeping their configured labels and destinations.
 function isFeedLink(link, config) {
   try {
@@ -865,7 +902,9 @@ function renderFooter(config) {
 
 // Feed and detail cards share the same content templates.
 function render() {
-  if (postId) {
+  if (pageId) {
+    renderPage(pages.find((page) => page.id === pageId));
+  } else if (postId) {
     const post = postsById.get(postId);
     renderSinglePost(post);
   } else {
@@ -891,7 +930,7 @@ function renderFeed() {
     ? `<div class="feed-heading"><p class="eyebrow">${escapeHtml(labelText("latestPosts"))}</p></div>`
     : "";
   const regularMarkup = feedUnitTemplates(regularPosts, true, feedColors);
-  const emptyMarkup = iconFilter && !visiblePosts.length ? emptyFilterTemplate() : "";
+  const emptyMarkup = iconFilter && !visiblePosts.length ? noticeTemplate(labelText("emptyFilter")) : "";
   const paginationMarkup = paginationTemplate(currentPage, pageCount, total);
 
   postsElement.innerHTML = `${filterMarkup}${pinnedMarkup}${latestHeading}${regularMarkup}${emptyMarkup}${paginationMarkup}`;
@@ -925,10 +964,40 @@ function renderSinglePost(post) {
   `;
 }
 
+// Pages share the detail card, with a title in place of the handle and no previous or next links.
+function renderPage(page) {
+  if (!page) {
+    postsElement.innerHTML = `${detailNavTemplate()}${noticeTemplate(labelText("missingPage"))}`;
+    return;
+  }
+
+  document.title = `${page.title} · ${siteConfig.site.title}`;
+  postsElement.setAttribute("aria-label", page.title);
+  const showEmoji = Boolean(page.emoji) && siteConfig.features.postEmoji !== false;
+  const className = ["post post-detail", showEmoji ? "" : "post-no-emoji", detailLayoutClass(page)]
+    .filter(Boolean).join(" ");
+  const updated = /^\d{4}-\d{2}-\d{2}$/.test(page.date || "")
+    ? `<time class="date" datetime="${page.date}">${uiEmojiTemplate("🕒", "")} ${escapeHtml(labelText("pageUpdated", {
+      date: formattedDate(new Date(`${page.date}T12:00:00`))
+    }))}</time>`
+    : "";
+  postsElement.innerHTML = `
+    ${detailNavTemplate()}
+    <article class="${className}" style="background: var(--post-default-background); --tilt: 0deg;">
+      ${showEmoji ? emojiTemplate(page) : ""}
+      <div class="post-content">
+        <div class="post-meta"><h1 class="page-title">${escapeHtml(page.title)}</h1></div>
+        ${postBodyTemplate(page, false)}
+        ${updated}
+      </div>
+    </article>
+  `;
+}
+
 function detailNavTemplate(post) {
   if (!post) {
     return `
-      <nav class="detail-nav" aria-label="${escapeHtml(labelText("postNavigation"))}">
+      <nav class="detail-nav" aria-label="${escapeHtml(labelText(pageId ? "pageNavigation" : "postNavigation"))}">
         <div class="detail-nav-left">
           <a class="detail-nav-link" href="${detailBackUrl()}">${escapeHtml(labelText("backToFeed"))}</a>
         </div>
@@ -1246,13 +1315,13 @@ function feedFilterTemplate(count) {
   `;
 }
 
-function emptyFilterTemplate() {
+function noticeTemplate(text) {
   return `
     <article class="post post-detail" style="background: var(--post-default-background); --tilt: 0deg;">
       ${emojiTemplate({ emoji: "🧐" })}
       <div class="post-content">
         <div class="handle">${escapeHtml(profileHandle())}</div>
-        <p class="post-body">${escapeHtml(labelText("emptyFilter"))}</p>
+        <p class="post-body">${escapeHtml(text)}</p>
         <time class="date">${uiEmojiTemplate("🕒", "")} ${escapeHtml(labelText("today"))}</time>
       </div>
     </article>
@@ -2463,6 +2532,10 @@ function feedPageUrl(page, options = {}) {
 
   const query = params.toString();
   return query ? `${pagePath}?${query}` : pagePath;
+}
+
+function pageUrl(id) {
+  return `${pagePath}?${new URLSearchParams({ page: id })}`;
 }
 
 function detailBackUrl() {

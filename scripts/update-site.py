@@ -48,6 +48,10 @@ def main() -> None:
 
     config = read_json(SITE_ROOT / "config.json")
     posts = read_json(SITE_ROOT / "posts.json")
+    if (SITE_ROOT / "pages.json").is_file():
+        problem = page_problem(read_json(SITE_ROOT / "pages.json"))
+        if problem:
+            parser.error(f"pages.json: {problem} See docs/pages.md.")
 
     apply_config(config)
     generate_feeds(config, posts)
@@ -58,6 +62,28 @@ def main() -> None:
     ):
         prepare_post_data(posts)
         print("Updated optional prepared post files.")
+
+
+# Pages need no generated output. Explain mistakes the website would otherwise hide.
+def page_problem(pages) -> str:
+    if not isinstance(pages, list) or not all(isinstance(page, dict) for page in pages):
+        return "The file must contain an array of pages."
+    seen = set()
+    for number, page in enumerate(pages, 1):
+        page_id = page.get("id")
+        if not isinstance(page_id, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", page_id):
+            return (f"Page {number} needs an id that starts with a letter and uses only "
+                    "lowercase letters, numbers and hyphens.")
+        if page_id in seen:
+            return f"More than one page has the id {page_id}."
+        seen.add(page_id)
+        if not isinstance(page.get("title"), str) or not page["title"].strip():
+            return f"The page {page_id} needs a title."
+        if not isinstance(page.get("content"), list) or not page["content"]:
+            return f"The page {page_id} needs at least one content block."
+        if not isinstance(page.get("listed", False), bool):
+            return f"The page {page_id} needs true or false for listed."
+    return ""
 
 
 # The browser keeps presentation in script.js. These files contain only post data.

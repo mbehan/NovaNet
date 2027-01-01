@@ -186,7 +186,7 @@ assert.deepEqual([...entries.keys()].sort(), [...supported].sort(), 'Reference c
 for (const key of ['fontSizes', 'radii', 'shadows', 'colorScheme', 'colors', 'postBackgrounds']) {
   assert.equal(get(starter, `theme.${key}`), undefined, `Starter must leave theme.${key} automatic`);
 }
-console.log(`Configuration reference ${reference.novaNetVersion}: ${entries.size} settings, ${variableMap.size} text sizes, ${shapeMap.size} corners and shadows, ${reference.palettes.length} palettes and 48 base labels agree with the renderer, CSS, starter and output helper.`);
+console.log(`Configuration reference ${reference.novaNetVersion}: ${entries.size} settings, ${variableMap.size} text sizes, ${shapeMap.size} corners and shadows, ${reference.palettes.length} palettes and ${Object.keys(defaults.labels).length} base labels agree with the renderer, CSS, starter and output helper.`);
 
 // Every text and background pair the stylesheet creates from a palette, including tints, needs 4.5:1.
 function checkContrast(id, {colors, postBackgrounds}) {

@@ -1843,6 +1843,24 @@
       "starterValue": "Pinned"
     },
     {
+      "path": "labels.pagesHeading",
+      "group": "labelsNavigation",
+      "label": "Pages heading",
+      "description": "Heading above the list of pages in the profile area.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Pages"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Pages"
+    },
+    {
       "path": "labels.thread",
       "group": "labelsFeeds",
       "label": "Related thread",
@@ -1933,6 +1951,24 @@
       "starterValue": "That post seems to have wandered off."
     },
     {
+      "path": "labels.missingPage",
+      "group": "labelsNavigation",
+      "label": "Missing page",
+      "description": "Message when a requested page does not exist.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "That page seems to have wandered off."
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "That page seems to have wandered off."
+    },
+    {
       "path": "labels.emptyFilter",
       "group": "labelsNavigation",
       "label": "No matching posts",
@@ -1967,6 +2003,24 @@
       "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
       "help": "labels.md",
       "starterValue": "Posts could not be loaded."
+    },
+    {
+      "path": "labels.pageLoadError",
+      "group": "labelsNavigation",
+      "label": "Page loading error",
+      "description": "Message when a page could not be loaded.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "This page could not be loaded."
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "This page could not be loaded."
     },
     {
       "path": "labels.previousPage",
@@ -2178,6 +2232,26 @@
         "family": "daysAgo",
         "category": "other"
       }
+    },
+    {
+      "path": "labels.pageUpdated",
+      "group": "labelsMedia",
+      "label": "Page date",
+      "description": "Date caption at the end of a page that has a date.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Updated {date}"
+      },
+      "reset": "remove",
+      "placeholders": [
+        "date"
+      ],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Updated {date}"
     },
     {
       "path": "labels.code",
@@ -2408,6 +2482,24 @@
       "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
       "help": "labels.md",
       "starterValue": "Post navigation"
+    },
+    {
+      "path": "labels.pageNavigation",
+      "group": "labelsAccessibility",
+      "label": "Page navigation",
+      "description": "Accessible name of the navigation above a page.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Page navigation"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Page navigation"
     },
     {
       "path": "labels.feedFilter",

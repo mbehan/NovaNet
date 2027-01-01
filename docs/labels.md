@@ -12,6 +12,7 @@ Dynamic labels use whole phrases with named placeholders. Reorder or repeat a do
 | `{start}`, `{end}`, `{total}` | `postRange`: first/last displayed feed positions and total feed items; a thread counts as one item |
 | `{count}` | Post-count, days-ago and extra-image labels; `galleryCount` |
 | `{author}` | `openPost`, `openThread`, `openThreadReply`: profile handle, then name. `postBy`: resolved feed author name (name, then handle, then `Your name here`). |
+| `{date}` | `pageUpdated`: the page's date, in the absolute format for `site.language` |
 | `{icon}` | `filterPosts`, `clearFilter`: the Unicode emoji, or the corresponding configurable fallback |
 | `{title}` | `rssTitle`, `jsonFeedTitle`: resolved site title, otherwise `Your site name` |
 
@@ -43,16 +44,19 @@ The number values are plain decimal strings, matching the original count display
 | `previousPage` | `← Previous` |
 | `nextPage` | `Next →` |
 | `pinned` | `Pinned` |
+| `pagesHeading` | `Pages` |
 | `moreInside` | `More inside` |
 | `pageStatus` | `Page {page} of {pages}` |
 | `postRange` | `{start}-{end} of {total}` |
 | `postCountOne` | `{count} post` |
 | `postCountOther` | `{count} posts` |
 | `missingPost` | `That post seems to have wandered off.` |
+| `missingPage` | `That page seems to have wandered off.` |
 | `emptyFilter` | `Nothing in the feed matches that icon.` |
 | `loadError` | `Posts could not be loaded.` |
+| `pageLoadError` | `This page could not be loaded.` |
 
-`previousPost`/`nextPost` apply only to individual-post navigation. `previousPage`/`nextPage` apply only to feed pagination. `postCount*` appears in the active emoji filter. Error/empty/missing cards also use `today` for their existing date caption.
+`previousPost`/`nextPost` apply only to individual-post navigation. `previousPage`/`nextPage` apply only to feed pagination. `postCount*` appears in the active emoji filter. `pagesHeading` appears above the list of pages in the profile area. `missingPage` and `pageLoadError` replace `missingPost` and `loadError` on a [page](pages.md). Error/empty/missing cards also use `today` for their existing date caption.
 
 ## Dates And Media
 
@@ -61,6 +65,7 @@ The number values are plain decimal strings, matching the original count display
 | `today` | `today` |
 | `daysAgoOne` | `{count} day ago` |
 | `daysAgoOther` | `{count} days ago` |
+| `pageUpdated` | `Updated {date}` |
 | `code` | `Code` |
 | `wrapCode` | `Wrap code` |
 | `unwrapCode` | `Unwrap code` |
@@ -82,6 +87,7 @@ The number values are plain decimal strings, matching the original count display
 | `profileDetails` | `Profile details` |
 | `feedsNavigation` | `Feeds` |
 | `postNavigation` | `Post navigation` |
+| `pageNavigation` | `Page navigation` |
 | `feedFilter` | `Feed filter` |
 | `feedPagination` | `Feed pagination` |
 | `threadReplies` | `Thread replies` |
