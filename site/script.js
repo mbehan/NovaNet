@@ -6,6 +6,229 @@ const CODE_TOKEN_TYPES = [
   "comment", "dotAccess", "preprocessing"
 ];
 
+// Colour palettes for theme.palette. Each sets every colour, the post cards and the light or dark scheme.
+// Colours saved in config.json replace the palette's. Palettes are described in docs/theme-colours.md.
+const codeColors = {
+  syntaxKeyword: "#ff7b72",
+  syntaxType: "#79c0ff",
+  syntaxLiteral: "#a5d6ff",
+  syntaxComment: "#8b949e",
+  syntaxMeta: "#ffa657"
+};
+const palettes = {
+  confetti: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#292a2b",
+      pageText: "#f7f2e8",
+      surfaceBackground: "#343536",
+      accent: "#f8d66d",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#17191b",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#16181b",
+      inverseText: "#f7f2e8",
+      ...codeColors
+    },
+    postBackgrounds: [
+      "#f8d66d", "#9ee6c9", "#ffb3ba", "#b8d8ff", "#ffd0a6",
+      "#c9f284", "#f5c2ff", "#ace7ef", "#ffef99", "#d7c7ff"
+    ]
+  },
+  midnight: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#0f1830",
+      pageText: "#e9effc",
+      surfaceBackground: "#1a2645",
+      accent: "#8ab8ff",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#101a33",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#0a1022",
+      inverseText: "#e9effc",
+      ...codeColors
+    },
+    postBackgrounds: ["#a9cdff", "#c5c6ff", "#a8e3ec", "#dccbff", "#c3dcf5"]
+  },
+  forest: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#17231c",
+      pageText: "#eff3e6",
+      surfaceBackground: "#22332a",
+      accent: "#b5d67c",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#15211a",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#0f1813",
+      inverseText: "#eff3e6",
+      ...codeColors
+    },
+    postBackgrounds: ["#c5dc93", "#a9d3b2", "#ecd794", "#e6bf98", "#d5e3cb"]
+  },
+  ember: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#251a17",
+      pageText: "#fbeee3",
+      surfaceBackground: "#362722",
+      accent: "#ffa36b",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#2a1712",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#190f0d",
+      inverseText: "#fbeee3",
+      ...codeColors
+    },
+    postBackgrounds: ["#ffb98f", "#ffd389", "#f7a99b", "#f4dcc0", "#eec3a8"]
+  },
+  arcade: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#130d24",
+      pageText: "#f4efff",
+      surfaceBackground: "#21183b",
+      accent: "#ff7ad9",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#160d2b",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#0b0717",
+      inverseText: "#f4efff",
+      syntaxKeyword: "#ff7ad9",
+      syntaxType: "#74f0dc",
+      syntaxLiteral: "#ffe75c",
+      syntaxComment: "#9a8fb8",
+      syntaxMeta: "#a3b1ff"
+    },
+    postBackgrounds: ["#ff8fdc", "#74f0dc", "#ffe75c", "#a3b1ff", "#b6f774"]
+  },
+  graphite: {
+    colorScheme: "dark",
+    colors: {
+      pageBackground: "#111213",
+      pageText: "#f1f2f3",
+      surfaceBackground: "#1b1d1f",
+      accent: "#d5d9de",
+      controlBackground: "rgba(255, 255, 255, 0.055)",
+      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
+      postText: "#f1f2f3",
+      postSurfaceBackground: "#66717c",
+      inverseBackground: "#090a0b",
+      inverseText: "#f1f2f3",
+      ...codeColors
+    },
+    postBackgrounds: ["#292c30", "#31343a", "#25292b"]
+  },
+  linen: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#f6f0e4",
+      pageText: "#2b2620",
+      surfaceBackground: "#fffaf0",
+      accent: "#a2431c",
+      controlBackground: "rgba(43, 38, 32, 0.05)",
+      controlHoverBackground: "rgba(43, 38, 32, 0.11)",
+      postText: "#2b2620",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#2b2620",
+      inverseText: "#fbf4e8",
+      ...codeColors
+    },
+    postBackgrounds: ["#f1d9a4", "#cfdfc0", "#f0c5b1", "#c8d9e4", "#e3cfdc"]
+  },
+  seaside: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#e8f4f8",
+      pageText: "#12303c",
+      surfaceBackground: "#ffffff",
+      accent: "#0a6780",
+      controlBackground: "rgba(18, 48, 60, 0.05)",
+      controlHoverBackground: "rgba(18, 48, 60, 0.11)",
+      postText: "#12303c",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#12303c",
+      inverseText: "#eef8fb",
+      ...codeColors
+    },
+    postBackgrounds: ["#aedcec", "#fbe0a6", "#b9e8d3", "#ffcab8", "#cbd8f8"]
+  },
+  meadow: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#eff5e6",
+      pageText: "#20301a",
+      surfaceBackground: "#fcfff6",
+      accent: "#3a6b1c",
+      controlBackground: "rgba(32, 48, 26, 0.05)",
+      controlHoverBackground: "rgba(32, 48, 26, 0.11)",
+      postText: "#20301a",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#1d2b18",
+      inverseText: "#f3f9ea",
+      ...codeColors
+    },
+    postBackgrounds: ["#cde695", "#fae58c", "#b4e2bb", "#f8cba0", "#d3ebdf"]
+  },
+  blossom: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#fdf0f3",
+      pageText: "#3b1d2a",
+      surfaceBackground: "#fffafb",
+      accent: "#ad2159",
+      controlBackground: "rgba(59, 29, 42, 0.05)",
+      controlHoverBackground: "rgba(59, 29, 42, 0.11)",
+      postText: "#3b1d2a",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#341a26",
+      inverseText: "#fff1f5",
+      ...codeColors
+    },
+    postBackgrounds: ["#ffc3d4", "#ffdcc2", "#e5d0f6", "#f8d0e4", "#ffd1cf"]
+  },
+  sherbet: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#fff6df",
+      pageText: "#33203f",
+      surfaceBackground: "#fffdf6",
+      accent: "#b81f5c",
+      controlBackground: "rgba(51, 32, 63, 0.05)",
+      controlHoverBackground: "rgba(51, 32, 63, 0.11)",
+      postText: "#22132c",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#2b1a36",
+      inverseText: "#fff6df",
+      ...codeColors
+    },
+    postBackgrounds: ["#ff9db0", "#ffc756", "#7ee0c2", "#8fcdf9", "#c9abff"]
+  },
+  gallery: {
+    colorScheme: "light",
+    colors: {
+      pageBackground: "#ffffff",
+      pageText: "#141414",
+      surfaceBackground: "#f6f6f5",
+      accent: "#141414",
+      controlBackground: "rgba(20, 20, 20, 0.05)",
+      controlHoverBackground: "rgba(20, 20, 20, 0.11)",
+      postText: "#141414",
+      postSurfaceBackground: "#ffffff",
+      inverseBackground: "#141414",
+      inverseText: "#f7f7f7",
+      ...codeColors
+    },
+    postBackgrounds: ["#ececea", "#e3e5e6", "#f1efea"]
+  }
+};
+
 // Missing config settings use these fallbacks; arrays such as links are replaced.
 const defaultConfig = {
   site: {
@@ -46,70 +269,23 @@ const defaultConfig = {
     postHandle: true,
     filterByEmoji: true,
     postHoverRotation: true,
-    postHoverShadow: true
+    postHoverShadow: true,
+    hideProfile: false,
+    hideNavigation: false
   },
   theme: {
-    colorScheme: "dark",
+    // Sets every colour. Optional theme.colors, postBackgrounds and colorScheme values replace parts of it.
+    palette: "confetti",
     fontFamily: "\"Source Sans 3\", \"Source Sans Pro\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
     fontStylesheet: "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&display=swap",
-    colors: {
-      pageBackground: "#292a2b",
-      pageText: "#f7f2e8",
-      surfaceBackground: "#343536",
-      accent: "#f8d66d",
-      controlBackground: "rgba(255, 255, 255, 0.055)",
-      controlHoverBackground: "rgba(255, 255, 255, 0.12)",
-      postText: "#17191b",
-      postSurfaceBackground: "#ffffff",
-      inverseBackground: "#16181b",
-      inverseText: "#f7f2e8",
-      syntaxKeyword: "#ff7b72",
-      syntaxType: "#79c0ff",
-      syntaxLiteral: "#a5d6ff",
-      syntaxComment: "#8b949e",
-      syntaxMeta: "#ffa657"
-    },
-    shadows: {
-      surface: "0 24px 60px rgba(0, 0, 0, 0.28)",
-      post: "0 12px 0 rgba(0, 0, 0, 0.16), 0 26px 48px rgba(0, 0, 0, 0.18)",
-      postHover: "0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28)",
-      content: "0 8px 18px rgba(0, 0, 0, 0.16)"
-    },
-    fontSizes: {
-      defaultText: "20px",
-      defaultTextMobile: "18px",
-      profileHeading: "clamp(2.2rem, 3.7vw, 3.2rem)",
-      profileHeadingMobile: "clamp(2.1rem, 11vw, 3.6rem)",
-      profileBio: "1.15rem",
-      postText: "clamp(1.3rem, 2.6vw, 1.75rem)",
-      postBody: "clamp(1.02rem, 1.7vw, 1.22rem)",
-      supportingText: "1rem",
-      code: "0.85rem",
-      postEmoji: "3.15rem",
-      postEmojiMobile: "2.55rem",
-      overrides: {}
-    },
-    radii: {
-      card: "24px",
-      profilePhoto: "26px",
-      emoji: "20px",
-      media: "18px",
-      linkPreview: "16px",
-      linkPreviewImage: "12px",
-      control: "999px"
-    },
-    postBackgrounds: [
-      "#f8d66d",
-      "#9ee6c9",
-      "#ffb3ba",
-      "#b8d8ff",
-      "#ffd0a6",
-      "#c9f284",
-      "#f5c2ff",
-      "#ace7ef",
-      "#ffef99",
-      "#d7c7ff"
-    ]
+    // Scales every text size together. Optional theme.fontSizes values replace individual sizes.
+    textScale: 1,
+    // Scales every rounded corner together. Optional theme.radii values replace individual corners.
+    radiusScale: 1,
+    // One size, colour and direction for every shadow. Optional theme.shadows values replace individual shadows.
+    shadowScale: 1,
+    shadowColor: "rgba(0, 0, 0, 0.28)",
+    shadowDirection: 180
   },
   labels: {
     latestPosts: "latest posts",
@@ -117,13 +293,17 @@ const defaultConfig = {
     previousPost: "← Previous",
     nextPost: "Next →",
     pinned: "Pinned",
+    pagesHeading: "Pages",
+    categoriesHeading: "Categories",
     thread: "Thread",
     threadReplies: "Thread replies",
     wrapCode: "Wrap code",
     unwrapCode: "Unwrap code",
     missingPost: "That post seems to have wandered off.",
+    missingPage: "That page seems to have wandered off.",
     emptyFilter: "Nothing in the feed matches that icon.",
     loadError: "Posts could not be loaded.",
+    pageLoadError: "This page could not be loaded.",
     previousPage: "← Previous",
     nextPage: "Next →",
     moreInside: "More inside",
@@ -134,6 +314,7 @@ const defaultConfig = {
     today: "today",
     daysAgoOne: "{count} day ago",
     daysAgoOther: "{count} days ago",
+    pageUpdated: "Updated {date}",
     code: "Code",
     video: "Video",
     videoPreview: "Video preview",
@@ -146,6 +327,7 @@ const defaultConfig = {
     profileDetails: "Profile details",
     feedsNavigation: "Feeds",
     postNavigation: "Post navigation",
+    pageNavigation: "Page navigation",
     feedFilter: "Feed filter",
     feedPagination: "Feed pagination",
     openPost: "Open post by {author}",
@@ -176,6 +358,8 @@ let feedPosts = [];
 let sessionColors = {};
 let postColorPalette = [];
 let codeResizeObserver;
+let pages = [];
+let categoryIcons = [];
 const configPath = document.currentScript?.dataset.configPath || "config.json";
 // Shared icons sit beside script.js, even when the page lives in demo/ or a subfolder.
 const sharedAssetPath = document.currentScript?.src
@@ -190,6 +374,8 @@ const footerElement = document.querySelector("#site-footer");
 const titleElement = document.querySelector("#feed-title");
 const searchParams = new URLSearchParams(window.location.search);
 const postId = searchParams.get("post");
+// Page ids start with a letter, so ?page=about opens a page and ?page=2 is still the feed's second page.
+const pageId = !postId && /^[a-z]/i.test(searchParams.get("page") || "") ? searchParams.get("page") : "";
 const detailColor = searchParams.get("color");
 const iconFilter = searchParams.get("icon") || searchParams.get("emoji");
 const filterReturnPage = currentFilterReturnPage();
@@ -197,43 +383,94 @@ const filterReturnPage = currentFilterReturnPage();
 postsElement.addEventListener("click", handlePostClick);
 postsElement.addEventListener("keydown", handlePostKeydown);
 window.addEventListener("resize", updateProfileHeadingSize);
+// The stylesheet uses the height to let a long profile scroll with the page before it sticks.
+if (profileElement && typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(() => {
+    profileElement.style.setProperty("--profile-height", `${profileElement.offsetHeight}px`);
+  }).observe(profileElement);
+}
 
 loadSiteData()
   .then(() => {
+    renderBrowsing();
     postColorPalette = normalizedPostColorPalette(siteConfig);
     sessionColors = getSessionPostColors();
     render();
   })
   .catch((error) => {
     console.error(error);
-    postsElement.innerHTML = `
-      <article class="post post-detail" style="background: var(--post-default-background); --tilt: 0deg;">
-        ${emojiTemplate({ emoji: "🧐" })}
-        <div class="post-content">
-          <div class="handle">${escapeHtml(profileHandle())}</div>
-          <p class="post-body">${escapeHtml(labelText("loadError"))}</p>
-          <time class="date">${uiEmojiTemplate("🕒", "")} ${escapeHtml(labelText("today"))}</time>
-        </div>
-      </article>
-    `;
+    postsElement.innerHTML = noticeTemplate(labelText(pageId ? "pageLoadError" : "loadError"));
   });
 
 // Settings and profile
 async function loadSiteData() {
-  const preparedData = loadPreparedPostData().catch(() => null);
+  const pagesData = loadPages();
+  // A missing or damaged pages.json hides the list of pages without affecting posts.
+  const listedPages = pagesData.catch(() => []);
+  const preparedData = pageId ? null : loadPreparedPostData().catch(() => null);
   // Apply the theme before rendering posts or any load error.
   siteConfig = mergeConfig(defaultConfig, await loadJson(configPath));
+  siteConfig.theme = resolvePalette(siteConfig.theme);
   applyConfig(siteConfig);
+  if (pageId) {
+    const icons = loadCategoryIcons();
+    pages = await pagesData;
+    categoryIcons = await icons;
+    return;
+  }
   const prepared = await preparedData;
+  pages = await listedPages;
   if (prepared) {
     installPreparedPostData(prepared);
+    categoryIcons = await loadCategoryIcons(prepared);
     return;
   }
 
+  await loadCanonicalPosts();
+  categoryIcons = showsCategories() ? threadIconsByUse() : [];
+}
+
+async function loadCanonicalPosts() {
   orderedPosts = orderPosts(await loadJson("posts.json", { required: true }));
   postsById = new Map(orderedPosts.map((post) => [post.id, post]));
   postPositions = new Map(orderedPosts.map((post, index) => [post.id, index]));
   buildThreads();
+}
+
+// Hiding post emoji also hides the categories, which are made of them. The navigation switch hides both lists.
+function showsCategories() {
+  return siteConfig.features.hideNavigation !== true && siteConfig.features.filterByEmoji !== false && siteConfig.features.postEmoji !== false;
+}
+
+// The list is an extra way to browse. Leave it out if its data cannot be loaded.
+async function loadCategoryIcons(prepared) {
+  if (!showsCategories()) {
+    return [];
+  }
+  try {
+    const data = prepared ?? await loadPreparedPostData().catch(() => null);
+    if (!data) {
+      await loadCanonicalPosts();
+      return threadIconsByUse();
+    }
+    // First pages prepared before 1.0 have no icons, but their index does.
+    return data.icons ?? iconsByUse((await loadJson("posts-index.json")).groups.map((group) => group.icons));
+  } catch {
+    return [];
+  }
+}
+
+function threadIconsByUse() {
+  return iconsByUse(feedPosts.map((post) => [...new Set(threadPostsForPost(post).map(postIconKey).filter(Boolean))]));
+}
+
+// Most used first, counting a thread once. Ties keep feed order.
+function iconsByUse(groups) {
+  const counts = new Map();
+  for (const icon of groups.flat().filter((value) => value && typeof value === "string")) {
+    counts.set(icon, (counts.get(icon) || 0) + 1);
+  }
+  return [...counts.keys()].sort((left, right) => counts.get(right) - counts.get(left));
 }
 
 async function loadJson(path, options = {}) {
@@ -248,6 +485,15 @@ async function loadJson(path, options = {}) {
   }
 
   return response.json();
+}
+
+// Pages are optional. They use the same content blocks as posts and stay out of the feed.
+async function loadPages() {
+  const value = await loadJson("pages.json");
+  return Array.isArray(value) ? value.filter((page) => (
+    page && typeof page.id === "string" && page.id
+    && typeof page.title === "string" && page.title.trim()
+  )) : [];
 }
 
 // Prepared files are optional. A missing or unusable file falls back to posts.json.
@@ -275,6 +521,8 @@ async function loadPreparedPostData() {
       positions,
       groups: first.groups.map((group) => ({ ids: group.map((post) => post.id) })),
       bodies: posts,
+      icons: Array.isArray(first.icons) && first.icons.every((icon) => typeof icon === "string" && icon)
+        ? first.icons : undefined,
       feed: { roots: first.groups.map((group) => group[0].id), total: first.total }
     };
   }
@@ -337,6 +585,7 @@ async function loadPreparedPostData() {
     positions,
     groups: index.groups,
     bodies,
+    icons: iconsByUse(index.groups.map((group) => group.icons)),
     feed: postId ? undefined : { roots: visible.map((group) => group.ids[0]), total: visible.length }
   };
 }
@@ -433,9 +682,23 @@ function mergeConfig(base, override) {
   return output;
 }
 
+// Fill in the chosen palette's colours, keeping any set individually in config.json.
+function resolvePalette(theme) {
+  const palette = Object.hasOwn(palettes, theme.palette) ? palettes[theme.palette] : palettes[defaultConfig.theme.palette];
+  const saved = Object.entries(theme.colors || {})
+    .filter(([, value]) => typeof value === "string" && CSS.supports("color", value));
+  const postBackgrounds = normalizedPostColorPalette({ theme });
+  return {
+    ...theme,
+    colorScheme: theme.colorScheme || palette.colorScheme,
+    colors: { ...palette.colors, ...Object.fromEntries(saved) },
+    postBackgrounds: postBackgrounds.length ? postBackgrounds : palette.postBackgrounds
+  };
+}
+
 function applyConfig(config) {
   document.documentElement.lang = config.site.language || defaultConfig.site.language;
-  document.documentElement.style.colorScheme = config.theme.colorScheme || "dark";
+  document.documentElement.style.colorScheme = config.theme.colorScheme;
   document.title = config.site.title || document.title;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", config.theme.colors.pageBackground);
   applyTheme(config.theme);
@@ -453,7 +716,18 @@ function applyTheme(theme) {
   const shadows = theme.shadows || {};
   const radii = theme.radii || {};
   const fontSizes = theme.fontSizes || {};
+  const textScale = Number.isFinite(theme.textScale) && theme.textScale > 0 ? theme.textScale : 1;
+  const radiusScale = Number.isFinite(theme.radiusScale) && theme.radiusScale >= 0 ? theme.radiusScale : 1;
+  const shadowScale = Number.isFinite(theme.shadowScale) && theme.shadowScale >= 0 ? theme.shadowScale : 1;
+  const shadowColor = typeof theme.shadowColor === "string" && CSS.supports("color", theme.shadowColor)
+    ? theme.shadowColor : defaultConfig.theme.shadowColor;
   const variables = {
+    "--text-scale": textScale,
+    "--radius-scale": radiusScale,
+    "--shadow-scale": shadowScale,
+    // At zero, a shadow would still show faintly around curved edges.
+    "--shadow-color": shadowScale === 0 ? "transparent" : shadowColor,
+    "--shadow-direction": Number.isFinite(theme.shadowDirection) ? theme.shadowDirection : 180,
     "--page-background": colors.pageBackground,
     "--page-text": colors.pageText,
     "--surface-background": colors.surfaceBackground,
@@ -469,18 +743,7 @@ function applyTheme(theme) {
     "--syntax-literal": colors.syntaxLiteral,
     "--syntax-comment": colors.syntaxComment,
     "--syntax-meta": colors.syntaxMeta,
-    "--surface-shadow": shadows.surface,
-    "--post-shadow": shadows.post,
-    "--post-hover-shadow-config": shadows.postHover,
-    "--content-shadow": shadows.content,
     "--post-default-background": normalizedPostColorPalette({ theme })[0],
-    "--radius": radii.card,
-    "--profile-photo-radius": radii.profilePhoto,
-    "--emoji-radius": radii.emoji,
-    "--media-radius": radii.media,
-    "--link-preview-radius": radii.linkPreview,
-    "--link-preview-image-radius": radii.linkPreviewImage,
-    "--control-radius": radii.control,
     "--font-family": theme.fontFamily,
     "--font-size-default-text": fontSizes.defaultText,
     "--font-size-default-text-mobile": fontSizes.defaultTextMobile,
@@ -496,16 +759,43 @@ function applyTheme(theme) {
   };
 
   for (const [name, value] of Object.entries(variables)) {
-    // A reset or invalid size falls back to CSS instead of retaining a previous preview.
-    if (name.startsWith("--font-size-")) {
-      root.style.removeProperty(name);
+    if (!name.startsWith("--font-size-")) {
+      if (value || value === 0) {
+        root.style.setProperty(name, value);
+      }
+      continue;
     }
-    if (value && (!name.startsWith("--font-size-") || CSS.supports("font-size", value))) {
+    // Sizes left out of config.json, or invalid, use the scaled defaults in style.css.
+    root.style.removeProperty(name);
+    // Hand-set profile headings keep a fixed cap so they fit the sidebar.
+    const size = value && name.startsWith("--font-size-profile-heading") ? `min(${value}, 2.2rem)` : value;
+    if (size && CSS.supports("font-size", size)) {
+      root.style.setProperty(name, size);
+    }
+  }
+
+  // Corners and shadows follow the shared settings in style.css unless set individually here.
+  const shapes = {
+    "--radius": radii.card,
+    "--profile-photo-radius": radii.profilePhoto,
+    "--emoji-radius": radii.emoji,
+    "--media-radius": radii.media,
+    "--link-preview-radius": radii.linkPreview,
+    "--link-preview-image-radius": radii.linkPreviewImage,
+    "--control-radius": radii.control,
+    "--surface-shadow": shadows.surface,
+    "--post-shadow": shadows.post,
+    "--post-hover-shadow-config": shadows.postHover,
+    "--content-shadow": shadows.content
+  };
+  for (const [name, value] of Object.entries(shapes)) {
+    root.style.removeProperty(name);
+    if (typeof value === "string" && CSS.supports(name.endsWith("radius") ? "border-radius" : "box-shadow", value)) {
       root.style.setProperty(name, value);
     }
   }
 
-  // Removing an override restores the stylesheet's proportional default.
+  // Detail sizes follow the main sizes in style.css unless overridden here.
   const overrides = fontSizes.overrides || {};
   const textOverrides = {
     "--font-size-navigation-text": overrides.navigationText,
@@ -542,10 +832,11 @@ function applyFeatureStyles(features) {
   const root = document.documentElement;
   root.style.setProperty("--post-hover-rotation", features.postHoverRotation === false ? "0deg" : "-0.8deg");
   root.style.setProperty("--post-hover-shadow", features.postHoverShadow === false ? "var(--post-shadow)" : "var(--post-hover-shadow-config)");
+  root.classList.toggle("profile-hidden", features.hideProfile === true && features.hideNavigation === true);
 }
 
 function renderProfile(config) {
-  if (!profileElement) {
+  if (!profileElement || config.features.hideProfile === true) {
     return;
   }
 
@@ -611,6 +902,78 @@ function profileDetailsTemplate(profile, config) {
     : "";
 }
 
+// Pages and categories. Smaller screens fold them behind one button, closed at first.
+// The open button takes the place of the first section's heading.
+function renderBrowsing() {
+  const sections = [
+    { id: "pages-heading", label: labelText("pagesHeading"), content: pageLinksTemplate() },
+    { id: "categories-heading", label: labelText("categoriesHeading"), content: categoriesTemplate() }
+  ].filter((section) => section.content);
+  const { hideProfile, hideNavigation } = siteConfig.features;
+  if (!profileElement || hideNavigation === true || !sections.length) {
+    // With no profile either, give the whole page to the posts.
+    document.documentElement.classList.toggle("profile-hidden", hideProfile === true);
+    return;
+  }
+
+  const sectionMarkup = sections.map((section) => `
+    <nav class="profile-links" aria-labelledby="${section.id}">
+      <p id="${section.id}" class="eyebrow">${escapeHtml(section.label)}</p>
+      ${section.content}
+    </nav>
+  `).join("");
+  const toggleLabel = sections.map((section) => section.label).join(" · ");
+  profileElement.insertAdjacentHTML("beforeend", `
+    <div class="profile-browse">
+      <button class="profile-browse-toggle eyebrow" type="button" aria-label="${escapeHtml(toggleLabel)}" aria-expanded="false" aria-controls="profile-browse-sections">${escapeHtml(toggleLabel)}</button>
+      <div id="profile-browse-sections" class="profile-browse-sections">${sectionMarkup}</div>
+    </div>
+  `);
+
+  if (hideProfile === true) {
+    profileElement.classList.add("profile-card-navigation");
+    profileElement.setAttribute("aria-label", toggleLabel);
+  }
+
+  const toggle = profileElement.querySelector(".profile-browse-toggle");
+  toggle.addEventListener("click", () => {
+    const opens = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(opens));
+    toggle.textContent = opens ? sections[0].label : toggleLabel;
+  });
+}
+
+// Pages choose whether to appear here. Others open from their own address or a link.
+function pageLinksTemplate() {
+  const links = pages.filter((page) => page.listed === true).map((page) => {
+    const icon = typeof page.emoji === "string" && page.emoji ? `${uiEmojiTemplate(page.emoji, "")} ` : "";
+    const current = page.id === pageId ? ' aria-current="page"' : "";
+    return `<a href="${escapeHtml(pageUrl(page.id))}"${current}>${icon}${escapeHtml(page.title)}</a>`;
+  }).join("");
+  return links ? `<div class="profile-link-row">${links}</div>` : "";
+}
+
+// Each category filters the feed like the emoji on a post. One category would filter nothing.
+function categoriesTemplate() {
+  if (categoryIcons.length < 2) {
+    return "";
+  }
+
+  const links = categoryIcons.map((icon) => {
+    const filename = useOpenMoji() ? openMojiFilename(icon) : "";
+    const artwork = filename
+      ? `<img src="${escapeHtml(sharedAssetPath)}openmoji/${filename}.svg" alt="">`
+      : `<span aria-hidden="true">${escapeHtml(icon)}</span>`;
+    const isCurrent = !postId && !pageId && icon === iconFilter;
+    const url = isCurrent ? feedPageUrl(filterReturnPage, { includeFilter: false }) : filterUrl(icon);
+    const label = labelText(isCurrent ? "clearFilter" : "filterPosts", {
+      icon: emojiLabelForIcon(icon) || labelText("thisIcon")
+    });
+    return `<a href="${escapeHtml(url)}" aria-label="${escapeHtml(label)}"${isCurrent ? ' aria-current="true"' : ""}>${artwork}</a>`;
+  }).join("");
+  return `<div class="profile-category-grid">${links}</div>`;
+}
+
 // Recognise our feeds by URL, keeping their configured labels and destinations.
 function isFeedLink(link, config) {
   try {
@@ -649,7 +1012,9 @@ function renderFooter(config) {
 
 // Feed and detail cards share the same content templates.
 function render() {
-  if (postId) {
+  if (pageId) {
+    renderPage(pages.find((page) => page.id === pageId));
+  } else if (postId) {
     const post = postsById.get(postId);
     renderSinglePost(post);
   } else {
@@ -675,7 +1040,7 @@ function renderFeed() {
     ? `<div class="feed-heading"><p class="eyebrow">${escapeHtml(labelText("latestPosts"))}</p></div>`
     : "";
   const regularMarkup = feedUnitTemplates(regularPosts, true, feedColors);
-  const emptyMarkup = iconFilter && !visiblePosts.length ? emptyFilterTemplate() : "";
+  const emptyMarkup = iconFilter && !visiblePosts.length ? noticeTemplate(labelText("emptyFilter")) : "";
   const paginationMarkup = paginationTemplate(currentPage, pageCount, total);
 
   postsElement.innerHTML = `${filterMarkup}${pinnedMarkup}${latestHeading}${regularMarkup}${emptyMarkup}${paginationMarkup}`;
@@ -709,10 +1074,40 @@ function renderSinglePost(post) {
   `;
 }
 
+// Pages share the detail card, with a title in place of the handle and no previous or next links.
+function renderPage(page) {
+  if (!page) {
+    postsElement.innerHTML = `${detailNavTemplate()}${noticeTemplate(labelText("missingPage"))}`;
+    return;
+  }
+
+  document.title = `${page.title} · ${siteConfig.site.title}`;
+  postsElement.setAttribute("aria-label", page.title);
+  const showEmoji = Boolean(page.emoji) && siteConfig.features.postEmoji !== false;
+  const className = ["post post-detail", showEmoji ? "" : "post-no-emoji", detailLayoutClass(page)]
+    .filter(Boolean).join(" ");
+  const updated = /^\d{4}-\d{2}-\d{2}$/.test(page.date || "")
+    ? `<time class="date" datetime="${page.date}">${uiEmojiTemplate("🕒", "")} ${escapeHtml(labelText("pageUpdated", {
+      date: formattedDate(new Date(`${page.date}T12:00:00`))
+    }))}</time>`
+    : "";
+  postsElement.innerHTML = `
+    ${detailNavTemplate()}
+    <article class="${className}" style="background: var(--post-default-background); --tilt: 0deg;">
+      ${showEmoji ? emojiTemplate(page) : ""}
+      <div class="post-content">
+        <div class="post-meta"><h1 class="page-title">${escapeHtml(page.title)}</h1></div>
+        ${postBodyTemplate(page, false)}
+        ${updated}
+      </div>
+    </article>
+  `;
+}
+
 function detailNavTemplate(post) {
   if (!post) {
     return `
-      <nav class="detail-nav" aria-label="${escapeHtml(labelText("postNavigation"))}">
+      <nav class="detail-nav" aria-label="${escapeHtml(labelText(pageId ? "pageNavigation" : "postNavigation"))}">
         <div class="detail-nav-left">
           <a class="detail-nav-link" href="${detailBackUrl()}">${escapeHtml(labelText("backToFeed"))}</a>
         </div>
@@ -827,9 +1222,9 @@ function threadTemplate(posts, isLink, color, selectedPostId = "") {
   return `<article class="${className}" style="background: ${background}; --tilt: ${tilt}deg;">${parentMarkup}${childrenMarkup}</article>`;
 }
 
-// Multi-block detail cards keep the introduction beside the emoji, then span both columns.
+// Expanded detail cards keep the introduction beside the emoji, then span both columns.
 function detailLayoutClass(post, isPreview = false) {
-  return !isPreview && normalizeContentBlocks(post.content).length > 1 ? "post-detail-expanded" : "";
+  return !isPreview && detailContentBlocks(post).length > 1 ? "post-detail-expanded" : "";
 }
 
 function postTemplate(post, index, isLink, colorOverride, options = {}) {
@@ -1030,13 +1425,13 @@ function feedFilterTemplate(count) {
   `;
 }
 
-function emptyFilterTemplate() {
+function noticeTemplate(text) {
   return `
     <article class="post post-detail" style="background: var(--post-default-background); --tilt: 0deg;">
       ${emojiTemplate({ emoji: "🧐" })}
       <div class="post-content">
         <div class="handle">${escapeHtml(profileHandle())}</div>
-        <p class="post-body">${escapeHtml(labelText("emptyFilter"))}</p>
+        <p class="post-body">${escapeHtml(text)}</p>
         <time class="date">${uiEmojiTemplate("🕒", "")} ${escapeHtml(labelText("today"))}</time>
       </div>
     </article>
@@ -1079,12 +1474,19 @@ function pinnedTemplate(post) {
   return `<span class="pinned-label">${uiEmojiTemplate("📌", "")} ${escapeHtml(labelText("pinned"))}</span>`;
 }
 
-// Content blocks and lightweight inline Markdown
+// Content blocks and lightweight post Markdown
+const postMarkdownMarker = /^(#{1,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)$/;
+const postMarkdownBlank = /^[ \t]*$/;
+
 function postBodyTemplate(post, isPreview) {
-  const detailBlocks = isPreview ? [] : normalizeContentBlocks(post.content);
   const preview = isPreview ? preparedPreviews.get(post.id) ?? postPreview(post) : null;
-  const contentBlocks = preview?.blocks ?? detailBlocks;
-  const bodyClass = detailBlocks.filter(isTextBlock).length > 1 ? "post-body post-body-long" : "post-body";
+  // Blocks the author chose appear in full, with the same opening and body text sizes as the detail view.
+  const isExcerpt = isPreview && preview.custom !== true;
+  const contentBlocks = isExcerpt ? preview.blocks
+    : isPreview ? splitOpeningBlock(preview.blocks) : detailContentBlocks(post);
+  const isLong = !isExcerpt && contentBlocks.filter(isTextBlock).length > 1;
+  const bodyClass = isLong ? "post-body post-body-long" : "post-body";
+  let clipped = preview?.clipped ?? false;
   let paragraphIndex = -1;
   const contentMarkup = contentBlocks.map((block) => {
     if (isTextBlock(block)) {
@@ -1093,13 +1495,70 @@ function postBodyTemplate(post, isPreview) {
     if (isPreview && block.type === "gallery") {
       return imagePreviewGalleryTemplate(block.images, block.count);
     }
-    return contentBlockTemplate(block, paragraphIndex, isPreview, preview?.photo);
+    if (isExcerpt && block.type === "paragraph" && block.text) {
+      const [text, continuation] = splitOpeningParagraph(block.text, { isPreview: true });
+      if (continuation) {
+        clipped = true;
+        block = { ...block, text };
+      }
+    }
+    return contentBlockTemplate(block, paragraphIndex, isPreview, preview?.photo, !isExcerpt);
   }).join("");
-  const more = preview?.clipped ? `<span class="read-more">${escapeHtml(labelText("moreInside"))}</span>` : "";
+  const more = clipped ? `<span class="read-more">${escapeHtml(labelText("moreInside"))}</span>` : "";
   return `<div class="${bodyClass}">${contentMarkup}${more}</div>`;
 }
 
+function detailContentBlocks(post) {
+  return splitOpeningBlock(normalizeContentBlocks(post.content));
+}
+
+function splitOpeningBlock(source) {
+  const blocks = [...source];
+  const openingIndex = blocks.findIndex(isTextBlock);
+  const opening = blocks[openingIndex];
+  if (opening?.type === "paragraph") {
+    const [text, continuation] = splitOpeningParagraph(opening.text);
+    if (continuation) {
+      blocks.splice(openingIndex, 1, { ...opening, text }, { ...opening, text: continuation });
+    }
+  }
+  return blocks;
+}
+
+// Keep leading headings with the introduction, and keep an opening list together in details.
+function splitOpeningParagraph(source, { isPreview = false } = {}) {
+  const lines = source.split(/\r?\n/);
+  let hasProse = false;
+  let openingList = "";
+  let end = 0;
+  for (; end < lines.length; end += 1) {
+    const prefix = postMarkdownMarker.exec(lines[end])?.[1];
+    const blank = postMarkdownBlank.test(lines[end]);
+    const list = prefix && !prefix.startsWith("#") ? (prefix.endsWith(".") ? "ol" : "ul") : "";
+    if (openingList && list !== openingList) break;
+    if (hasProse && (blank || prefix)) break;
+    if (list) {
+      if (isPreview) {
+        end += 1;
+        break;
+      }
+      openingList = list;
+    }
+    if (!blank && !prefix) hasProse = true;
+  }
+  const rest = lines.slice(end);
+  const continuation = rest.findIndex((line) => !postMarkdownBlank.test(line));
+  return continuation < 0
+    ? [source]
+    : [lines.slice(0, end).join("\n"), rest.slice(continuation).join("\n")];
+}
+
 function postPreview(post) {
+  const chosenBlocks = chosenPreviewBlocks(post);
+  if (chosenBlocks.length) {
+    return customPostPreview(chosenBlocks, normalizeContentBlocks(post.content));
+  }
+
   const contentBlocks = normalizedContentBlocks(post, feedPreviewMode(post), { isPreview: true });
   const previewImages = previewImagesForPost(post);
   const previewImageSources = new Set(previewImages.map((image) => image.src));
@@ -1133,17 +1592,35 @@ function postPreview(post) {
   };
 }
 
-function contentBlockTemplate(block, paragraphIndex, isPreview, isPhotoPost = false) {
+// A post can choose its own feed blocks by marking them with "preview": true.
+function chosenPreviewBlocks(post) {
+  return Array.isArray(post.content)
+    ? normalizeContentBlocks(post.content.filter((block) => block && block.preview === true))
+    : [];
+}
+
+// Show every chosen block in post order, without the image grid of automatic previews.
+// Keep this and postPreview in step with preview_post in update-site.py.
+function customPostPreview(chosenBlocks, fullBlocks) {
+  return {
+    blocks: chosenBlocks,
+    custom: true,
+    photo: fullBlocks.length === 1 && ["image", "video"].includes(fullBlocks[0].type),
+    clipped: chosenBlocks.length < fullBlocks.length
+  };
+}
+
+function contentBlockTemplate(block, paragraphIndex, isPreview, isPhotoPost = false, showsCaptions = true) {
   if (block.type === "code") {
     return codeSnippetTemplate(block);
   }
 
   if (block.type === "image") {
-    return mediaCaptionTemplate(block, imageBlockTemplate(block, isPreview), isPreview, isPhotoPost);
+    return mediaCaptionTemplate(block, imageBlockTemplate(block, isPreview), isPreview && isPhotoPost, showsCaptions);
   }
 
   if (block.type === "video") {
-    return mediaCaptionTemplate(block, videoBlockTemplate(block, isPreview), isPreview, isPhotoPost);
+    return mediaCaptionTemplate(block, videoBlockTemplate(block, isPreview), isPreview && isPhotoPost, showsCaptions);
   }
 
   if (block.type === "link") {
@@ -1155,7 +1632,64 @@ function contentBlockTemplate(block, paragraphIndex, isPreview, isPhotoPost = fa
     paragraphIndex > 0 ? "post-paragraph-rest" : "",
     block.type === "quote" ? "post-quote" : ""
   ].filter(Boolean).join(" ");
+  if (block.type === "paragraph") {
+    const markdown = postMarkdownHtml(block.text);
+    if (markdown !== null) {
+      return `<div class="${paragraphClass} post-markdown">${markdown}</div>`;
+    }
+  }
   return `<p class="${paragraphClass}">${paragraphTextHtml(block.text || "")}</p>`;
+}
+
+// Recognise only unindented heading and list markers. Item and heading text uses
+// the same flat inline grammar as ordinary post text.
+function postMarkdownHtml(source) {
+  const lines = source.split(/\r?\n/);
+  const blocks = [];
+  let text = [];
+  let list = null;
+  let hasStructure = false;
+
+  function flush() {
+    if (list) {
+      const start = list.tag === "ol" && list.start !== 1 ? ` start="${list.start}"` : "";
+      blocks.push(`<${list.tag}${start}>${list.items.join("")}</${list.tag}>`);
+      list = null;
+    }
+    if (text.length) {
+      while (text.length && postMarkdownBlank.test(text[text.length - 1])) text.pop();
+      if (text.length) blocks.push(`<p>${paragraphTextHtml(text.join("\n"))}</p>`);
+      text = [];
+    }
+  }
+
+  for (const line of lines) {
+    const match = postMarkdownMarker.exec(line);
+    if (!match) {
+      if (list) flush();
+      if (text.length || !postMarkdownBlank.test(line)) text.push(line);
+      continue;
+    }
+
+    hasStructure = true;
+    const [, prefix, label] = match;
+    if (prefix[0] === "#") {
+      flush();
+      const tag = `h${prefix.length}`;
+      blocks.push(`<${tag}>${inlineMarkdownHtml(label)}</${tag}>`);
+      continue;
+    }
+
+    const tag = prefix.endsWith(".") ? "ol" : "ul";
+    if (list?.tag !== tag) {
+      flush();
+      list = { tag, start: Number.parseInt(prefix, 10), items: [] };
+    }
+    list.items.push(`<li>${inlineMarkdownHtml(label)}</li>`);
+  }
+  if (!hasStructure) return null;
+  flush();
+  return blocks.join("");
 }
 
 function paragraphTextHtml(value) {
@@ -1201,6 +1735,10 @@ function inlineMarkdownHtml(value) {
         html += `<code>${escapeHtml(expression.text)}</code>`;
       } else if (expression.type === "emphasis") {
         html += `<em>${inlineEmojiHtml(expression.text)}</em>`;
+      } else if (expression.type === "strong") {
+        html += `<strong>${inlineEmojiHtml(expression.text)}</strong>`;
+      } else if (expression.type === "strongEmphasis") {
+        html += `<strong><em>${inlineEmojiHtml(expression.text)}</em></strong>`;
       } else {
         const target = /^https?:\/\//i.test(expression.href) ? ' target="_blank" rel="noopener noreferrer"' : "";
         html += `<a href="${escapeHtml(expression.href)}"${target}>${inlineEmojiHtml(expression.text)}</a>`;
@@ -1227,7 +1765,9 @@ function parseMarkdownDelimited(source, start, marker) {
   const width = openingEnd - start;
   let index = openingEnd;
   let text = "";
-  let valid = width === 1;
+  const type = marker === "`" ? (width === 1 ? "code" : null)
+    : ["emphasis", "strong", "strongEmphasis"][width - 1];
+  let valid = Boolean(type);
   while (index < source.length && !isMarkdownLineEnd(source[index])) {
     const character = source[index];
     if (marker === "*" && character === "\\" && isEscapableMarkdownCharacter(source[index + 1])) {
@@ -1240,7 +1780,7 @@ function parseMarkdownDelimited(source, start, marker) {
           !isMarkdownWhitespace(text[0]) && !isMarkdownWhitespace(text[text.length - 1])
         ));
         return valid
-          ? { type: marker === "`" ? "code" : "emphasis", text, endIndex: end }
+          ? { type, text, endIndex: end }
           : literalMarkdownExpression(source, start, end);
       }
       valid = false;
@@ -1401,12 +1941,12 @@ function codeContentHtml(snippet) {
 }
 
 // Captions describe the media visibly; alt text remains independent.
-function mediaCaptionTemplate(block, mediaMarkup, isPreview, isPhotoPost) {
-  if (!block.caption || (isPreview && !isPhotoPost)) {
+function mediaCaptionTemplate(block, mediaMarkup, isOverlay, showsCaptions) {
+  if (!block.caption || (!isOverlay && !showsCaptions)) {
     return mediaMarkup;
   }
 
-  const classes = ["post-media", `post-media-${block.type}`, isPreview ? "post-media-overlay" : ""].filter(Boolean).join(" ");
+  const classes = ["post-media", `post-media-${block.type}`, isOverlay ? "post-media-overlay" : ""].filter(Boolean).join(" ");
   return `<figure class="${classes}">${mediaMarkup}<figcaption class="post-media-caption">${escapeHtml(block.caption)}</figcaption></figure>`;
 }
 
@@ -1993,10 +2533,9 @@ function nextPostColor(currentColor, index) {
 }
 
 function normalizedPostColorPalette(config) {
-  const palette = Array.isArray(config.theme?.postBackgrounds)
+  return Array.isArray(config.theme?.postBackgrounds)
     ? config.theme.postBackgrounds.filter((color) => typeof color === "string" && color.trim()).map((color) => color.trim())
     : [];
-  return palette.length ? palette : [...defaultConfig.theme.postBackgrounds];
 }
 
 function shuffle(items) {
@@ -2099,20 +2638,21 @@ function openPost(postId, colorOverride) {
 }
 
 function filterFeedByIcon(icon) {
-  if (!icon) {
-    return;
+  if (icon) {
+    window.location.href = filterUrl(icon);
   }
+}
 
+function filterUrl(icon) {
   const params = new URLSearchParams({ icon });
-  const page = Number.parseInt(searchParams.get("page") || "1", 10);
+  // While a filter is active, page counts its results, not the full feed.
+  const page = iconFilter ? filterReturnPage : Number.parseInt(searchParams.get("page") || "1", 10);
 
   if (Number.isFinite(page) && page > 1) {
     params.set("fromPage", String(page));
-  } else if (filterReturnPage > 1) {
-    params.set("fromPage", String(filterReturnPage));
   }
 
-  window.location.href = `${pagePath}?${params.toString()}`;
+  return `${pagePath}?${params.toString()}`;
 }
 
 function feedPageUrl(page, options = {}) {
@@ -2133,6 +2673,10 @@ function feedPageUrl(page, options = {}) {
 
   const query = params.toString();
   return query ? `${pagePath}?${query}` : pagePath;
+}
+
+function pageUrl(id) {
+  return `${pagePath}?${new URLSearchParams({ page: id })}`;
 }
 
 function detailBackUrl() {

@@ -2,6 +2,30 @@
 
 NovaNet and its client application specification share a release version. Each `vX.Y.Z` tag preserves the implementation and specification together. See [Versioning](README.md#versioning) for the release policy.
 
+## 1.0.0 — 1 January 2027
+
+- Add bold and combined bold italic using double and triple asterisks.
+- Add headings from `#` through `######` and flat ordered and unordered lists to post paragraph text. Heading and list-item text uses the existing inline syntax for emphasis, links and code. Quotes and profile bios continue to use inline syntax only.
+- Render the same syntax in post cards, detail pages, RSS and JSON Feed. Add shared conformance examples for clients and a demo post.
+- Limit website feed cards to the first prose paragraph within a selected Text block, including any leading headings. If a list comes first, show its first item. The card indicates when there is more to read.
+- Use the smaller continuation text size and full card width after the opening paragraph in a detail view, including when the opening and continuation are in one Text block.
+- Add `theme.textScale`, one number that makes all website text larger or smaller in proportion. The starter now uses it in place of the list of individual sizes, with the same appearance. Sizes in `theme.fontSizes` remain available for hand editing and replace the scaled defaults.
+- Add `theme.radiusScale`, one number that makes all corners rounder or squarer in proportion, from `0` for square corners.
+- Add `theme.shadowScale`, `theme.shadowColor` and `theme.shadowDirection`, which set the size, colour and direction of every shadow together.
+- Use the new corner and shadow settings in the starter in place of the individual lists, with the same appearance. Values in `theme.radii` and `theme.shadows` remain available for hand editing and replace the shared settings. An invalid individual corner or shadow is now ignored.
+- Add `theme.palette`, a choice of 12 colour palettes, light and dark. Each sets every colour, the post cards and the browser's light or dark scheme. The starter uses `confetti`, which has the same appearance as before, in place of the individual colours. Values in `theme.colors`, `theme.postBackgrounds` and `theme.colorScheme` remain available for hand editing and replace the palette's. An invalid individual colour is now ignored.
+- Add [pages](docs/pages.md): standalone content in an optional `pages.json`, using the same content blocks as posts. Pages open at `?page=` followed by their `id` and stay out of the feed. Each page can choose to appear in a new list in the profile area.
+- Show the emoji used on the site as categories in the profile area, most used first. Choosing one filters the feed like the emoji on a post, and choosing it again clears the filter. The categories appear when `features.filterByEmoji` and `features.postEmoji` are on and the site uses at least two emoji.
+- Add `icons` to the prepared first page, so the homepage can show the categories without loading the archive index.
+- On smaller screens, fold the lists of pages and categories behind one button, closed at first, so posts start higher up.
+- On larger screens, let a profile taller than the window scroll with the page until its end is in view.
+- Add `features.hideProfile`, which hides the profile photo, name, bio, location and links, and `features.hideNavigation`, which hides the lists of pages and categories. Both are off by default and work separately. When nothing is left in the profile area, the posts use a single centred column.
+- Let a post choose exactly which of its blocks the feed shows, up to the whole post, by marking them with `"preview": true`. Chosen blocks appear in full, and the card shows “More inside” when any are left out. Posts without marks keep their automatic preview.
+- Return to the right page of the feed after changing from one emoji filter to another.
+- Require clients that edit configuration to offer a choice of palettes, one text-size control, one corner control and one set of shadow controls. Individual controls are now optional. The configuration reference moves to format 2 to describe these defaults.
+
+**Migration:** Existing HTML, configuration, and post data can be used as-is. Saved colours and values in `theme.fontSizes`, `theme.radii` and `theme.shadows` keep their current appearance and do not follow the new shared settings. To use the shared settings, remove the values you have not customised, following the upgrade steps for [colours](docs/theme-colours.md#moving-from-09x), [text sizes](docs/text-sizes.md#moving-from-09x) and for [corners and shadows](docs/corners-and-shadows.md#moving-from-09x). A Git merge may remove unchanged starter values from a personal config; the website keeps the same appearance. If `config.json` conflicts in a merge, keep your own version. Clients must support reference format 2 before using the 1.0.0 reference. Review existing text that uses double or triple asterisks, or starts a line with a heading or list marker. Regenerate RSS and JSON Feed with the updated helper or a conforming client where the new syntax changes the rendered text. Prepared post data needs no regeneration for this change alone. Regenerating it adds the new `icons` field; until then the homepage also loads `posts-index.json` to show the categories. To leave the categories out, turn off `features.filterByEmoji`. Pages are optional: a website without `pages.json` looks the same as before. Copy the starter's empty `pages.json` or let a client create the file with the first page. Existing HTML pages keep working.
+
 ## 0.9.0 — 29 November 2026
 
 - Add optional prepared post data. The homepage can render from its first-page file. Older pages and emoji filters use an archive index and preview chunks, and post details load the selected thread's full content.

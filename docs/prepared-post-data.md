@@ -18,6 +18,8 @@ All generated files are UTF-8 JSON objects with `formatVersion: 1`. The format v
 
 `posts-first-page.json` contains `total`, the number of groups in the complete feed, and `groups`, an array containing the first 20 groups or all groups if there are fewer. Each group is an array of preview records in display order. Each record has its global `position` in addition to the preview fields below. An empty archive uses `total: 0` and `groups: []`.
 
+From 1.0.0 the first page also contains `icons`, every emoji used in the archive, for the categories in the profile area. Count the groups that contain each emoji, using the `icons` of the archive index below. Put the most used first and keep first-encountered order for ties. An empty archive uses `icons: []`. The field is an addition to format version 1. When it is missing, the browser works out the same list from `posts-index.json`.
+
 ### Archive Index And Chunks
 
 `posts-index.json` contains `order`, an array of every post ID in navigation order, `chunks`, the array of chunk keys, and `groups`, every group in feed order. Each group object contains:
@@ -39,8 +41,11 @@ Each preview record contains the canonical `id`, `date`, and any `emoji` and `pi
 | --- | --- |
 | `blocks` | The blocks drawn in the card, in display order. |
 | `photo` | True only when the full supported content is exactly one image or video. This controls caption overlays. |
-| `clipped` | True when the card shows the “more inside” label under the existing feed preview rules. |
+| `clipped` | True when block selection or code hiding requires the “more inside” label. |
+| `custom` | From 1.0.0, `true` when the post chooses its own feed blocks. Omit it for automatic previews. |
 
-The preview blocks use ordinary content fields for paragraphs, quotes, links, images, and code. Include the source and optional tokens only for code shown in the feed. A preview video uses its poster, alternative text and any displayed caption. Playable video sources and format hints belong in detail records. Include a caption in a preview only for a single-media post. An image gallery is a generated `{"type":"gallery","count":5,"images":[...]}` block, with the total number of selected images and at most the first four `{src, alt}` records. Store raw text and data. The browser applies labels, Markdown, theme, media layout and escaping when it draws the cards.
+The preview blocks use ordinary content fields for paragraphs, quotes, links, images, and code. Include the source and optional tokens only for code shown in the feed. A preview video uses its poster, alternative text and any displayed caption. Playable video sources and format hints belong in detail records. In an automatic preview, include a caption only for a single-media post. An image gallery is a generated `{"type":"gallery","count":5,"images":[...]}` block, with the total number of selected images and at most the first four `{src, alt}` records. Store raw text and data. The browser applies labels, Markdown, theme, media layout and escaping when it draws the cards.
 
-Follow the [feed preview contract](../CLIENT_APPLICATION_SPEC.md#5-threads-pinning-and-feed-previews) for deciding which blocks to include. Use the actual website renderer to check parity. The reference generator is `scripts/update-site.py --prepare-post-data`, and the [demo first page](../demo/posts-first-page.json) and [demo archive index](../demo/posts-index.json) contain working examples.
+When a post [chooses its own feed blocks](../CLIENT_APPLICATION_SPEC.md#51-choosing-feed-blocks), `blocks` contains every chosen block in post order, including captions. Keep each chosen image as its own block; gallery blocks are only for automatic previews. Set `clipped` when at least one supported block is not chosen. Do not copy the source block's `preview` mark. The browser shows these blocks without excerpts. The field is an addition to format version 1.
+
+Follow the [feed preview contract](../CLIENT_APPLICATION_SPEC.md#5-threads-pinning-and-feed-previews) for deciding which blocks to include. Store the full text of selected paragraph blocks. The browser chooses the excerpt and supplies the “more inside” label when it clips text within a block. Use the actual website renderer to check parity. The reference generator is `scripts/update-site.py --prepare-post-data`, and the [demo first page](../demo/posts-first-page.json) and [demo archive index](../demo/posts-index.json) contain working examples.

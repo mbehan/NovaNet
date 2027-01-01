@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import re
+from collections import Counter
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from html import escape
@@ -48,6 +49,10 @@ def main() -> None:
 
     config = read_json(SITE_ROOT / "config.json")
     posts = read_json(SITE_ROOT / "posts.json")
+    if (SITE_ROOT / "pages.json").is_file():
+        problem = page_problem(read_json(SITE_ROOT / "pages.json"))
+        if problem:
+            parser.error(f"pages.json: {problem} See docs/pages.md.")
 
     apply_config(config)
     generate_feeds(config, posts)
@@ -58,6 +63,28 @@ def main() -> None:
     ):
         prepare_post_data(posts)
         print("Updated optional prepared post files.")
+
+
+# Pages need no generated output. Explain mistakes the website would otherwise hide.
+def page_problem(pages) -> str:
+    if not isinstance(pages, list) or not all(isinstance(page, dict) for page in pages):
+        return "The file must contain an array of pages."
+    seen = set()
+    for number, page in enumerate(pages, 1):
+        page_id = page.get("id")
+        if not isinstance(page_id, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", page_id):
+            return (f"Page {number} needs an id that starts with a letter and uses only "
+                    "lowercase letters, numbers and hyphens.")
+        if page_id in seen:
+            return f"More than one page has the id {page_id}."
+        seen.add(page_id)
+        if not isinstance(page.get("title"), str) or not page["title"].strip():
+            return f"The page {page_id} needs a title."
+        if not isinstance(page.get("content"), list) or not page["content"]:
+            return f"The page {page_id} needs at least one content block."
+        if not isinstance(page.get("listed", False), bool):
+            return f"The page {page_id} needs true or false for listed."
+    return ""
 
 
 # The browser keeps presentation in script.js. These files contain only post data.
@@ -95,9 +122,12 @@ def prepare_post_data(posts: list[dict]) -> None:
             "detail": chunk_indices[detail_chunks[offset]],
         } for offset, group in enumerate(groups)],
     }
+    # Most used first, counting a thread once. Ties keep feed order.
+    icon_counts = Counter(icon for group in index["groups"] for icon in group["icons"])
     first_page = {
         "formatVersion": POST_DATA_FORMAT,
         "total": len(groups),
+        "icons": [icon for icon, _ in icon_counts.most_common()],
         "groups": [
             [dict(post, position=positions[post["id"]]) for post in group]
             for group in previews[:POSTS_PER_PAGE]
@@ -160,14 +190,26 @@ PREVIEW_BLOCK_FIELDS = {
 
 
 def preview_post(post: dict) -> dict:
+    supported = [block for block in post["content"]
+                 if isinstance(block, dict) and block.get("type") in PREVIEW_BLOCK_FIELDS]
     blocks = [
         {key: block[key] for key in ("type", *PREVIEW_BLOCK_FIELDS[block["type"]]) if key in block}
-        for block in post["content"]
-        if isinstance(block, dict) and block.get("type") in PREVIEW_BLOCK_FIELDS
+        for block in supported
     ]
     for block in blocks:
         if "caption" in block:
             block["caption"] = media_caption(block["caption"])
+    photo = len(blocks) == 1 and blocks[0]["type"] in ("image", "video")
+    record = {key: post[key] for key in ("id", "date", "emoji", "pinned") if key in post}
+    # Chosen blocks appear in post order, without the image grid of automatic previews.
+    chosen = [block for block, source in zip(blocks, supported) if source.get("preview") is True]
+    if chosen:
+        record["preview"] = {
+            "blocks": chosen, "custom": True,
+            "photo": photo, "clipped": len(chosen) < len(blocks),
+        }
+        return record
+
     text_blocks = [block for block in blocks if block["type"] in ("paragraph", "quote")]
     other_types = {block["type"] for block in blocks if block["type"] not in ("paragraph", "quote")}
     one_media_type = other_types in ({"image"}, {"video"})
@@ -218,14 +260,11 @@ def preview_post(post: dict) -> dict:
     elif len(images) == 1 and not any(block["type"] == "image" for block in visible):
         result.append(images[0])
 
-    photo = len(blocks) == 1 and blocks[0]["type"] in ("image", "video")
     if not photo:
-        # Only single-media cards display feed captions.
+        # Automatic previews display captions only on single-media cards.
         result = [{key: value for key, value in block.items() if key != "caption"} for block in result]
-    return {
-        **{key: post[key] for key in ("id", "date", "emoji", "pinned") if key in post},
-        "preview": {"blocks": result, "photo": photo, "clipped": not full or (hide_code and bool(code_blocks))},
-    }
+    record["preview"] = {"blocks": result, "photo": photo, "clipped": not full or (hide_code and bool(code_blocks))}
+    return record
 
 
 # Labels shared with generated metadata/feeds; keep these defaults in sync with script.js.
@@ -261,9 +300,26 @@ OUTPUT_DEFAULTS = {
         "shortcutIcon": "assets/site/favicons/favicon.ico",
     },
     "theme": {
-        "colors": {"pageBackground": "#292a2b"},
+        "palette": "confetti",
         "fontStylesheet": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&display=swap",
     },
+}
+
+
+# Page background of each theme.palette in the renderer, for the browser's theme colour.
+PALETTE_PAGE_BACKGROUNDS = {
+    "confetti": "#292a2b",
+    "midnight": "#0f1830",
+    "forest": "#17231c",
+    "ember": "#251a17",
+    "arcade": "#130d24",
+    "graphite": "#111213",
+    "linen": "#f6f0e4",
+    "seaside": "#e8f4f8",
+    "meadow": "#eff5e6",
+    "blossom": "#fdf0f3",
+    "sherbet": "#fff6df",
+    "gallery": "#ffffff",
 }
 
 
@@ -298,8 +354,9 @@ def apply_config(config: dict) -> None:
     site_title = config.get("site", {}).get("title") or OUTPUT_DEFAULTS["site"]["title"]
     site_description = config.get("site", {}).get("description") or ""
     site_language = config.get("site", {}).get("language") or OUTPUT_DEFAULTS["site"]["language"]
-    colors = config.get("theme", {}).get("colors", {})
-    theme_color = colors.get("pageBackground") or "#292a2b"
+    theme = config.get("theme", {})
+    palette_background = PALETTE_PAGE_BACKGROUNDS.get(theme.get("palette")) or PALETTE_PAGE_BACKGROUNDS["confetti"]
+    theme_color = theme.get("colors", {}).get("pageBackground") or palette_background
     font_stylesheet = config.get("theme", {}).get("fontStylesheet") or "data:text/css,"
     assets = config.get("assets", {})
 
@@ -418,7 +475,7 @@ def content_block_html(block: dict, site: dict) -> str:
     block_type = block.get("type")
 
     if block_type == "paragraph":
-        return f'  <p>{paragraph_text_html(block.get("text", ""), site)}</p>'
+        return "  " + post_markdown_html(str(block.get("text") or ""), site)
 
     if block_type == "quote":
         return f'  <blockquote>{paragraph_text_html(block.get("text", ""), site)}</blockquote>'
@@ -481,6 +538,61 @@ def code_content_html(block: dict) -> str:
     )
 
 
+def post_markdown_html(source: str, site: dict) -> str:
+    """Render headings and flat lists within a paragraph's literal source."""
+    marker = re.compile(r"(#{1,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)")
+    blank = re.compile(r"[ \t]*")
+    blocks = []
+    text = []
+    list_tag = None
+    list_start = ""
+    items = []
+    has_structure = False
+
+    def flush():
+        nonlocal list_tag
+        if list_tag:
+            blocks.append(f"<{list_tag}{list_start}>{''.join(items)}</{list_tag}>")
+            items.clear()
+            list_tag = None
+        while text and blank.fullmatch(text[-1]):
+            text.pop()
+        if text:
+            blocks.append("<p>" + paragraph_text_html("\n".join(text), site) + "</p>")
+            text.clear()
+
+    for line in source.replace("\r\n", "\n").split("\n"):
+        match = marker.fullmatch(line)
+        if not match:
+            if list_tag:
+                flush()
+            if text or not blank.fullmatch(line):
+                text.append(line)
+            continue
+
+        has_structure = True
+        prefix, label = match.groups()
+        label = inline_markdown_html(label, site)
+        if prefix.startswith("#"):
+            flush()
+            tag = f"h{len(prefix)}"
+            blocks.append(f"<{tag}>{label}</{tag}>")
+            continue
+
+        tag = "ol" if prefix.endswith(".") else "ul"
+        if list_tag != tag:
+            flush()
+            list_tag = tag
+            start = int(prefix[:-1]) if tag == "ol" else 1
+            list_start = f' start="{start}"' if start != 1 else ""
+        items.append(f"<li>{label}</li>")
+
+    if not has_structure:
+        return f"<p>{paragraph_text_html(source, site)}</p>"
+    flush()
+    return "\n  ".join(blocks)
+
+
 def paragraph_text_html(value: str, site: dict) -> str:
     return inline_markdown_html(str(value or ""), site).replace("\r\n", "\n").replace("\n", "<br>\n  ")
 
@@ -523,6 +635,10 @@ def inline_markdown_html(value: str, site: dict) -> str:
                 html.append(f"<code>{content}</code>")
             elif expression["type"] == "emphasis":
                 html.append(f"<em>{content}</em>")
+            elif expression["type"] == "strong":
+                html.append(f"<strong>{content}</strong>")
+            elif expression["type"] == "strongEmphasis":
+                html.append(f"<strong><em>{content}</em></strong>")
             else:
                 href = expression["href"]
                 target = ' target="_blank" rel="noopener noreferrer"' if re.match(r"^https?://", href, re.IGNORECASE) else ""
@@ -548,7 +664,10 @@ def parse_markdown_delimited(source: str, start: int, marker: str) -> dict:
     width = opening_end - start
     index = opening_end
     text = []
-    valid = width == 1
+    kind = ("code" if width == 1 else None) if marker == "`" else {
+        1: "emphasis", 2: "strong", 3: "strongEmphasis"
+    }.get(width)
+    valid = kind is not None
     while index < len(source) and source[index] not in "\r\n":
         character = source[index]
         if marker == "*" and character == "\\" and is_escapable_markdown_character(source[index + 1:index + 2]):
@@ -561,7 +680,7 @@ def parse_markdown_delimited(source: str, start: int, marker: str) -> dict:
                 valid = valid and bool(content) and (marker == "`" or (
                     content[0] not in MARKDOWN_WHITESPACE and content[-1] not in MARKDOWN_WHITESPACE
                 ))
-                return ({"type": "code" if marker == "`" else "emphasis", "text": content, "end_index": end}
+                return ({"type": kind, "text": content, "end_index": end}
                         if valid else literal_markdown_expression(source, start, end))
             valid = False
             text.append(source[index:end])

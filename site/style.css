@@ -29,31 +29,44 @@
   --inverse-surface-background: color-mix(in srgb, var(--inverse-text) 6%, transparent);
   --media-overlay-background: color-mix(in srgb, var(--inverse-background) 82%, transparent);
   --post-default-background: #f8d66d;
-  --surface-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-  --post-shadow: 0 12px 0 rgba(0, 0, 0, 0.16), 0 26px 48px rgba(0, 0, 0, 0.18);
-  --post-hover-shadow-config: 0 18px 0 rgba(0, 0, 0, 0.13), 0 34px 58px rgba(0, 0, 0, 0.28);
-  --content-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+  /* One size, colour and direction shape every shadow. Values set in theme.shadows replace these.
+     Directions run clockwise: 0 falls upwards, 90 to the right and 180 downwards. */
+  --shadow-scale: 1;
+  --shadow-color: rgba(0, 0, 0, 0.28);
+  --shadow-direction: 180;
+  --shadow-x: calc(sin(var(--shadow-direction) * 1deg) * var(--shadow-scale) * 1px);
+  --shadow-y: calc(cos(var(--shadow-direction) * 1deg) * var(--shadow-scale) * -1px);
+  --shadow-blur: calc(var(--shadow-scale) * 1px);
+  --surface-shadow: calc(var(--shadow-x) * 24) calc(var(--shadow-y) * 24) calc(var(--shadow-blur) * 60) color-mix(in srgb, var(--shadow-color) 100%, transparent);
+  --post-shadow: calc(var(--shadow-x) * 12) calc(var(--shadow-y) * 12) calc(var(--shadow-blur) * 0) color-mix(in srgb, var(--shadow-color) 57.14%, transparent), calc(var(--shadow-x) * 26) calc(var(--shadow-y) * 26) calc(var(--shadow-blur) * 48) color-mix(in srgb, var(--shadow-color) 64.29%, transparent);
+  --post-hover-shadow-config: calc(var(--shadow-x) * 18) calc(var(--shadow-y) * 18) calc(var(--shadow-blur) * 0) color-mix(in srgb, var(--shadow-color) 46.43%, transparent), calc(var(--shadow-x) * 34) calc(var(--shadow-y) * 34) calc(var(--shadow-blur) * 58) color-mix(in srgb, var(--shadow-color) 100%, transparent);
+  --content-shadow: calc(var(--shadow-x) * 8) calc(var(--shadow-y) * 8) calc(var(--shadow-blur) * 18) color-mix(in srgb, var(--shadow-color) 57.14%, transparent);
   --post-hover-shadow: var(--post-hover-shadow-config);
-  --radius: 24px;
-  --profile-photo-radius: 26px;
-  --emoji-radius: 20px;
-  --media-radius: 18px;
-  --link-preview-radius: 16px;
-  --link-preview-image-radius: 12px;
-  --control-radius: 999px;
+  /* One value scales all rounded corners. Values set in theme.radii replace these and are not scaled. */
+  --radius-scale: 1;
+  --radius: calc(24px * var(--radius-scale));
+  --profile-photo-radius: calc(26px * var(--radius-scale));
+  --emoji-radius: calc(20px * var(--radius-scale));
+  --media-radius: calc(18px * var(--radius-scale));
+  --link-preview-radius: calc(16px * var(--radius-scale));
+  --link-preview-image-radius: calc(12px * var(--radius-scale));
+  /* Buttons and badges are pills at the standard scale and above, and get squarer in proportion below it. */
+  --control-radius: max(1.25em * var(--radius-scale), (var(--radius-scale) - 0.95) * 99999px);
   --font-family: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-size-default-text: 20px;
-  --font-size-default-text-mobile: 18px;
-  --font-size-profile-heading: clamp(2.2rem, 3.7vw, 3.2rem);
-  --font-size-profile-heading-mobile: clamp(2.1rem, 11vw, 3.6rem);
-  --font-size-profile-bio: 1.15rem;
-  --font-size-post-text: clamp(1.3rem, 2.6vw, 1.75rem);
-  --font-size-post-body: clamp(1.02rem, 1.7vw, 1.22rem);
-  --font-size-supporting-text: 1rem;
-  --font-size-code: 0.85rem;
-  --font-size-post-emoji: 3.15rem;
-  --font-size-post-emoji-mobile: 2.55rem;
-  /* Optional overrides follow the main sizes unless explicitly configured. */
+  /* One value scales all text. Sizes set in theme.fontSizes replace these and are not scaled. */
+  --text-scale: 1;
+  --font-size-default-text: calc(20px * var(--text-scale));
+  --font-size-default-text-mobile: calc(18px * var(--text-scale));
+  --font-size-profile-heading: calc(2.2rem * var(--text-scale));
+  --font-size-profile-heading-mobile: calc(clamp(2.1rem, 11vw, 2.2rem) * var(--text-scale));
+  --font-size-profile-bio: calc(1.15rem * var(--text-scale));
+  --font-size-post-text: calc(clamp(1.3rem, 2.6vw, 1.75rem) * var(--text-scale));
+  --font-size-post-body: calc(clamp(1.02rem, 1.7vw, 1.22rem) * var(--text-scale));
+  --font-size-supporting-text: calc(1rem * var(--text-scale));
+  --font-size-code: calc(0.85rem * var(--text-scale));
+  --font-size-post-emoji: calc(3.15rem * var(--text-scale));
+  --font-size-post-emoji-mobile: calc(2.55rem * var(--text-scale));
+  /* Detail sizes follow the main sizes, and so the scale, unless explicitly configured. */
   --font-size-navigation-text: var(--font-size-supporting-text);
   --font-size-post-handle: var(--font-size-supporting-text);
   --font-size-profile-links: calc(var(--font-size-supporting-text) * 0.95);
@@ -67,14 +80,14 @@
   --font-size-pinned-label: calc(var(--font-size-supporting-text) * 0.82);
   --font-size-code-label: calc(var(--font-size-supporting-text) * 0.82);
   --font-size-feed-label: calc(var(--font-size-supporting-text) * 0.78);
-  --font-size-gallery-count: 2.55rem;
+  --font-size-gallery-count: calc(2.55rem * var(--text-scale));
   --font-size-inline-code: 0.78em;
   --font-size-follow-up-text: calc(var(--font-size-post-text) * 0.8);
   --font-size-follow-up-body: calc(var(--font-size-post-body) * 0.9);
   --font-size-follow-up-handle: calc(var(--font-size-post-handle) * 0.88);
   --font-size-follow-up-date: calc(var(--font-size-post-handle) * 0.88);
-  --font-size-follow-up-emoji: 1.55rem;
-  --font-size-follow-up-emoji-mobile: 1.4rem;
+  --font-size-follow-up-emoji: calc(1.55rem * var(--text-scale));
+  --font-size-follow-up-emoji-mobile: calc(1.4rem * var(--text-scale));
   --post-intro-gap: 0.45rem;
   --post-hover-rotation: -0.8deg;
 }
@@ -132,7 +145,8 @@ a {
 
 .profile-card {
   position: sticky;
-  top: 2rem;
+  /* A profile taller than the window scrolls with the page, then sticks once its end is in view. */
+  top: min(2rem, calc(100vh - var(--profile-height, 0px) - 2rem));
   display: grid;
   gap: 1rem;
   padding: var(--profile-padding);
@@ -140,6 +154,25 @@ a {
   border: 1px solid var(--page-border);
   border-radius: var(--radius);
   box-shadow: var(--surface-shadow);
+}
+
+/* Keep an empty card out of sight while settings load. */
+.profile-card:empty {
+  visibility: hidden;
+}
+
+/* One centred column of posts, when neither the profile nor its navigation is shown. */
+.profile-hidden .profile-card {
+  display: none;
+}
+
+.profile-hidden .page-shell,
+.profile-hidden .site-footer {
+  width: min(760px, calc(100% - 2rem));
+}
+
+.profile-hidden .page-shell {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .profile-photo {
@@ -170,7 +203,7 @@ a {
   min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
-  font-size: min(var(--font-size-profile-heading), 2.2rem);
+  font-size: var(--font-size-profile-heading);
   line-height: 0.92;
   letter-spacing: 0;
 }
@@ -194,6 +227,11 @@ a {
   padding-top: 0.2rem;
 }
 
+.profile-links .eyebrow {
+  font-size: var(--font-size-feed-label);
+  font-weight: 900;
+}
+
 .profile-link-row {
   display: flex;
   flex-wrap: wrap;
@@ -201,7 +239,7 @@ a {
 }
 
 .profile-links .profile-link-row > span,
-.profile-links a {
+.profile-link-row a {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -216,10 +254,65 @@ a {
   text-decoration: none;
 }
 
-.profile-links a:hover,
-.profile-links a:focus-visible {
+.profile-link-row a:hover,
+.profile-link-row a:focus-visible,
+.profile-link-row a[aria-current="page"] {
   background: var(--control-hover-background);
   outline: none;
+}
+
+/* Pages and categories span the whole card, so they run under the photo on smaller screens. */
+.profile-browse {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.profile-browse-sections {
+  display: grid;
+  gap: 1rem;
+}
+
+.profile-browse-toggle {
+  display: none;
+}
+
+.profile-category-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr));
+  gap: 0.35rem;
+}
+
+.profile-category-grid a {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  border-radius: calc(var(--emoji-radius) * 0.6);
+  color: var(--page-text);
+  background: var(--control-background);
+  font-family: "OpenMoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.45rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.profile-category-grid a:hover,
+.profile-category-grid a:focus-visible,
+.profile-category-grid a[aria-current] {
+  background: var(--control-hover-background);
+}
+
+.profile-category-grid a:focus-visible,
+.profile-category-grid a[aria-current] {
+  outline: 2px solid var(--page-text);
+  outline-offset: -1px;
+}
+
+.profile-category-grid img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
 }
 
 .feed-panel {
@@ -533,6 +626,16 @@ a {
   font-weight: 900;
 }
 
+/* Page titles match a top-level heading in the opening text. */
+.page-title {
+  min-width: 0;
+  margin: 0 0 0.35rem;
+  overflow-wrap: anywhere;
+  font-size: calc(var(--font-size-post-text) * 1.55);
+  font-weight: 900;
+  line-height: 1.05;
+}
+
 .pinned-label {
   display: inline-flex;
   align-items: center;
@@ -546,7 +649,7 @@ a {
   text-transform: uppercase;
 }
 
-/* Text, inline Markdown, and spacing between content blocks */
+/* Text, Markdown, and spacing between content blocks */
 .post-body {
   min-width: 0;
   overflow-x: clip;
@@ -555,11 +658,11 @@ a {
   line-height: 1.15;
 }
 
-.post-body p {
+.post-body > p {
   margin: 0;
 }
 
-.post-body p + p {
+.post-body .post-paragraph + .post-paragraph {
   margin-top: 0.85rem;
 }
 
@@ -570,24 +673,24 @@ a {
   font-style: italic;
 }
 
-.post-body p a {
+.post-body .post-paragraph a {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 0.09em;
   text-underline-offset: 0.13em;
 }
 
-.post-body p a:hover,
-.post-body p a:focus-visible {
+.post-body .post-paragraph a:hover,
+.post-body .post-paragraph a:focus-visible {
   text-decoration-thickness: 0.14em;
   outline: none;
 }
 
-.post-body p code {
+.post-body .post-paragraph code {
   display: inline;
   padding: 0.08em 0.28em 0.12em;
   border: 1px solid var(--inverse-border);
-  border-radius: 0.32em;
+  border-radius: calc(0.32em * var(--radius-scale));
   color: var(--inverse-text);
   background: var(--inverse-background);
   font-family: "SFMono-Regular", "SF Mono", "Menlo", "Consolas", monospace;
@@ -597,22 +700,60 @@ a {
   white-space: break-spaces;
 }
 
+.post-markdown {
+  overflow-wrap: anywhere;
+}
+
+.post-markdown > * {
+  margin: 0;
+}
+
+.post-markdown > * + * {
+  margin-block-start: 0.6em;
+}
+
+.post-markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.post-markdown h1 { font-size: 1.55em; }
+.post-markdown h2 { font-size: 1.35em; }
+.post-markdown h3 { font-size: 1.2em; }
+.post-markdown h4 { font-size: 1.1em; }
+.post-markdown h5 { font-size: 1em; }
+.post-markdown h6 { font-size: 0.9em; }
+
+.post-paragraph strong,
+.profile-card p strong {
+  font-weight: 900;
+}
+
+.post-markdown :is(ul, ol) {
+  list-style-position: inside;
+  padding-inline-start: 0.65em;
+}
+
+.post-markdown li + li {
+  margin-block-start: 0.2em;
+}
+
 /* Keep these pairs explicit: paragraphs and media have different default spacing. */
-.post-body .post-code + p,
-.post-body p + .post-code,
+.post-body .post-code + .post-paragraph,
+.post-body .post-paragraph + .post-code,
 .post-body .post-code + .post-code,
-.post-body .link-previews + p,
-.post-body p + .link-previews,
+.post-body .link-previews + .post-paragraph,
+.post-body .post-paragraph + .link-previews,
 .post-body .post-code + .link-previews,
 .post-body .link-previews + .post-code,
-.post-body .post-content-image-link + p,
-.post-body p + .post-content-image-link,
-.post-body .post-content-image + p,
-.post-body p + .post-content-image,
+.post-body .post-content-image-link + .post-paragraph,
+.post-body .post-paragraph + .post-content-image-link,
+.post-body .post-content-image + .post-paragraph,
+.post-body .post-paragraph + .post-content-image,
 .post-body .post-content-image-link + .post-image-preview-grid,
 .post-body .post-image-preview-grid + .post-content-image-link,
-.post-body p + .post-image-preview-grid,
-.post-body .post-image-preview-grid + p,
+.post-body .post-paragraph + .post-image-preview-grid,
+.post-body .post-image-preview-grid + .post-paragraph,
 .post-body .post-code + .post-content-image-link,
 .post-body .post-content-image-link + .post-code,
 .post-body .post-code + .post-content-image,
@@ -629,8 +770,8 @@ a {
 .post-body .post-image-preview-grid + .post-code,
 .post-body .link-previews + .post-image-preview-grid,
 .post-body .post-image-preview-grid + .link-previews,
-.post-body .post-content-video + p,
-.post-body p + .post-content-video,
+.post-body .post-content-video + .post-paragraph,
+.post-body .post-paragraph + .post-content-video,
 .post-body .post-code + .post-content-video,
 .post-body .post-content-video + .post-code,
 .post-body .link-previews + .post-content-video,
@@ -941,7 +1082,7 @@ a {
   margin-right: 0.2rem;
   padding: 0.4rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   background: transparent;
   color: var(--inverse-text);
   cursor: pointer;
@@ -1224,8 +1365,68 @@ a {
     grid-template-columns: clamp(4.5rem, 20vw, 7rem) minmax(0, 1fr);
   }
 
+  .profile-browse {
+    margin-bottom: calc(-1 * var(--profile-padding));
+    border-top: 1px solid var(--page-border);
+  }
+
+  .profile-card-navigation {
+    padding-top: 0;
+  }
+
+  .profile-card-navigation .profile-browse {
+    border-top: 0;
+  }
+
+  .profile-browse-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    line-height: 1.45;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .profile-browse-toggle::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin: -0.25rem 0.25rem 0 0;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .profile-browse-toggle[aria-expanded="true"]::after {
+    margin-top: 0.25rem;
+    transform: rotate(225deg);
+  }
+
+  .profile-browse-toggle:focus-visible {
+    outline: 2px solid var(--page-text);
+    outline-offset: -2px;
+    border-radius: 0.4rem;
+  }
+
+  .profile-browse-sections {
+    padding-bottom: var(--profile-padding);
+  }
+
+  .profile-browse-toggle[aria-expanded="false"] + .profile-browse-sections,
+  .profile-browse-sections > :first-child .eyebrow {
+    display: none;
+  }
+
   .profile-card h1 {
-    font-size: min(var(--font-size-profile-heading-mobile), 2.2rem);
+    font-size: var(--font-size-profile-heading-mobile);
   }
 
   .profile-card p {

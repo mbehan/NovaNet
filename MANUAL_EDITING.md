@@ -28,15 +28,19 @@ For larger archives, add `--prepare-post-data` to the updater command to generat
 
 ## Theme Colours
 
-See [Theme Colours](docs/theme-colours.md) for configurable colour roles and the 0.4.x migration. Review the text/background pairs when changing a palette.
+Change `theme.palette` to choose a colour scheme for the whole website, such as `midnight` or `seaside`. [Theme Colours](docs/theme-colours.md) lists the palettes, and explains how to set individual colours and move an earlier config to a palette. Refresh managed metadata after changing the page background or palette, and review the text/background pairs when setting your own colours.
 
 ## Text Sizes
 
-Start with the eleven primary values in `theme.fontSizes`. Optional `theme.fontSizes.overrides` adjusts individual labels and details; omit an override to follow its automatic default. [Text Sizes](docs/text-sizes.md) explains the affected text, proportions and required 0.5.x migration. `defaultText` is inherited body text, not a website-wide scale.
+Change `theme.textScale` to make all text larger or smaller. `1` is the standard size and `1.1` is 10% larger. To set particular sizes yourself, add them to `theme.fontSizes`; those sizes stay fixed when the scale changes. [Text Sizes](docs/text-sizes.md) lists every size and explains how to move an earlier config to the single setting.
+
+## Rounded Corners And Shadows
+
+Change `theme.radiusScale` to make all corners rounder or squarer, from `0` for square corners to `2` for twice the standard rounding. `theme.shadowScale`, `theme.shadowColor` and `theme.shadowDirection` set the size, colour and direction of every shadow. To set particular corners or shadows yourself, add them to `theme.radii` or `theme.shadows`. [Rounded Corners And Shadows](docs/corners-and-shadows.md) lists every value and explains how to move an earlier config to the shared settings.
 
 ## Labels And Wording
 
-The starter lists all fixed base labels. Existing configs can omit them and use the same wording; there is no need to copy the list into a personal site. Optional extra plural forms and automatic advanced text sizes remain absent. The product's [configuration reference](docs/configuration-reference.md) explains missing settings and defaults for client developers without adding a file to your website. In 0.7.0, fixed fallbacks match starter values; read the upgrade notes before adopting this change in a partial config.
+The starter lists all fixed base labels. Existing configs can omit them and use the same wording; there is no need to copy the list into a personal site. Optional extra plural forms and individual colours, text sizes, corners and shadows remain absent. The product's [configuration reference](docs/configuration-reference.md) explains missing settings and defaults for client developers without adding a file to your website. In 0.7.0, fixed fallbacks match starter values; read the upgrade notes before adopting this change in a partial config.
 
 Use optional `labels` settings for button text, dates, counts, accessibility descriptions and generated feed wording. [Labels And Wording](docs/labels.md) lists the defaults and named placeholders. Missing settings keep the English defaults. Save labels as plain text, then refresh managed metadata and feeds as part of a completed config edit.
 
@@ -59,7 +63,9 @@ Use optional `labels` settings for button text, dates, counts, accessibility des
 
 Put new posts at the top; NovaNet follows the file's order. Give each post a unique `id` and keep it when editing, so its link stays the same. JSON needs double quotes and no trailing commas or comments. To empty the feed, use `[]`.
 
-Mix paragraphs, quotes, images, videos, links, and code in a post's `content` array. The [sample posts](demo/posts.json) show each type. Text supports `[plain-label links](https://example.com)`, `*emphasis*`, and single-backtick inline code. Keep each expression on one line. Formatting is flat: link labels are plain text, and emphasis cannot contain links or code. Underscores, bold, repeated delimiters, and incomplete expressions remain literal. Use a backslash to escape formatting punctuation. The [client specification](CLIENT_APPLICATION_SPEC.md#41-paragraphs-and-quotes) and [fixtures](fixtures/inline-markdown.json) define the complete grammar.
+Mix paragraphs, quotes, images, videos, links, and code in a post's `content` array. The [sample posts](demo/posts.json) show each type. Text supports `[plain-label links](https://example.com)`, `*emphasis*`, `**bold**`, `***bold italic***`, and single-backtick inline code. Keep each expression on one line. Formatting is flat: link labels are plain text, and emphasis cannot contain links or code. Underscores, asterisk runs longer than three, repeated backticks, and incomplete expressions remain literal. Use a backslash to escape formatting punctuation. The [client specification](CLIENT_APPLICATION_SPEC.md#41-paragraphs-and-quotes) and [fixtures](fixtures/inline-markdown.json) define the complete grammar.
+
+Paragraph text also supports headings and flat lists. Begin a line with `#` through `######` for a heading, `-`, `+`, or `*` for a bullet, or a number and period such as `1.` for a numbered item. Follow the marker with a space and the text. Keep list items on consecutive, unindented lines. A blank line starts a new list if another item follows. Indent a marker by one space to keep it literal. See [the paragraph syntax rules](CLIENT_APPLICATION_SPEC.md#413-headings-and-lists).
 
 A few options, added alongside `id`:
 
@@ -68,9 +74,25 @@ A few options, added alongside `id`:
 - `"previewImages": "none"`, `"first"`, or `"all"` controls image previews.
 - `"previewCode": "none"` saves code snippets for the full post view.
 
-Image and video blocks accept an optional plain-text `caption`. Leave it out to keep the existing appearance. Captions appear over single-media feed posts and beneath media in post details; galleries and mixed-content feed previews omit them. Keep `alt` as a separate accessibility description.
+To choose exactly what a post shows in the feed, add `"preview": true` to each block you want, inside `content`:
+
+```json
+"content": [
+  { "type": "paragraph", "text": "This appears in the feed.", "preview": true },
+  { "type": "paragraph", "text": "This waits inside the post." },
+  { "type": "quote", "text": "This appears in the feed too.", "preview": true }
+]
+```
+
+Chosen blocks appear in full, with each photo on its own rather than in a grid, and “More inside” shows when you leave any out. Mark every block to show the whole post. With no marks, NovaNet chooses the preview for you. Marked posts ignore `previewImages` and `previewCode`.
+
+Image and video blocks accept an optional plain-text `caption`. Leave it out to keep the existing appearance. Captions appear over single-media feed posts and beneath media in post details and blocks you choose for the feed; image grids and other feed previews omit them. Keep `alt` as a separate accessibility description.
 
 Add your media files under `site/assets/site/` and use paths such as `assets/site/photo.jpg` in content blocks. Stored paths are relative to the website folder, so omit the leading `site/`. Link previews, video posters, and code highlighting are stored with the post, not generated by the website or updater. The [client specification](CLIENT_APPLICATION_SPEC.md) explains the full format, including safe syntax tokens, deletion, and configuration.
+
+## Pages
+
+`site/pages.json` is an ordered array of standalone pages that stay out of the feed. Give each page an `id`, a `title` and the same `content` blocks as a post. Add `"listed": true` to show it in the profile area. A page with the id `about` opens at `?page=about`. [Pages](docs/pages.md) describes every field. Changing pages alone needs no regenerated output; the helper checks the file when you run it.
 
 ## Keeping Output In Sync
 

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "about",
+    "title": "About this site",
+    "emoji": "👋",
+    "listed": true,
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "Pages hold the things that don’t belong in the feed, such as an introduction or a list of projects."
+      },
+      {
+        "type": "paragraph",
+        "text": "## What goes on a page\nA page uses the same content as a post:\n\n- text with **formatting** and [links](https://openmoji.org/)\n- photos and videos\n- quotes, code and link previews"
+      },
+      {
+        "type": "image",
+        "src": "assets/site/posts/20260507181403052-20260507181403052-1.jpeg",
+        "alt": "A cormorant drying its wings on the rocks",
+        "caption": "A moment by the water"
+      },
+      {
+        "type": "quote",
+        "text": "Put it on a page, and it will still be easy to find next year."
+      },
+      {
+        "type": "paragraph",
+        "text": "## Where pages appear\nThis page is listed in the profile area. The privacy page isn’t listed, and opens from its own address."
+      }
+    ]
+  },
+  {
+    "id": "privacy",
+    "title": "Privacy",
+    "date": "2026-05-07",
+    "listed": false,
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "This example site collects nothing about you."
+      }
+    ]
+  }
+]

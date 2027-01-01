@@ -12,7 +12,7 @@ Downloading the template release files or copying NovaNet's `site/` folder remai
 | `site/VERSION`, root welcome `index.html`, product docs, `demo/`, `scripts/update-site.py` | Shared release files. Examples change without changing personal content. |
 | `site/posts-first-page.json`, `site/posts-index.json`, `site/posts-data/` | Optional site-owned output. Generate from the owner's posts when enabled. |
 | `site/index.html` | Your page shell, initially supplied by NovaNet. Keep its upstream baseline fixed after release; clients preserve your custom markup. |
-| `site/config.json`, `site/posts.json`, `site/feeds/` | Your settings, ordered posts, and generated output. NovaNet supplies initial files with an empty feed, then leaves them fixed upstream. |
+| `site/config.json`, `site/posts.json`, `site/pages.json`, `site/feeds/` | Your settings, ordered posts, pages, and generated output. NovaNet supplies initial files with an empty feed and no pages, then leaves them fixed upstream. |
 | `site/assets/site/` and other personal media outside shared icons | Your site. NovaNet must not add or change files at personal paths after release. |
 | `site/CNAME` and other host-specific files or personal pages | Optional personal files. Preserve them during updates. |
 
@@ -30,7 +30,7 @@ This is the standard update path for repositories created with **Use this templa
 
 1. Back up your complete website and read its `VERSION`. Download and extract the desired [template release](https://github.com/mbehan/novanet-template/tags) or product release, then read the [product changelog](CHANGELOG.md) for every intervening release, including required HTML changes, data migrations, and output regeneration. Template files are at the archive root; product website files are under `site/`.
 2. Compare the old release, the new release, and your own files. Adopt the new `script.js`, `style.css`, and complete `assets/openmoji/` directory, merging any edits you made to shared files. Replace only the shared icon directory when removing obsolete shared icons; preserve personal assets elsewhere. Keep bundled attribution and licence files.
-3. Preserve your `index.html`, `config.json`, ordered `posts.json`, `feeds/`, `assets/site/`, other personal media/pages, and hosting files. Do not copy the new release's whole `site/` over your existing website: its starter files are not your content. Apply required shell or data changes deliberately to your own files.
+3. Preserve your `index.html`, `config.json`, ordered `posts.json`, `pages.json`, `feeds/`, `assets/site/`, other personal media/pages, and hosting files. Do not copy the new release's whole `site/` over your existing website: its starter files are not your content. Apply required shell or data changes deliberately to your own files.
 4. Use a conforming client or the target release's standalone `update-site.py --site-dir /path/to/my-website` when output regeneration is required. Keep the helper outside the published folder. Set `VERSION` to the adopted release once its implementation and required migrations are in place; changing that file alone is not an upgrade.
 5. Preview the completed folder over HTTP, checking your feed, post details, media, custom HTML, and layout. Publish the completed files through your host, retaining the backup until the live update is verified.
 

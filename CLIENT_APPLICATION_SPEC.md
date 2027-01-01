@@ -1,8 +1,8 @@
-# NovaNet 0.9.0 Client Application Specification
+# NovaNet 1.0.0 Client Application Specification
 
 This document defines file-editing requirements for applications that create, edit, and delete NovaNet posts and edit site configuration. It applies to the companion iOS app and other authoring tools. An operation is complete when the resulting static files are ready to preview or publish; publishing them is optional and outside this specification.
 
-**Version:** `0.9.0`, for NovaNet `v0.9.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
+**Version:** `1.0.0`. The data formats and rendering notes describe this release's website behaviour. Requirements for client interfaces, file generation, conflict handling, media preparation, and deletion policies define what conforming clients must implement; they are not claims about an existing app. NovaNet and this specification share a release version; the release tag preserves both together. This document does not introduce a version field in post or config data.
 
 Implementation references are the [browser renderer](site/script.js), [example configuration](demo/config.json), and [alternate demo configuration](demo/config_alternate.json). The current [metadata/feed generator](scripts/update-site.py) is a reference for existing output, not a client dependency: clients take over its responsibilities, and this specification assumes it will be removed in future. Keep this specification aligned when the supported contracts change.
 
@@ -20,6 +20,7 @@ Authentication, repository selection, branches, commits, uploads, remote synchro
 | --- | --- |
 | `posts.json` | Canonical ordered array of posts. |
 | `posts-first-page.json`, `posts-index.json`, `posts-data/` | Optional static output for faster post browsing. See [Prepared Post Data](docs/prepared-post-data.md). |
+| `pages.json` | Optional ordered array of standalone pages, kept out of the feed. |
 | `config.json` | Production site settings. |
 | `VERSION` | NovaNet implementation version, stored as a plain version string. |
 | `assets/` | Site images, videos, posters, link-preview images, profile assets, and icons. |
@@ -75,26 +76,49 @@ Clients MUST preserve unknown fields on retained posts and blocks. If a client e
 
 The site accepts `previewCode: false` as an alias for `none` and recognises preview strings without regard to case. Clients SHOULD write the canonical lowercase strings and preserve existing equivalent values unless changing that setting. Client validation is intentionally stricter than the renderer's defensive fallbacks: authoring MUST reject wrong field types, duplicate IDs, invalid dates, and empty required content.
 
+### 3.1 Pages
+
+`pages.json` is optional UTF-8 JSON containing one array of page objects. Pages use the content blocks in section 4 and never appear in the post feed, filters, RSS, JSON Feed or prepared post data. [Pages](docs/pages.md) explains the format for site owners. Websites before 1.0.0 do not support pages; clients MUST NOT offer them there.
+
+| Field | Type | Authoring rule |
+| --- | --- | --- |
+| `id` | Required string | Unique among pages. Starts with a lowercase ASCII letter, followed by lowercase ASCII letters, digits and hyphens. It is the page's public address, `?page=<id>`. |
+| `title` | Required string | Non-blank plain text. |
+| `content` | Required array | One or more content blocks, with the same rules as a post. |
+| `listed` | Optional boolean | `true` shows the page in the profile area's list; omitted or `false` leaves it out. |
+| `emoji` | Optional string | A Unicode emoji; omit it for no icon. |
+| `date` | Optional string | A real calendar date in `YYYY-MM-DD` format, shown as the date the page was updated; omit it for no date. |
+
+Posts and pages have separate IDs. `parentId`, `pinned`, `previewImages`, `previewCode` and a block's `preview` have no meaning on a page. The array supplies the order of the list. Clients MUST preserve page order, unknown fields and unsupported blocks as they do for posts.
+
+A missing `pages.json` means the website has no pages. Clients MUST create the file when the first page is saved and MUST NOT report its absence as an error. Some hosts answer a missing file with an HTML page, so clients reading a published website SHOULD treat non-JSON content the same way. An unreadable file in the site's own files MUST stop page editing with an explanation rather than being replaced.
+
+Clients that support pages MUST allow creating, editing, deleting and reordering them, and choosing whether each is listed. They MUST explain that an unlisted page is still public. They SHOULD suggest an ID from the title when creating a page and show the resulting address. They MUST NOT change an existing ID when the title changes; changing it MUST be an explicit choice that explains existing links will stop working. Deleting a page MUST be confirmed and follows the asset rules in section 7.
+
+Saving pages changes `pages.json` and any new assets. Feeds, prepared post data and the managed HTML head do not depend on pages and need no regeneration.
+
 ## 4. Content Blocks
 
-In multi-block detail views, the attribution stays above the opening paragraph or quote, and the post emoji stays aligned to the top of the introduction, matching shorter posts. The attribution-to-opening-text gap is `0.45rem` in both short and multi-block posts, independently of spacing between later blocks. Subsequent blocks use the full inner width of the card. The same layout applies to thread roots and follow-ups; feed preview layout is unchanged.
+In detail views, the attribution stays above the opening paragraph or quote and the post emoji aligns with the top of the introduction. The attribution-to-opening-text gap is `0.45rem`. Continuation text uses the longer body text size and the full inner width of the card, including text after the opening paragraph within one saved block. Leading headings stay with the opening paragraph. When a list comes before prose, the entire first list serves as the introduction in the detail view. The same layout applies to thread roots and follow-ups, which use their own text sizes.
 
 Every block MUST have the exact `type` below. Required text and source fields MUST be strings and contain meaningful content. Optional fields, when present, MUST use the listed types. Repeating a type is supported: a post can contain several paragraphs, quotes, snippets, images, videos, or links.
 
 | `type` | Required fields | Optional fields | Client editing requirements |
 | --- | --- | --- | --- |
-| `paragraph` | `text`: string | None | Edit literal text and supported inline Markdown. |
+| `paragraph` | `text`: string | None | Edit literal text and supported post Markdown. |
 | `quote` | `text`: string | None | Edit literal text and supported inline Markdown; retain quote styling. |
 | `code` | `code`: string | `language`: string, `label`: string, `tokens`: array | Preserve source exactly; update or remove highlighting when source or language changes. |
 | `image` | `src`: string | `alt`: string, `caption`: string | Add or replace the image and edit its alternative text and caption. |
 | `video` | `src`: string | `poster`: string, `alt`: string, `typeHint`: string, `caption`: string | Add or replace video, prepare its poster, and edit its caption and format metadata. |
 | `link` | `url`: string | `title`: string, `description`: string, `site`: string, `image`: string | Edit destination and preview metadata, with optional metadata fetching. |
 
+From 1.0.0, any block in a post MAY also have a `preview` boolean. `true` chooses the block for the website feed, as described in [section 5.1](#51-choosing-feed-blocks).
+
 Clients MUST allow adding, removing, and reordering blocks within a post without losing the remaining blocks or their metadata. Removing a block only changes that post's content; asset deletion follows section 7. A media-only, code-only, quote-only, or link-only post is valid. Clients MUST NOT invent a post title, a separate gallery post schema, or parallel text/media arrays.
 
 ### 4.1 Paragraphs And Quotes
 
-NovaNet inline Markdown supports `*emphasis*`, `[label](https://example.com)`, and inline code enclosed by single backticks. It applies to paragraph and quote text and the website's `profile.bio`. Formatting is flat and confined to one line. Link labels are plain text. Underscore emphasis, bold, headings, lists, images, HTML, and nested formatting are unsupported.
+NovaNet supports `*emphasis*`, `**bold**`, `***bold italic***`, `[label](https://example.com)`, and inline code enclosed by single backticks in paragraph and quote text and the website's `profile.bio`. Inline formatting is flat and confined to one line. Link labels are plain text. Paragraph text also supports headings and flat lists as defined in section 4.1.3. Underscore emphasis, images, HTML, and nested formatting are unsupported.
 
 Clients MUST store literal source text, not rendered HTML or pre-escaped entities. Newlines remain actual characters, serialised as `\n` or `\r` by a JSON serializer. A rich editor MUST only offer formatting it can faithfully encode in this grammar. Quote attribution can be written in the text or another paragraph; there is no separate attribution field.
 
@@ -102,16 +126,16 @@ This deliberately small, dependency-free grammar replaces the recursive parser f
 
 #### 4.1.1 Inline Markdown Parsing
 
-Clients MUST follow these rules for generated feeds and any independent previews. Scan source from left to right, attempting a backslash escape, a code expression, a link expression (including unsupported image syntax beginning `![`), then an emphasis expression. Ordinary characters accumulate as text. Expressions are consumed whole before rendering; there is no recursive rendering.
+Clients MUST follow these rules for generated feeds and any independent previews. Scan source from left to right, attempting a backslash escape, a code expression, a link expression (including unsupported image syntax beginning `![`), then an asterisk expression. Ordinary characters accumulate as text. Expressions are consumed whole before rendering; there is no recursive rendering.
 
 A **line boundary** is LF or CR. Stop expression searches before either character or at the end of the string. The inline stage preserves all line endings. **Whitespace** for delimiter checks and trimming is only ASCII U+0009–U+000D and U+0020. Other Unicode whitespace is ordinary text. Implementations MUST use these character definitions rather than their platform's defaults, and recognise ASCII delimiters even when followed by combining characters.
 
 | Construct | Parsing and rendering |
 | --- | --- |
-| Backslash escape | Outside code, a backslash escapes only `*`, U+0060 (backtick), `[`, `]`, `(`, `)`, and `\`. Consume both characters and append the second literally. Before any other character, or at end of input, retain the backslash. Escapes apply inside valid emphasis and link labels/destinations. Invalid expressions retain their original source, including backslashes. |
-| Delimiter runs | Count the entire contiguous run of `*` or backticks at the opener. Search for a closing run of exactly the same length on that line; other run lengths do not close it. Runs longer than one character are unsupported and render their entire expression literally, including any apparent formatting inside. |
+| Backslash escape | Outside code, a backslash escapes only `*`, U+0060 (backtick), `[`, `]`, `(`, `)`, and `\`. Consume both characters and append the second literally. Before any other character, or at end of input, retain the backslash. Escapes apply inside valid asterisk expressions and link labels/destinations. Invalid expressions retain their original source, including backslashes. |
+| Delimiter runs | Count the entire contiguous run of `*` or backticks at the opener. Search for a closing run of exactly the same length on that line; other run lengths do not close it. Asterisk runs longer than three and backtick runs longer than one render their entire expression literally, including any apparent formatting inside. |
 | Inline code | A matched pair of single backticks emits `<code>…</code>`. Its content is literal: preserve spaces, tabs, escapes, and Unicode; apply no Markdown or emoji substitution. A differing-length backtick run inside makes the expression unsupported and literal. Backslashes do not escape code delimiters. |
-| Emphasis | A matched pair of single `*` characters emits `<em>…</em>` when decoded content is non-empty and its first and last characters are not whitespace. Escape sequences decode to literal text. A differing-length star run, or an unescaped backtick or `[`, makes the expression unsupported. When searching for its close, consume such code/bracket expressions as units, so their stars cannot close the outer expression. Emphasis can occur inside a word; underscores have no delimiter role. |
+| Asterisk formatting | Emit `<em>…</em>` for one asterisk, `<strong>…</strong>` for two, or `<strong><em>…</em></strong>` for three when decoded content is non-empty and its first and last characters are not whitespace. Escape sequences decode to literal text. A differing-length star run, or an unescaped backtick or `[`, makes the expression unsupported. When searching for its close, consume such code/bracket expressions as units, so their stars cannot close the outer expression. Asterisk formatting can occur inside a word; underscores have no delimiter role. |
 | Link label | Starting at `[`, find the matching unescaped `]` on the same line using bracket depth. Decode escapes. Any unescaped nested `[` makes the link unsupported. The label must be non-empty after whitespace trimming, but rendering preserves its surrounding whitespace. Asterisks and backticks in a label are literal text. The `]` must be immediately followed by `(`. |
 | Link destination | Find the matching unescaped `)` using parenthesis depth, on the same line. Balanced nested parentheses are supported as URL characters. Decode escapes and trim whitespace at both ends; any remaining whitespace makes the link invalid. Do not decode entities or percent escapes. Link titles are unsupported. |
 | Link acceptance | Accept destinations with an ASCII case-insensitive prefix of `http://`, `https://`, `mailto:`, a single leading `/`, or `#`. Reject empty destinations, ordinary relative paths, protocol-relative `//`, and other schemes. This is a prefix allowlist, not full URL validation. Clients SHOULD author absolute HTTPS URLs for portable links. |
@@ -119,9 +143,9 @@ A **line boundary** is LF or CR. Stop expression searches before either characte
 | Image syntax | `![label](destination)` is unsupported. Consume the following bracket/link expression and retain the whole original source as literal text, without creating a link from its label. |
 | Invalid or incomplete expression | Emit the original consumed source as escaped text. A closed but invalid expression consumes through its closing delimiter. An unclosed expression consumes through the end of its line. A bracket label without the immediately following `(` consumes through its `]`. Resume scanning after that range; its contents MUST NOT be reconsidered as formatting. |
 
-Ordinary and decoded text MUST be HTML-escaped. Literal HTML and entity spellings are text: `<b>&amp;</b>` becomes `&lt;b&gt;&amp;amp;&lt;/b&gt;`. Attribute values MUST also escape quotes. Equivalent safe entity spellings are acceptable. Emoji substitution is a separate website display feature for ordinary text, emphasis, and plain link labels; feeds retain Unicode emoji.
+Ordinary and decoded text MUST be HTML-escaped. Literal HTML and entity spellings are text: `<b>&amp;</b>` becomes `&lt;b&gt;&amp;amp;&lt;/b&gt;`. Attribute values MUST also escape quotes. Equivalent safe entity spellings are acceptable. Emoji substitution is a separate website display feature for ordinary text, asterisk formatting, and plain link labels; feeds retain Unicode emoji.
 
-For paragraph and quote blocks, replace each LF or CRLF after inline rendering with `<br>`; the feed helper additionally writes formatting whitespace after the break. A lone CR is retained. Profile bios use the inline stage without this paragraph line-break conversion. Source strings MUST remain unchanged when saved.
+For prose within paragraphs and quote blocks, replace each LF or CRLF after inline rendering with `<br>`; the feed helper additionally writes formatting whitespace after the break. A lone CR is retained. Profile bios use the inline stage without this paragraph line-break conversion. Source strings MUST remain unchanged when saved.
 
 #### 4.1.2 Inline Markdown Conformance Fixtures
 
@@ -134,7 +158,8 @@ Source                          Expected inline HTML
 *emphasis*                      <em>emphasis</em>
 word*inside*word                 word<em>inside</em>word
 _word_                          _word_
-**bold**                        **bold**
+**bold**                        <strong>bold</strong>
+***bold italic***               <strong><em>bold italic</em></strong>
 * leading*                      * leading*
 *one\* two*                      <em>one* two</em>
 `a\*b`                          <code>a\*b</code>
@@ -143,6 +168,22 @@ _word_                          _word_
 [*label*](javascript:x)          [*label*](javascript:x)
 [x](#a(b)c)                      <a href="#a(b)c">x</a>
 ```
+
+#### 4.1.3 Headings And Lists
+
+Scan each `paragraph.text` independently, one LF- or CRLF-delimited line at a time. Markers must start at the first character of the line and be followed by one or more ASCII spaces or tabs, then non-empty text. A lone CR does not delimit a line and disqualifies a line from block formatting.
+
+| Syntax | Rendering |
+| --- | --- |
+| One to six hashes, such as `# Heading` | Emit `<h1>` through `<h6>` according to the number of hashes. Trailing hashes are ordinary text. |
+| `- Item`, `+ Item`, or `* Item` | Consecutive unordered lines form one `<ul>`, even if the markers differ. Each line is one `<li>`. |
+| One to nine ASCII digits and a period, such as `3. Item` | Consecutive ordered lines form one `<ol>`. Use the first marker's number as its start and count up for subsequent items regardless of their original numbers. Omit the `start` attribute when the start is 1. |
+
+Render the text after each marker and its separating whitespace with the existing inline grammar. A heading, unmarked line, blank line, or change of list type ends a list. Indented markers and continuation lines are ordinary prose. There is no nesting, task-list syntax, block quoting, fenced code, or Setext heading syntax. Quotes and profile bios use inline formatting only.
+
+Render contiguous unmarked lines as a paragraph with the existing line breaks. When at least one heading or list is recognised, discard blank lines at the edges of these prose runs and preserve line breaks within them. A blank line contains only ASCII spaces or tabs, or is empty. When no heading or list is recognised, use the existing single-paragraph rendering unchanged.
+
+[fixtures/post-markdown.json](fixtures/post-markdown.json) defines the expected paragraph fragments for website, feeds, and independent previews. Compare semantic elements and text according to section 4.1.2, ignoring serialisation whitespace between block-level elements and the website's layout wrapper.
 
 ### 4.2 Code And Syntax Highlighting
 
@@ -184,7 +225,7 @@ Image and video blocks MAY contain an optional `caption` string. Captions are vi
 
 Clients that create or edit images or videos MUST support adding, editing, and removing captions for those blocks, including each image in a gallery. They MUST preserve existing captions during unrelated changes and give the owner a chance to revise a caption when replacing its media. Removing a caption SHOULD remove the field. Captions MUST NOT be copied into `alt` automatically or used as a replacement for alternative-text editing.
 
-In the website feed, a post whose complete supported content is exactly one image or video (a **photo post**) displays a non-empty caption over its image, video poster, or placeholder. This is determined per thread member from its full content, before preview clipping or hiding. Multiple-media and mixed-content feed previews display no captions, even when only one media item remains visible. Detail views display each caption beneath its image or video player using semantic `figure`/`figcaption` markup. Image links and video controls remain usable. Caption text wraps and retains line breaks.
+In the website feed, a post whose complete supported content is exactly one image or video (a **photo post**) displays a non-empty caption over its image, video poster, or placeholder. This is determined per thread member from its full content, before preview clipping or hiding. Automatic multiple-media and mixed-content feed previews display no captions, even when only one media item remains visible. Chosen feed blocks show captions as described in section 5.1. Detail views display each caption beneath its image or video player using semantic `figure`/`figcaption` markup. Image links and video controls remain usable. Caption text wraps and retains line breaks.
 
 Caption sizes follow 90% of `theme.fontSizes.supportingText`, with the optional advanced `theme.fontSizes.overrides.mediaCaption` override. Detail captions use the muted post-text colour; feed overlays reuse the media-overlay background derived from `theme.colors.inverseBackground` and text from `theme.colors.inverseText`. No caption config is required.
 
@@ -227,7 +268,26 @@ Clients MUST expose pinning and preview options per post. A thread-level unpin c
 | Omitted `previewCode` or `"single"` | Include a snippet in abbreviated previews when there is exactly one code block. |
 | `previewCode: "none"` | Hide code blocks in website feed previews. |
 
-These policies are per member, do not hide link-preview images or video posters, and do not shorten detail or feed output. NovaNet also derives text and mixed-content previews from block composition. Clients MUST NOT discard full content to produce a preview. A preview feature SHOULD use the actual shared renderer; a separate approximation MUST make clear that the deployed site can differ. There is no supported field for a custom excerpt, text-length limit, or saved card colour.
+These policies apply when the post has no chosen feed blocks. They are per member, do not hide link-preview images or video posters, and do not shorten detail or feed output. NovaNet also derives text and mixed-content previews from block composition.
+
+An automatic preview shows the first prose paragraph inside each selected `paragraph` block, along with any leading headings. Blank lines and recognised headings or list markers end the prose paragraph. Single line breaks within prose are preserved. When a list comes before prose, its first item serves as the excerpt. The card shows the configured `moreInside` label when it omits content within a paragraph block.
+
+Clients MUST NOT discard full content to produce a preview. A preview feature SHOULD use the actual shared renderer; a separate approximation MUST make clear that the deployed site can differ. There is no supported field for a custom excerpt, text-length limit, or saved card colour.
+
+### 5.1 Choosing Feed Blocks
+
+From 1.0.0, a post can choose which of its blocks the website feed shows. Mark each chosen block with `"preview": true`:
+
+- When no supported block has `preview: true`, the post uses the automatic preview above.
+- Otherwise the feed shows exactly the marked blocks, in post order. `previewImages` and `previewCode` have no effect.
+- Paragraph blocks appear in full, without an excerpt. The first paragraph of the first chosen text block uses the opening text size and later text uses the body size, as in the detail view.
+- Every chosen image and video appears in its own place, with any caption beneath it. Chosen images never form a grid, which belongs to automatic previews only. A photo post keeps its caption overlay.
+- Videos show their poster or placeholder, as in every feed card.
+- The card shows the `moreInside` label when at least one supported block is not marked. It omits the label when every block is marked.
+
+Only the JSON boolean `true` marks a block. Clients SHOULD omit the field on other blocks rather than write `false`, and MUST keep the mark with its block when blocks are edited or reordered. The choice belongs to each thread member separately. It does not change detail views, RSS or JSON Feed.
+
+Clients that edit posts on a 1.0.0 website MUST allow including and excluding each block, and returning to the automatic preview. They SHOULD start from the blocks the automatic preview already shows. Marking no blocks returns to the automatic preview, and clients MUST make that clear. Websites before 1.0.0 ignore the field; clients MUST NOT offer it there.
 
 ## 6. Creating, Editing, And Deleting Posts
 
@@ -267,7 +327,7 @@ Stored local paths MUST be relative to the website root, such as `assets/posts/w
 
 Clients MUST verify that local assets referenced by known post fields, config, and managed HTML links exist in the resulting site files. They MUST copy new media into that file set and retain the existing assets needed by the page shell, stylesheet, renderer, and optional OpenMoji artwork. Completed JSON, generated files, and assets MUST form a coherent snapshot; a JSON-only edit that still requires copying media or regenerating files is not complete.
 
-Editing or deleting a post, replacing a profile photo, or removing a preview image MUST NOT delete the old file by default. Media may be shared by other posts, config, HTML, or custom pages. An optional cleanup feature MUST check all relevant references, show the proposed removals, and require explicit approval. The repository's unused-media audit remains a separate deferred task.
+Editing or deleting a post, replacing a profile photo, or removing a preview image MUST NOT delete the old file by default. Media may be shared by other posts, pages, config, HTML, or custom pages. An optional cleanup feature MUST check all relevant references, show the proposed removals, and require explicit approval. The repository's unused-media audit remains a separate deferred task.
 
 ## 8. Configuration Editing
 
@@ -279,7 +339,7 @@ The browser recursively merges missing object keys with defaults in `script.js`;
 
 **0.7.0 configuration reference:** [Configuration Reference For Clients](docs/configuration-reference.md) defines the machine-readable [configuration-reference.json](docs/configuration-reference.json), published as product documentation at each release tag, outside the website. It supplies suggested editor labels, affected elements, types, fixed defaults, automatic relationships, starter choices, placeholders and primary/advanced grouping. Sites MUST NOT be required to contain or host a copy. Clients supporting config editing MUST use the site's `VERSION` to select matching supported rules and validate the reference's `formatVersion` and `novaNetVersion` when consuming it. Clients MAY bundle references for offline use or fetch/cache the exact tagged file; they MAY implement equivalent verified rules themselves. They MUST NOT use a newer release or the moving product `main` as a fallback for an unsupported site. Missing versions, references or unsupported formats MUST produce a useful limitation rather than guessed defaults or rewritten data.
 
-Editors MUST show the effective omitted-key value or automatic relationship and explain where a setting is used, even when no key is saved. An unset setting without a renderer default MUST have a meaningful unset/required state. Editors MUST distinguish saved explicit values from defaults, including explicit values equal to a current default. Opening, previewing, cancelling or saving unrelated edits MUST NOT materialise missing settings. Reset removes the selected key only. Automatic CSS relationships MAY be displayed symbolically; a fixed pixel value is not always available. The full primary/advanced text-size requirements below still apply.
+Editors MUST show the effective omitted-key value or automatic relationship and explain where a setting is used, even when no key is saved. An unset setting without a renderer default MUST have a meaningful unset/required state. Editors MUST distinguish saved explicit values from defaults, including explicit values equal to a current default. Opening, previewing, cancelling or saving unrelated edits MUST NOT materialise missing settings. Reset removes the selected key only. Automatic CSS relationships MAY be displayed symbolically; a fixed pixel value is not always available. The text-size requirements in section 8.4 also apply.
 
 In 0.7.0, fixed omitted-key defaults match the shipped starter values, including profile placeholders, assets, fonts and the complete post palette. `starterValue` identifies an explicit starter choice; `default` defines omission, including automatic rules for settings the starter leaves absent. Generated metadata and feeds resolve missing output settings to those same fixed defaults, preserving explicit empty values and applying the context rules in section 9. Clients MUST NOT assume that runtime preview updates the saved page header or feeds. They MUST update those static files themselves before treating a config change as complete. The placeholder public URL is not an owner's real address; clients MUST require the intended public URL before completing setup/output preparation.
 
@@ -319,9 +379,11 @@ All values in `features` below MUST be JSON booleans. Turning a feature off MUST
 | `openmoji` | Use vendored OpenMoji artwork instead of native Unicode emoji. Attribution remains visible when enabled. |
 | `postEmoji` | Show or hide post icons. |
 | `postHandle` | Show or hide attribution on posts; does not remove the sidebar heading or feed author. |
-| `filterByEmoji` | Enable clicking post icons to filter the feed. |
+| `filterByEmoji` | Enable clicking post icons to filter the feed. From 1.0.0, also show every emoji used on the site as categories in the profile area. The categories need `postEmoji` too. |
 | `postHoverRotation` | Enable post-card hover rotation. |
 | `postHoverShadow` | Enable the stronger post-card hover shadow. |
+| `hideProfile` | From 1.0.0, when `true`, hide the profile photo, name, bio, location and links. Defaults to `false`. Saved details are kept and still supply post attribution and feed authors. |
+| `hideNavigation` | From 1.0.0, when `true`, hide the lists of pages and categories in the profile area. Defaults to `false`. It does not change `filterByEmoji` or any page's `listed` value. When this and `hideProfile` leave nothing to show, the posts use a single centred column. |
 
 Clients MUST preserve OpenMoji attribution when artwork is enabled. Selecting a standard Unicode emoji does not require downloading a new asset as part of posting; standard artwork is vendored with the website. Clients MUST NOT introduce custom named-icon syntax.
 
@@ -331,32 +393,56 @@ Clients MUST support editing the following current theme groups. They SHOULD off
 
 | Group | Keys and validation |
 | --- | --- |
-| `theme.colorScheme` | CSS colour-scheme string; simple controls SHOULD offer `light` and `dark`. This does not automatically select a new colour palette. |
+| `theme.palette` | `id` of a palette in the [configuration reference](docs/configuration-reference.md). Sets every colour, the post cards and the light or dark scheme. |
+| `theme.colorScheme` | Optional advanced setting, normally absent. CSS colour-scheme string that replaces the palette's light or dark scheme. It does not select a palette. |
 | `theme.fontFamily` | CSS font-family string, including fallback fonts. |
 | `theme.fontStylesheet` | Site-relative stylesheet path, absolute HTTP/HTTPS URL, or `""` for no external font stylesheet. Changing a font name alone does not download that font. |
-| `theme.colors` | `pageBackground`, `pageText`, `surfaceBackground`, `accent`, `controlBackground`, `controlHoverBackground`, `postText`, `postSurfaceBackground`, `inverseBackground`, `inverseText`, `syntaxKeyword`, `syntaxType`, `syntaxLiteral`, `syntaxComment`, `syntaxMeta`. Values are non-empty CSS colour strings, including alpha colours. |
-| `theme.shadows` | `surface`, `post`, `postHover`, `content`. Values are CSS box-shadow strings, including multi-shadow values and `none`. |
-| `theme.fontSizes` | Eleven primary CSS font-size strings: `defaultText`, `defaultTextMobile`, `profileHeading`, `profileHeadingMobile`, `profileBio`, `postText`, `postBody`, `supportingText`, `code`, `postEmoji`, `postEmojiMobile`. Optional `overrides` is an object of advanced CSS size strings. [Text Sizes](docs/text-sizes.md) defines every key, default, label, relationship and migration. |
-| `theme.radii` | `card`, `profilePhoto`, `emoji`, `media`, `linkPreview`, `linkPreviewImage`, `control`. Values are CSS border-radius strings; `"0"` gives square corners. |
-| `theme.postBackgrounds` | Ordered array of non-empty CSS colour strings. One colour gives a uniform card background. A missing, empty or unusable array uses the complete starter palette documented in the configuration reference. The first active palette entry also backs missing, empty-filter and load-error cards. |
+| `theme.colors` | Optional advanced settings, normally absent, that replace the palette's colours: `pageBackground`, `pageText`, `surfaceBackground`, `accent`, `controlBackground`, `controlHoverBackground`, `postText`, `postSurfaceBackground`, `inverseBackground`, `inverseText`, `syntaxKeyword`, `syntaxType`, `syntaxLiteral`, `syntaxComment`, `syntaxMeta`. Values are non-empty CSS colour strings, including alpha colours. |
+| `theme.shadowScale` | JSON number of zero or more that scales every shadow. `1` is the standard size and `0` removes shadows. |
+| `theme.shadowColor` | Non-empty CSS colour string for every shadow. Its opacity sets the strength of the strongest shadow. |
+| `theme.shadowDirection` | JSON number: the direction every shadow falls, in degrees clockwise. `0` is up, `90` is right and `180`, the standard, is down. |
+| `theme.shadows` | Optional advanced settings, normally absent: `surface`, `post`, `postHover`, `content`. CSS box-shadow strings, including multi-shadow values and `none`, that replace the shared settings. Clients need not offer controls for them, but MUST preserve them as described below. |
+| `theme.textScale` | Positive JSON number that scales all text together. `1` is the standard size. |
+| `theme.fontSizes` | Optional advanced settings, normally absent. Individual CSS font sizes that replace the scaled defaults. Clients need not offer controls for them, but MUST preserve them as described below. [Text Sizes](docs/text-sizes.md) defines every key, default and relationship. |
+| `theme.radiusScale` | JSON number of zero or more that scales every rounded corner. `1` is the standard rounding and `0` gives square corners. |
+| `theme.radii` | Optional advanced settings, normally absent: `card`, `profilePhoto`, `emoji`, `media`, `linkPreview`, `linkPreviewImage`, `control`. CSS border-radius strings that replace the scaled defaults; `"0"` gives square corners. Clients need not offer controls for them, but MUST preserve them as described below. |
+| `theme.postBackgrounds` | Optional advanced setting, normally absent. Ordered array of non-empty CSS colour strings that replaces all the palette's card colours. One colour gives a uniform card background. A missing, empty or unusable array uses the palette's card colours. The first active palette entry also backs missing, empty-filter and load-error cards. |
 
-Clients SHOULD refer to the `control` role as **Buttons and badges** in editor UIs, including the `controlBackground` and `controlHoverBackground` colours and `theme.radii.control` corner rounding. Keep the saved configuration keys unchanged.
+Clients SHOULD refer to the `control` role as **Buttons and badges** in editor UIs, including the `controlBackground` and `controlHoverBackground` colours and any `theme.radii.control` corner rounding. Keep the saved configuration keys unchanged.
 
 `pageText` is used on `pageBackground`, `surfaceBackground` and both control backgrounds. `postText` is used on every `postBackgrounds` entry and the tints derived from `postSurfaceBackground`. `inverseText` is used on `inverseBackground` for inline/block code and on its media-overlay tint. Clients MUST present these relationships together and preview contrast for every relevant background; equal starter values do not make `pageText` and `inverseText` interchangeable.
 
 Secondary text, borders, emoji/badge/link-preview backgrounds, hover treatments and reply backgrounds derive from the configured surface colours. Clients implementing independent previews MUST follow the [theme colour rules](docs/theme-colours.md#derived-colours), including CSS colour mixing rather than a hex-only white tint. A preview using the shared renderer inherits these rules directly. Selection uses `accent` on `pageBackground`; scrollbars use the corresponding page or inverse pair where the browser supports author styling. Native browser controls and intrinsic media/artwork colours are outside this palette.
 
-Syntax roles group the nine token classes: `syntaxKeyword` covers `keyword`, `call`, and `property`; `syntaxType` covers `type`; `syntaxLiteral` covers `string` and `number`; `syntaxComment` covers `comment`; `syntaxMeta` covers `dotAccess` and `preprocessing`. Untyped/plain code uses `inverseText`. Clients MUST support editing all five roles without changing token data. `theme.shadows.content` is shared by profile images, nested follow-ups, snippets and play badges; `surface` is for the profile panel, and `post`/`postHover` are for outer cards.
+Syntax roles group the nine token classes: `syntaxKeyword` covers `keyword`, `call`, and `property`; `syntaxType` covers `type`; `syntaxLiteral` covers `string` and `number`; `syntaxComment` covers `comment`; `syntaxMeta` covers `dotAccess` and `preprocessing`. Untyped/plain code uses `inverseText`. Clients offering individual colours MUST support all five roles without changing token data. `theme.shadows.content` is shared by profile images, nested follow-ups, snippets and play badges; `surface` is for the profile panel, and `post`/`postHover` are for outer cards.
 
 **0.5.0 theme migration:** The former colour names are not runtime aliases. Clients MUST implement the [old-to-new mapping and merge review](docs/theme-colours.md#moving-from-04x) before upgrading a site's config. Merged values that differ require a visible preview or an explicit owner choice. Rename `postColors` to `postBackgrounds` without reordering it; move shadow strings out of `colors` into `shadows`; retain unrelated and unknown fields. Ordinary post/config edits MUST NOT silently perform a version upgrade. Unsupported clients MUST preserve the model unchanged or refuse the unsupported edit. Preparing migrated metadata uses `pageBackground`; feed colours and token data do not change.
 
 Clients MUST validate new values against their corresponding CSS property instead of accepting only hex colours or numeric sizes. They MUST NOT inject values as arbitrary stylesheet source. Values depending on custom CSS variables MAY need the owner's stylesheet to preview correctly.
 
-**0.6.0 text sizes:** Clients supporting configuration editing MUST present primary settings first and put optional overrides in a separate labelled **Advanced text sizes** section/editor, initially collapsed where disclosure is supported. They MUST support the documented overrides, explain affected text, distinguish automatic from overridden values, and provide reset-to-automatic by removing the selected key. They MUST NOT save calculated automatic sizes as explicit overrides. Primary edits and resets MUST preserve advanced overrides and unknown fields, including nested override fields. New values MUST be valid CSS `font-size` strings; valid expressions unsupported by simple controls MUST survive round trips. See [Text Sizes](docs/text-sizes.md) for the complete required interface and defaults.
+**1.0.0 palettes:** Clients supporting configuration editing MUST offer the palettes in the configuration reference, showing each palette's name and most prominent colours and whether it is light or dark. Save the chosen `id` in `theme.palette`. Clients MUST NOT ask separately for a light or dark scheme when a palette is chosen.
+
+Saved `theme.colors`, `theme.postBackgrounds` and `theme.colorScheme` values replace the palette's. When all of a site's resolved colours equal a palette, clients SHOULD show that palette as selected, even if the config lists the colours. Otherwise they MUST show that the site uses custom colours. When the owner chooses a palette, clients MUST remove those saved individual values in the same edit, apart from unknown fields, so the palette appears as designed. They MUST tell the owner beforehand that custom colours will be replaced, and let them return to the saved colours before saving. Clients MUST NOT remove individual colours when opening a config or saving another setting. Preserve an unknown saved palette until the owner chooses another.
+
+Clients that also offer individual colour controls MUST place them in a separate, initially collapsed advanced section. A client that suggests or generates themes SHOULD choose one of these palettes.
+
+**1.0.0 text size:** Clients supporting configuration editing MUST offer a single text-size control that edits `theme.textScale`. A slider from 80% to 140% in steps of 5% is recommended. Save a JSON number, such as `1.1`. Resetting the control removes the key. Preserve and show a valid saved value outside the control's range until the owner changes it.
+
+Individual sizes in `theme.fontSizes` are advanced settings, intended for hand editing. A saved size replaces its default and does not follow `theme.textScale`. Clients MUST tell the owner when saved individual sizes will not follow the text-size control. They MAY offer an explicit action that removes those sizes. Text-size edits MUST preserve individual sizes and unknown fields inside `theme.fontSizes`, apart from the starter values described next.
+
+Configs from before 1.0.0 usually contain all eleven starter sizes, which would stop the text-size control having any effect. When an owner changes the text size and the saved config has no `theme.textScale` key, clients SHOULD remove main sizes that exactly match the [earlier starter values](docs/text-sizes.md#moving-from-09x) in the same edit. If `theme.textScale` is already saved, clients MUST treat every individual size as the owner's choice. Clients MUST NOT remove sizes when opening a config or saving another setting.
+
+Clients that also offer individual size controls MUST place them in a separate **Advanced text sizes** section, initially collapsed where disclosure is supported. They MUST explain affected text, show whether each size is automatic or set by hand, and reset a size by removing its key. New values MUST be valid CSS `font-size` strings, and valid expressions unsupported by simple controls MUST survive round trips. Clients MUST NOT save calculated automatic sizes. See [Text Sizes](docs/text-sizes.md) for the defaults.
+
+**1.0.0 corners and shadows:** Clients supporting configuration editing MUST offer a single rounded-corner control that edits `theme.radiusScale`, and one set of shadow controls that edits `theme.shadowScale`, `theme.shadowColor` and `theme.shadowDirection`. Sliders from 0% to 200% in steps of 10% are recommended for both scales. Save scales and directions as JSON numbers. The colour control MUST support opacity. Resetting a control removes its key. Preserve and show valid saved values outside a control's range until the owner changes them.
+
+Individual values in `theme.radii` and `theme.shadows` follow the same rules as individual text sizes. A saved value replaces the shared settings. Clients MUST tell the owner when saved individual corners or shadows will not follow the controls, and MAY offer an explicit action that removes them. Edits to the shared settings MUST preserve individual values and unknown fields in both groups, apart from the starter values described next.
+
+When an owner changes the corner control and the saved config has no `theme.radiusScale` key, clients SHOULD remove `theme.radii` values that exactly match the [earlier starter values](docs/corners-and-shadows.md#moving-from-09x) in the same edit. When an owner changes a shadow control and the saved config has none of the three shared shadow keys, clients SHOULD do the same for `theme.shadows`. If a group's shared setting is already saved, clients MUST treat its individual values as the owner's choice. Clients MUST NOT remove individual values when opening a config or saving another setting. Clients that also offer individual controls MUST place them in a separate, initially collapsed advanced section.
 
 Before upgrading a 0.5.x config, clients MUST apply the [text-size migration](docs/text-sizes.md#migrating-from-05x) to the owner's existing values, snapshotting the old object because `postBody` changes meaning. Preserve distinct sizes with overrides, including the formerly emoji-derived gallery count. `feedHeading` is removed without a runtime alias. Upgrades MUST NOT replace personal config with an example or run silently during ordinary saves. No post/feed or managed HTML regeneration is required for this change alone.
 
-The sidebar's `profileHeading` and `profileHeadingMobile` sizes are upper bounds, capped at `2.2rem` by the shared stylesheet. Smaller configured sizes are honoured. An identity without whitespace stays on one line and reduces its font size further when necessary to fit the available width; identities with whitespace may wrap. Clients SHOULD reflect this behaviour in previews and MUST retain the complete identity text.
+The automatic profile heading follows `theme.textScale`. Hand-set `profileHeading` and `profileHeadingMobile` sizes are capped at `2.2rem` by the shared renderer; smaller sizes are honoured. An identity without whitespace stays on one line and reduces its font size further when necessary to fit the available width; identities with whitespace may wrap. Clients SHOULD reflect this behaviour in previews and MUST retain the complete identity text.
 
 When the profile card is above the feed on smaller screens, its photo stays on the left and its heading, bio, and details stay on the right, aligned to the top. The photo scales down on narrow screens. Without a profile photo, the text uses the full card width.
 
@@ -394,6 +480,7 @@ Clients MUST perform these steps as part of the operation:
 | Change | Required file results |
 | --- | --- |
 | Create, edit, reorder, or delete posts | Updated `posts.json`, required new assets, and both regenerated feeds. The main HTML head must still match the current config. |
+| Create, edit, reorder, or delete pages | Updated `pages.json` and required new assets. |
 | Edit production config | Updated `config.json`, required new assets, synchronised `index.html` head, and both regenerated feeds. |
 
 Clients MUST own the metadata and feed generation below. They MUST NOT depend on `scripts/update-site.py`, GitHub Actions, Python being installed, or a hosting build. A client MAY use a shared library or its own equivalent implementation. The current script is a temporary reference for parity checks; the file contracts below remain required after that script is removed.
@@ -419,7 +506,7 @@ Optional changes to NovaNet's example HTML need not be adopted. Required shell-c
 | `<html lang>` | `site.language`, falling back to `en-IE`. Preserve other attributes. |
 | `<title>` | `site.title`, falling back to `Your site name`. |
 | `<meta name="description">` | `site.description`; omitted uses `Your home on the internet.`, explicitly empty remains empty. |
-| `<meta name="theme-color">` | `theme.colors.pageBackground`, otherwise `#292a2b`. |
+| `<meta name="theme-color">` | `theme.colors.pageBackground`, otherwise the page background of the site's palette, otherwise `#292a2b`. |
 | RSS alternate-link title | `labels.rssTitle`, substituting `{title}` with the resolved site title; default `{title} RSS`. Keep its feed path. |
 | JSON Feed alternate-link title | `labels.jsonFeedTitle`, substituting `{title}` with the resolved site title; default `{title} JSON Feed`. Keep its feed path. |
 | `<link data-config-font>` stylesheet href | Resolved `theme.fontStylesheet`, using the starter stylesheet when omitted; `data:text/css,` when explicitly empty. |
@@ -451,7 +538,7 @@ Feed content is an HTML `<article>` containing the full supported content blocks
 
 | Block | Feed representation |
 | --- | --- |
-| `paragraph` | `<p>` containing safe inline Markdown and line breaks. |
+| `paragraph` | One or more `<p>`, heading or list elements according to section 4.1.3. |
 | `quote` | `<blockquote>` containing safe inline Markdown and line breaks. |
 | `code` | `<pre><code>` with a `language-...` class only when a non-empty language is supplied, literal escaped source, and only valid allowlisted token spans. Omitted/empty language remains unspecified. The displayed label is omitted. |
 | `image` | Without a caption, an image inside a paragraph, with absolute `src` and escaped `alt`. With a caption, wrap the image in `<figure>` followed by `<figcaption>` containing escaped literal caption text and `<br>` for LF/CRLF line breaks. |
@@ -462,7 +549,7 @@ Related-post links use the same parent graph and missing-parent/cycle handling a
 
 An entry summary is the literal text of its first paragraph or quote when non-empty; otherwise its first image's `alt` or `labels.photoPost` (default `Photo post`); otherwise its first video's `alt` or `labels.videoPost` (default `Video post`); otherwise `labels.postBy`, substituting `{author}` with the feed author name (default `Post by {author}`). Summaries do not invent a title or strip Markdown from source text.
 
-Clients MUST apply the inline Markdown parsing rules and conformance fixtures in sections 4.1.1–4.1.2, along with the same HTML escaping, token validation, and plain-code fallback as the website. Feed HTML must not contain externally supplied highlighting or preview HTML. RSS/XML must remain well formed even when source text contains XML characters or a CDATA terminator. Equivalent escaping and serialisation are acceptable; formatting whitespace between blocks or quote style need not be byte-identical across implementations. Whitespace in source text follows section 4.1.1.
+Clients MUST apply the Markdown parsing rules and conformance fixtures in sections 4.1.1–4.1.3, along with the same HTML escaping, token validation, and plain-code fallback as the website. Feed HTML must not contain externally supplied highlighting or preview HTML. RSS/XML must remain well formed even when source text contains XML characters or a CDATA terminator. Equivalent escaping and serialisation are acceptable; formatting whitespace between blocks or quote style need not be byte-identical across implementations. Whitespace in source text follows section 4.1.
 
 ### 9.4 RSS And JSON Feed Files
 
@@ -582,12 +669,8 @@ The following is an example of configuration values an owner might edit, not a r
     "postHandle": false
   },
   "theme": {
-    "fontSizes": {
-      "code": "0.85rem"
-    },
-    "radii": {
-      "card": "0"
-    }
+    "textScale": 1.1,
+    "radiusScale": 0.5
   }
 }
 ```
@@ -601,13 +684,14 @@ These are requirements to test when implementing a client. They are not an exist
 | Every content type | Create, edit every supported field, reorder, and remove each of the six types, both alone and in mixed posts. Multiple images, videos, links, and snippets retain order and metadata. |
 | Text and escaping | Quotes, Unicode, backslashes, multiline text, allowed inline Markdown, and literal HTML survive a save/load cycle. Unsupported markup is not represented as supported formatting. |
 | Inline Markdown parity | Generated feed HTML and any independent paragraph/quote preview parser pass the shared fixtures in section 4.1.2, including opaque literal fallback, single-line boundaries, ASCII whitespace, escaped delimiters, plain labels, unsupported nesting/runs, Unicode combining characters, safe links, and feed URL resolution. |
+| Post Markdown parity | Generated feed HTML and any independent paragraph preview pass the shared fixtures in section 4.1.3, including heading levels, list grouping and numbering, inline formatting, and literal fallback for indented or incomplete markers. |
 | Highlighting | All nine token types and untyped segments render safely; token text exactly reproduces source. Code/language edits regenerate or remove tokens. Unknown languages and failed highlighting remain publishable as plain code. |
 | Media | Local paths resolve within the completed site files; replacement uses coherent new references. Missing posters have an explained fallback. Playback is verified for documented browser targets. Shared assets remain after deletion. |
 | Links | URL-only cards work, metadata can be corrected, and changed destinations do not retain stale metadata silently. Invalid link-block URLs are rejected. |
 | Identity and order | IDs remain stable, dates are valid, source order survives edits, explicit reordering is honoured, and retrying a saved create does not duplicate it. Empty arrays remain valid after deleting the last post. |
 | Threads | Root, follow-up, nested follow-up, detach, and reparent operations work. Cycles and missing new parents are rejected. Filters, depth order, grouped pagination, and pinned members match website behaviour. |
 | Deletion | Leaf deletion, deleting a member with children, root deletion, and whole-thread deletion follow the declared policy. Confirmation describes splits, related links regenerate, and a stale operation cannot silently delete new work. |
-| Previews | Automatic/none/first/all images and single/none code are handled per member, without truncating stored data or full detail/feed output. |
+| Previews | Automatic/none/first/all images and single/none code are handled per member, without truncating stored data or full detail/feed output. Chosen blocks can be included, excluded and returned to automatic, stay with their block when reordered, and match section 5.1 in prepared data. |
 | Config | Every listed section can be edited without dropping unknown keys. Arrays replace in order; name-only identity saves an empty handle; resetting overrides and clearing values have the expected distinct effects. |
 | Label templates | Visible/accessibility text, separate page/post navigation, optional locale plural variants, one-pass substitution, escaping and fixed OpenMoji attribution match the renderer. Wrap controls synchronise tooltip and accessible name. Feed fallback text and managed alternate titles use the saved labels. Unknown keys/unsupported saved placeholders survive unrelated edits. |
 | Config effects | Site identity, profile links, assets, all feature flags, CSS strings, labels, mobile layouts, and OpenMoji attribution match the site's renderer. Fonts/favicons/head metadata update before the operation is complete. |
@@ -617,10 +701,13 @@ These are requirements to test when implementing a client. They are not an exist
 | File changes | Two editors changing different posts/settings can preserve both changes. Overlapping edits, deletion conflicts, reorder conflicts, and changed thread graphs are detected before replacing files. Derived output uses the final resolved data. |
 | Generated feeds | Both formats match section 9 for metadata, entry IDs, dates, summaries, block content, escaping, tokens, related links, and valid empty feeds. Editing config or deleting posts updates all affected output. |
 | Prepared post data, if supported | The prepared first page, older pages, filters and detail views agree with the canonical renderer. A post edit or deletion refreshes affected previews, threads and links without serving stale prepared data. Empty sites and sites using only the canonical files remain usable. |
+| Pages, if supported | Create, edit, reorder, list, unlist and delete pages with every content type. A missing file is created on the first save. IDs stay fixed when titles change. Feeds and prepared post data are unchanged. |
 | Managed HTML | Every config-managed head value updates correctly, including fonts and favicons. Unrelated markup and attributes survive. Missing managed targets produce an error or an explicit repair choice. |
 | File completion | Asset preparation, generation, and file-write failures retain recoverable edits and cannot report completion with partial output. Retrying a save does not duplicate posts. |
 | Static preview | The completed file set displays the intended feed, details, media, and configuration through an ordinary HTTP static-file server, without `update-site.py`, a GitHub Action, a build step, authentication, or deployment. Subpath hosting uses correct media and feed URLs. |
-| Text-size editing | Primary sizes and advanced overrides are visibly distinct; automatic values follow primary edits, explicit overrides persist, and resetting an override removes only its key. CSS expressions and unknown nested fields survive. |
+| Text-size editing | One control edits `theme.textScale` as a JSON number, and resetting it removes the key. Earlier starter sizes are cleared only with a text-size edit to a config that has no saved scale. Other individual sizes and unknown nested fields survive, and the owner is told which text does not follow the control. |
+| Corner and shadow editing | One control edits `theme.radiusScale` and one set of controls edits the three shared shadow settings, with numbers saved as JSON numbers. Earlier starter values are cleared only with an edit to the matching shared setting on a config that has not saved one. Other individual values survive, and the owner is told which corners or shadows do not follow the controls. |
+| Palettes | Choosing a palette saves its `id`, removes individual colours and the saved colour scheme, preserves unknown colour fields, and refreshes the managed theme colour. Listed colours equal to a palette show as that palette. Other colours show as custom and can be restored before saving. |
 | Preservation | Round trips retain unknown post, block, and config fields; unsupported block types are retained or saving is blocked. Source/config edits leave customised HTML/CSS/JavaScript untouched except authorised generated head changes. |
 
 ## 12. Decisions For Client Implementation

@@ -1,6 +1,55 @@
 # Theme Colours
 
-This is the theme model for NovaNet 0.5.0. Colours belong to semantic surfaces rather than individual widgets. All presentation colours in the deployable renderer and stylesheet come from these configurable values, their derived tints, or inheritance. Literal colours remain only in the documented default settings and matching pre-load CSS fallbacks.
+Set `theme.palette` in `config.json` to choose the colours for your whole website:
+
+```json
+{
+  "theme": {
+    "palette": "seaside"
+  }
+}
+```
+
+A palette sets every colour, the post cards, code highlighting and the light or dark scheme. Leaving the setting out, or using an unknown name, gives `confetti`.
+
+| `theme.palette` | Name | Scheme | Appearance |
+| --- | --- | --- | --- |
+| `confetti` | Confetti | Dark | Charcoal with a cheerful mix of pastel cards. Playful, friendly and colourful. |
+| `midnight` | Midnight | Dark | Deep navy with icy blue, periwinkle and lilac cards. Calm, cool and technical, like a night sky. |
+| `forest` | Forest | Dark | Dark evergreen with moss, sage, honey and clay cards. Natural, earthy and outdoorsy. |
+| `ember` | Ember | Dark | Dark cocoa with apricot, coral and golden cards. Warm, cosy and autumnal, like firelight. |
+| `arcade` | Arcade | Dark | Near-black violet with hot pink, aqua, lemon and lime cards. Neon, energetic, retro and futuristic. |
+| `graphite` | Graphite | Dark | Black and grey throughout, with dark cards and light text. Minimal, sleek, serious and understated. |
+| `linen` | Linen | Light | Warm cream with wheat, sage, rose and soft blue cards. Relaxed, literary and handcrafted, like good paper. |
+| `seaside` | Seaside | Light | Pale sky with sea blue, sand, foam and coral cards. Fresh, breezy and bright, like a summer beach. |
+| `meadow` | Meadow | Light | Soft leafy white with lime, buttercup, mint and peach cards. Fresh, optimistic and springlike. |
+| `blossom` | Blossom | Light | Blush white with pink, peach, lilac and rose cards. Soft, romantic and gentle. |
+| `sherbet` | Sherbet | Light | Vanilla with bright raspberry, mango, mint, sky and grape cards. Bold, zesty, fun and summery. |
+| `gallery` | Gallery | Light | White with pale grey cards and black text. Clean, modern, minimal and professional. |
+
+Every palette keeps at least 4.5:1 contrast for text, including muted text and text on tinted backgrounds.
+
+Shadows have their own colour. See [Rounded Corners And Shadows](corners-and-shadows.md).
+
+## Setting Individual Colours
+
+For finer control, edit `config.json` by hand and add values to `theme.colors`, `theme.postBackgrounds` or `theme.colorScheme`. A value you set there replaces the palette's, and the rest still come from the palette. Delete a value to follow the palette again. An empty or invalid colour is ignored. This example uses Seaside with a different accent and a single card colour:
+
+```json
+{
+  "theme": {
+    "palette": "seaside",
+    "colors": {
+      "accent": "#8a3ffc"
+    },
+    "postBackgrounds": ["#ffffff"]
+  }
+}
+```
+
+`theme.postBackgrounds` replaces the whole list of card colours. `theme.colorScheme` is a `light` or `dark` hint for browser controls such as scrollbars. Set it only when your own colours change a light palette to dark, or the reverse.
+
+Colours belong to semantic surfaces rather than individual widgets. All presentation colours in the deployable renderer and stylesheet come from these values, their derived tints, or inheritance. Literal colours remain only in the palettes and the matching pre-load CSS fallbacks for `confetti`. To define your own scheme, set all the values below together and check each text and background pair.
 
 ## Backgrounds And Their Text
 
@@ -56,7 +105,17 @@ Five syntax roles cover the nine allowlisted token types without duplicating ide
 
 Check each syntax colour against `inverseBackground`. Untyped text and plain-code fallback use `inverseText`. These settings change presentation, not the token schema or highlighting algorithm.
 
-`theme.shadows` contains CSS box-shadow strings, including their colours. `surface` styles the profile panel; `post` and `postHover` style outer cards; `content` is shared by profile images, nested follow-ups, snippets and video play badges. `none` disables any shadow. `features.postHoverShadow: false` uses `post` for hover as well.
+`theme.shadowColor` colours every shadow, alongside `theme.shadowScale` and `theme.shadowDirection`. Its opacity applies to the strongest shadow, and lighter shadows use a fixed share of it. Optional CSS box-shadow strings in `theme.shadows` replace individual shadows, including their colours. [Rounded Corners And Shadows](corners-and-shadows.md) lists the defaults and where each shadow appears.
+
+## Client Editing Requirements
+
+Clients that support configuration editing MUST offer a choice of palettes. Individual colours are intended for hand editing, so clients need not offer controls for them. Section 8.4 of the [client specification](../CLIENT_APPLICATION_SPEC.md#84-theme-settings) has the full requirements.
+
+## Moving From 0.9.x
+
+Your website keeps its current colours without any config changes. Earlier starters listed every colour, and those saved values replace the palette's. To use a palette, remove `theme.colors`, `theme.postBackgrounds` and `theme.colorScheme`, then add `theme.palette`. The earlier starter's colours are the `confetti` palette.
+
+Unlike text sizes, corners and shadows, a palette rarely suits a mixture of old and new values, so remove all the individual colours together unless you mean to keep one. Refresh the managed page metadata afterwards, because the browser theme colour follows the page background. No HTML structure, post-data or feed changes are needed.
 
 ## Moving From 0.4.x
 
@@ -78,11 +137,11 @@ This is a config-contract change. Clients must support the new model before edit
 | `theme.postColors` | `theme.postBackgrounds`, retaining array order |
 | Previously fixed white tints | Set `theme.colors.postSurfaceBackground`; the starter uses `#ffffff`. |
 | Previously fixed syntax colours | Set the five `syntax*` keys above, or remove overrides to use renderer defaults. |
-| Previously fixed small shadows | Set `theme.shadows.content`, or omit it for the default. |
+| Previously fixed small shadows | Set `theme.shadows.content`, or omit it to follow the shared shadow settings. |
 
 Where merged values differ, clients must show the effect or request an explicit choice; they must not silently discard a distinct owner value. Remove migrated old keys only as part of an explicit, completed version upgrade. Ordinary post/config saves are not permission to upgrade a site's implementation or rewrite its theme model. A client that cannot interpret the installed model must preserve it or refuse the unsupported edit.
 
-Missing keys use the renderer defaults. Missing, empty or unusable `postBackgrounds` resets to the complete ten-colour starter palette in 0.7.0; see the [partial-config upgrade notes](configuration-reference.md#upgrading-from-060). A saved one-colour palette stays uniform. An owner who wants a different fallback sets a non-empty palette. There is no per-post saved colour. Session colours and colour hints in detail URLs are accepted only from the active palette, so older cached colours cannot override a new theme.
+Missing keys use the chosen palette. Missing, empty or unusable `postBackgrounds` reset to the complete ten-colour starter palette in 0.7.0; see the [partial-config upgrade notes](configuration-reference.md#upgrading-from-060). A saved one-colour palette stays uniform. An owner who wants a different fallback sets a non-empty palette. There is no per-post saved colour. Session colours and colour hints in detail URLs are accepted only from the active palette, so older cached colours cannot override a new theme.
 
 Previously, the fallback was a single yellow background.
 

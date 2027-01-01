@@ -9,6 +9,30 @@
     <lastBuildDate>Thu, 07 May 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://example.com/demo/feeds/rss.xml" rel="self" type="application/rss+xml" />
     <item>
+      <link>https://example.com/demo/index.html?post=demo-trail-notes</link>
+      <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-trail-notes</guid>
+      <pubDate>Thu, 07 May 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Michael</dc:creator>
+      <description># Trail notes
+The short loop takes about **an hour**.
+
+### Pack
+- A flask of ***hot tea***
+- A spare layer
+
+### On the way
+1. Follow the blue markers.
+2. Turn back at the old bridge.</description>
+      <content:encoded><![CDATA[<article>
+  <h1>Trail notes</h1>
+  <p>The short loop takes about <strong>an hour</strong>.</p>
+  <h3>Pack</h3>
+  <ul><li>A flask of <strong><em>hot tea</em></strong></li><li>A spare layer</li></ul>
+  <h3>On the way</h3>
+  <ol><li>Follow the blue markers.</li><li>Turn back at the old bridge.</li></ol>
+</article>]]></content:encoded>
+    </item>
+    <item>
       <link>https://example.com/demo/index.html?post=demo-photo-gallery</link>
       <guid isPermaLink="true">https://example.com/demo/index.html?post=demo-photo-gallery</guid>
       <pubDate>Thu, 07 May 2026 12:00:00 GMT</pubDate>

@@ -1,0 +1,52 @@
+{
+  "openmoji": false,
+  "feedBaseUrl": "https://example.com/journal",
+  "cases": [
+    {
+      "id": "heading-levels",
+      "source": "# First\n## Second\n### Third\n#### Fourth\n##### Fifth\n###### Sixth",
+      "html": "<h1>First</h1><h2>Second</h2><h3>Third</h3><h4>Fourth</h4><h5>Fifth</h5><h6>Sixth</h6>"
+    },
+    {
+      "id": "mixed-markers",
+      "source": "Before\n\n## *Supplies*\n- Tea\n+ `Mug`\n* Spoon\n\nReady\nto go",
+      "html": "<p>Before</p><h2><em>Supplies</em></h2><ul><li>Tea</li><li><code>Mug</code></li><li>Spoon</li></ul><p>Ready<br>to go</p>"
+    },
+    {
+      "id": "list-boundaries-and-numbering",
+      "source": "7. First\n14. Second\n- Bullet\n \t\n0. Zero\n\n1. Reset\n### End",
+      "html": "<ol start=\"7\"><li>First</li><li>Second</li></ol><ul><li>Bullet</li></ul><ol start=\"0\"><li>Zero</li></ol><ol><li>Reset</li></ol><h3>End</h3>"
+    },
+    {
+      "id": "indentation-does-not-nest",
+      "source": "- Top\n  - Indented\n  continuation\n- Another",
+      "html": "<ul><li>Top</li></ul><p>  - Indented<br>  continuation</p><ul><li>Another</li></ul>"
+    },
+    {
+      "id": "inline-escaping-and-link-policy",
+      "source": "## <b> & *stronger*\n- [local](/archive)\n- [blocked](javascript:alert(1))",
+      "html": "<h2>&lt;b&gt; &amp; <em>stronger</em></h2><ul><li><a href=\"/archive\">local</a></li><li>[blocked](javascript:alert(1))</li></ul>",
+      "feedHtml": "<h2>&lt;b&gt; &amp; <em>stronger</em></h2><ul><li><a href=\"https://example.com/journal/archive\">local</a></li><li>[blocked](javascript:alert(1))</li></ul>"
+    },
+    {
+      "id": "crlf-tabs-and-combining-marks",
+      "source": "\r\n##\t́Unicode ###\r\n-\tOne\r\n- Two\r\n",
+      "html": "<h2>́Unicode ###</h2><ul><li>One</li><li>Two</li></ul>"
+    },
+    {
+      "id": "unsupported-markers-and-plain-breaks",
+      "source": "#No space\n####### Too deep\n##No space\n\\## Literal\n  - Indented\n- \n1) Other\n1234567890. Too many digits\n\nText",
+      "html": "<p>#No space<br>####### Too deep<br>##No space<br>\\## Literal<br>  - Indented<br>- <br>1) Other<br>1234567890. Too many digits<br><br>Text</p>"
+    },
+    {
+      "id": "lone-carriage-return",
+      "source": "## One\r- Two\n### Three",
+      "html": "<p>## One\r- Two</p><h3>Three</h3>"
+    },
+    {
+      "id": "strong-and-emphasis-in-blocks",
+      "source": "# ***Trail***\n- **A map**",
+      "html": "<h1><strong><em>Trail</em></strong></h1><ul><li><strong>A map</strong></li></ul>"
+    }
+  ]
+}
