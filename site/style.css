@@ -1394,7 +1394,7 @@ a {
   }
 
   .profile-browse-toggle[aria-expanded="false"] + .profile-browse-sections,
-  .profile-browse-single .profile-links .eyebrow {
+  .profile-browse-sections > :first-child .eyebrow {
     display: none;
   }
 

@@ -900,6 +900,7 @@ function profileDetailsTemplate(profile, config) {
 }
 
 // Pages and categories. Smaller screens fold them behind one button, closed at first.
+// The open button takes the place of the first section's heading.
 function renderBrowsing() {
   const sections = [
     { id: "pages-heading", label: labelText("pagesHeading"), content: pageLinksTemplate() },
@@ -917,17 +918,17 @@ function renderBrowsing() {
   `).join("");
   const toggleLabel = sections.map((section) => section.label).join(" · ");
   profileElement.insertAdjacentHTML("beforeend", `
-    <div class="profile-browse${sections.length === 1 ? " profile-browse-single" : ""}">
-      <button class="profile-browse-toggle eyebrow" type="button" aria-expanded="false" aria-controls="profile-browse-sections">
-        ${escapeHtml(toggleLabel)}
-      </button>
+    <div class="profile-browse">
+      <button class="profile-browse-toggle eyebrow" type="button" aria-label="${escapeHtml(toggleLabel)}" aria-expanded="false" aria-controls="profile-browse-sections">${escapeHtml(toggleLabel)}</button>
       <div id="profile-browse-sections" class="profile-browse-sections">${sectionMarkup}</div>
     </div>
   `);
 
   const toggle = profileElement.querySelector(".profile-browse-toggle");
   toggle.addEventListener("click", () => {
-    toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+    const opens = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(opens));
+    toggle.textContent = opens ? sections[0].label : toggleLabel;
   });
 }
 
