@@ -431,7 +431,7 @@
       "path": "features.filterByEmoji",
       "group": "features",
       "label": "Filter by emoji",
-      "description": "Allow clicking a post emoji to filter the feed.",
+      "description": "Allow clicking a post emoji to filter the feed, and list the emoji as categories in the profile area.",
       "type": "boolean",
       "format": "boolean",
       "level": "primary",
@@ -1859,6 +1859,24 @@
       "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
       "help": "labels.md",
       "starterValue": "Pages"
+    },
+    {
+      "path": "labels.categoriesHeading",
+      "group": "labelsNavigation",
+      "label": "Categories heading",
+      "description": "Heading above the emoji categories in the profile area.",
+      "type": "string",
+      "format": "label-template",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": "Categories"
+      },
+      "reset": "remove",
+      "placeholders": [],
+      "emptyBehavior": "Empty or non-string values use the English default; they do not hide the element.",
+      "help": "labels.md",
+      "starterValue": "Categories"
     },
     {
       "path": "labels.thread",

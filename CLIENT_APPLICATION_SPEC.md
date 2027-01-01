@@ -362,7 +362,7 @@ All values in `features` below MUST be JSON booleans. Turning a feature off MUST
 | `openmoji` | Use vendored OpenMoji artwork instead of native Unicode emoji. Attribution remains visible when enabled. |
 | `postEmoji` | Show or hide post icons. |
 | `postHandle` | Show or hide attribution on posts; does not remove the sidebar heading or feed author. |
-| `filterByEmoji` | Enable clicking post icons to filter the feed. |
+| `filterByEmoji` | Enable clicking post icons to filter the feed. From 1.0.0, also show every emoji used on the site as categories in the profile area. The categories need `postEmoji` too. |
 | `postHoverRotation` | Enable post-card hover rotation. |
 | `postHoverShadow` | Enable the stronger post-card hover shadow. |
 

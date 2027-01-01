@@ -146,6 +146,10 @@ a {
 .profile-card {
   position: sticky;
   top: 2rem;
+  /* A profile taller than the window scrolls on its own, keeping everything in reach. */
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
   display: grid;
   gap: 1rem;
   padding: var(--profile-padding);
@@ -207,7 +211,8 @@ a {
   padding-top: 0.2rem;
 }
 
-.profile-links .eyebrow {
+.profile-links .eyebrow,
+.profile-categories .eyebrow {
   font-size: var(--font-size-feed-label);
   font-weight: 900;
 }
@@ -239,6 +244,52 @@ a {
 .profile-links a[aria-current="page"] {
   background: var(--control-hover-background);
   outline: none;
+}
+
+/* Spans the whole card, so it runs under the photo on smaller screens. */
+.profile-categories {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.profile-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr));
+  gap: 0.35rem;
+}
+
+.profile-category-grid a {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  border-radius: calc(var(--emoji-radius) * 0.6);
+  color: var(--page-text);
+  background: var(--control-background);
+  font-family: "OpenMoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.45rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.profile-category-grid a:hover,
+.profile-category-grid a:focus-visible,
+.profile-category-grid a[aria-current] {
+  background: var(--control-hover-background);
+}
+
+.profile-category-grid a:focus-visible,
+.profile-category-grid a[aria-current] {
+  outline: 2px solid var(--page-text);
+  outline-offset: -1px;
+}
+
+.profile-category-grid img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
 }
 
 .feed-panel {
@@ -1283,6 +1334,8 @@ a {
 
   .profile-card {
     position: static;
+    max-height: none;
+    overflow: visible;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }

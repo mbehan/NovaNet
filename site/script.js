@@ -292,6 +292,7 @@ const defaultConfig = {
     nextPost: "Next →",
     pinned: "Pinned",
     pagesHeading: "Pages",
+    categoriesHeading: "Categories",
     thread: "Thread",
     threadReplies: "Thread replies",
     wrapCode: "Wrap code",
@@ -356,6 +357,7 @@ let sessionColors = {};
 let postColorPalette = [];
 let codeResizeObserver;
 let pages = [];
+let categoryIcons = [];
 const configPath = document.currentScript?.dataset.configPath || "config.json";
 // Shared icons sit beside script.js, even when the page lives in demo/ or a subfolder.
 const sharedAssetPath = document.currentScript?.src
@@ -383,6 +385,7 @@ window.addEventListener("resize", updateProfileHeadingSize);
 loadSiteData()
   .then(() => {
     renderPageLinks();
+    renderCategories();
     postColorPalette = normalizedPostColorPalette(siteConfig);
     sessionColors = getSessionPostColors();
     render();
@@ -403,20 +406,64 @@ async function loadSiteData() {
   siteConfig.theme = resolvePalette(siteConfig.theme);
   applyConfig(siteConfig);
   if (pageId) {
+    const icons = loadCategoryIcons();
     pages = await pagesData;
+    categoryIcons = await icons;
     return;
   }
   const prepared = await preparedData;
   pages = await listedPages;
   if (prepared) {
     installPreparedPostData(prepared);
+    categoryIcons = await loadCategoryIcons(prepared);
     return;
   }
 
+  await loadCanonicalPosts();
+  categoryIcons = showsCategories() ? threadIconsByUse() : [];
+}
+
+async function loadCanonicalPosts() {
   orderedPosts = orderPosts(await loadJson("posts.json", { required: true }));
   postsById = new Map(orderedPosts.map((post) => [post.id, post]));
   postPositions = new Map(orderedPosts.map((post, index) => [post.id, index]));
   buildThreads();
+}
+
+// Hiding post emoji also hides the categories, which are made of them.
+function showsCategories() {
+  return siteConfig.features.filterByEmoji !== false && siteConfig.features.postEmoji !== false;
+}
+
+// The list is an extra way to browse. Leave it out if its data cannot be loaded.
+async function loadCategoryIcons(prepared) {
+  if (!showsCategories()) {
+    return [];
+  }
+  try {
+    const data = prepared ?? await loadPreparedPostData().catch(() => null);
+    if (!data) {
+      await loadCanonicalPosts();
+      return threadIconsByUse();
+    }
+    // First pages prepared before 1.0 have no icons, but their index does.
+    return data.icons ?? iconsByUse((await loadJson("posts-index.json")).groups.map((group) => group.icons));
+  } catch {
+    return [];
+  }
+}
+
+function threadIconsByUse() {
+  return iconsByUse(feedPosts.map((post) => [...new Set(threadPostsForPost(post).map(postIconKey).filter(Boolean))]));
+}
+
+// Most used first, counting a thread once. Ties keep feed order.
+function iconsByUse(groups) {
+  const counts = new Map();
+  for (const icon of groups.flat().filter((value) => value && typeof value === "string")) {
+    counts.set(icon, (counts.get(icon) || 0) + 1);
+  }
+  return [...counts.keys()].sort((left, right) => counts.get(right) - counts.get(left));
 }
 
 async function loadJson(path, options = {}) {
@@ -467,6 +514,8 @@ async function loadPreparedPostData() {
       positions,
       groups: first.groups.map((group) => ({ ids: group.map((post) => post.id) })),
       bodies: posts,
+      icons: Array.isArray(first.icons) && first.icons.every((icon) => typeof icon === "string" && icon)
+        ? first.icons : undefined,
       feed: { roots: first.groups.map((group) => group[0].id), total: first.total }
     };
   }
@@ -529,6 +578,7 @@ async function loadPreparedPostData() {
     positions,
     groups: index.groups,
     bodies,
+    icons: iconsByUse(index.groups.map((group) => group.icons)),
     feed: postId ? undefined : { roots: visible.map((group) => group.ids[0]), total: visible.length }
   };
 }
@@ -860,6 +910,33 @@ function renderPageLinks() {
     <nav class="profile-links" aria-labelledby="pages-heading">
       <p id="pages-heading" class="eyebrow">${escapeHtml(labelText("pagesHeading"))}</p>
       <div class="profile-link-row">${links}</div>
+    </nav>
+  `);
+}
+
+// Each category filters the feed like the emoji on a post. One category would filter nothing.
+function renderCategories() {
+  if (!profileElement || categoryIcons.length < 2) {
+    return;
+  }
+
+  const links = categoryIcons.map((icon) => {
+    const filename = useOpenMoji() ? openMojiFilename(icon) : "";
+    const artwork = filename
+      ? `<img src="${escapeHtml(sharedAssetPath)}openmoji/${filename}.svg" alt="">`
+      : `<span aria-hidden="true">${escapeHtml(icon)}</span>`;
+    const isCurrent = !postId && !pageId && icon === iconFilter;
+    const url = isCurrent ? feedPageUrl(filterReturnPage, { includeFilter: false }) : filterUrl(icon);
+    const label = labelText(isCurrent ? "clearFilter" : "filterPosts", {
+      icon: emojiLabelForIcon(icon) || labelText("thisIcon")
+    });
+    return `<a href="${escapeHtml(url)}" aria-label="${escapeHtml(label)}"${isCurrent ? ' aria-current="true"' : ""}>${artwork}</a>`;
+  }).join("");
+
+  profileElement.insertAdjacentHTML("beforeend", `
+    <nav class="profile-categories" aria-labelledby="categories-heading">
+      <p id="categories-heading" class="eyebrow">${escapeHtml(labelText("categoriesHeading"))}</p>
+      <div class="profile-category-grid">${links}</div>
     </nav>
   `);
 }
@@ -2498,20 +2575,21 @@ function openPost(postId, colorOverride) {
 }
 
 function filterFeedByIcon(icon) {
-  if (!icon) {
-    return;
+  if (icon) {
+    window.location.href = filterUrl(icon);
   }
+}
 
+function filterUrl(icon) {
   const params = new URLSearchParams({ icon });
-  const page = Number.parseInt(searchParams.get("page") || "1", 10);
+  // While a filter is active, page counts its results, not the full feed.
+  const page = iconFilter ? filterReturnPage : Number.parseInt(searchParams.get("page") || "1", 10);
 
   if (Number.isFinite(page) && page > 1) {
     params.set("fromPage", String(page));
-  } else if (filterReturnPage > 1) {
-    params.set("fromPage", String(filterReturnPage));
   }
 
-  window.location.href = `${pagePath}?${params.toString()}`;
+  return `${pagePath}?${params.toString()}`;
 }
 
 function feedPageUrl(page, options = {}) {

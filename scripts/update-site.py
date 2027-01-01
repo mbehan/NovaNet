@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import re
+from collections import Counter
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from html import escape
@@ -121,9 +122,12 @@ def prepare_post_data(posts: list[dict]) -> None:
             "detail": chunk_indices[detail_chunks[offset]],
         } for offset, group in enumerate(groups)],
     }
+    # Most used first, counting a thread once. Ties keep feed order.
+    icon_counts = Counter(icon for group in index["groups"] for icon in group["icons"])
     first_page = {
         "formatVersion": POST_DATA_FORMAT,
         "total": len(groups),
+        "icons": [icon for icon, _ in icon_counts.most_common()],
         "groups": [
             [dict(post, position=positions[post["id"]]) for post in group]
             for group in previews[:POSTS_PER_PAGE]

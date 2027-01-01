@@ -18,6 +18,8 @@ All generated files are UTF-8 JSON objects with `formatVersion: 1`. The format v
 
 `posts-first-page.json` contains `total`, the number of groups in the complete feed, and `groups`, an array containing the first 20 groups or all groups if there are fewer. Each group is an array of preview records in display order. Each record has its global `position` in addition to the preview fields below. An empty archive uses `total: 0` and `groups: []`.
 
+From 1.0.0 the first page also contains `icons`, every emoji used in the archive, for the categories in the profile area. Count the groups that contain each emoji, using the `icons` of the archive index below. Put the most used first and keep first-encountered order for ties. An empty archive uses `icons: []`. The field is an addition to format version 1. When it is missing, the browser works out the same list from `posts-index.json`.
+
 ### Archive Index And Chunks
 
 `posts-index.json` contains `order`, an array of every post ID in navigation order, `chunks`, the array of chunk keys, and `groups`, every group in feed order. Each group object contains:
