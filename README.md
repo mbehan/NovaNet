@@ -53,7 +53,7 @@ Use the documentation at the release tag matching a website's `VERSION` when imp
 
 ## Releases
 
-This branch prepares **1.0.0**. The latest published release is **0.9.0**, tagged as `v0.9.0`. [site/VERSION](site/VERSION), the client specification, and configuration reference identify the version in this checkout. The template receives matching release tags.
+The current release is **1.0.0**, tagged as `v1.0.0`. [site/VERSION](site/VERSION), the client specification, and configuration reference identify the version in this checkout. The template receives matching release tags.
 
 Before `1.0.0`, patches cover compatible fixes and documentation changes; minor releases add features and may change contracts. After `1.0.0`, breaking contracts require a major release. [CHANGELOG.md](CHANGELOG.md) records migration requirements, and published tags remain fixed.
 
