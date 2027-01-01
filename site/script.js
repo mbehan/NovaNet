@@ -1599,28 +1599,11 @@ function chosenPreviewBlocks(post) {
     : [];
 }
 
-// Show every chosen block in post order. Neighbouring images without captions share the feed's grid.
+// Show every chosen block in post order, without the image grid of automatic previews.
 // Keep this and postPreview in step with preview_post in update-site.py.
 function customPostPreview(chosenBlocks, fullBlocks) {
-  const blocks = [];
-  let images = [];
-  const addImages = () => {
-    blocks.push(...(images.length > 1
-      ? [{ type: "gallery", images: images.slice(0, 4), count: images.length }]
-      : images));
-    images = [];
-  };
-  for (const block of chosenBlocks) {
-    if (block.type === "image" && !block.caption) {
-      images.push(block);
-      continue;
-    }
-    addImages();
-    blocks.push(block);
-  }
-  addImages();
   return {
-    blocks,
+    blocks: chosenBlocks,
     custom: true,
     photo: fullBlocks.length === 1 && ["image", "video"].includes(fullBlocks[0].type),
     clipped: chosenBlocks.length < fullBlocks.length

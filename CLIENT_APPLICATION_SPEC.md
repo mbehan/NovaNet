@@ -281,7 +281,7 @@ From 1.0.0, a post can choose which of its blocks the website feed shows. Mark e
 - When no supported block has `preview: true`, the post uses the automatic preview above.
 - Otherwise the feed shows exactly the marked blocks, in post order. `previewImages` and `previewCode` have no effect.
 - Paragraph blocks appear in full, without an excerpt. The first paragraph of the first chosen text block uses the opening text size and later text uses the body size, as in the detail view.
-- Two or more neighbouring chosen images without captions share the feed's grid, which has up to four tiles and an extra-image count. “Neighbouring” refers to the chosen blocks. Every other chosen image or video appears in its own place, with any caption beneath it. A photo post keeps its caption overlay.
+- Every chosen image and video appears in its own place, with any caption beneath it. Chosen images never form a grid, which belongs to automatic previews only. A photo post keeps its caption overlay.
 - Videos show their poster or placeholder, as in every feed card.
 - The card shows the `moreInside` label when at least one supported block is not marked. It omits the label when every block is marked.
 

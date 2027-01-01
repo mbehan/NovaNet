@@ -84,7 +84,7 @@ To choose exactly what a post shows in the feed, add `"preview": true` to each b
 ]
 ```
 
-Chosen blocks appear in full, and “More inside” shows when you leave any out. Mark every block to show the whole post. With no marks, NovaNet chooses the preview for you. Marked posts ignore `previewImages` and `previewCode`.
+Chosen blocks appear in full, with each photo on its own rather than in a grid, and “More inside” shows when you leave any out. Mark every block to show the whole post. With no marks, NovaNet chooses the preview for you. Marked posts ignore `previewImages` and `previewCode`.
 
 Image and video blocks accept an optional plain-text `caption`. Leave it out to keep the existing appearance. Captions appear over single-media feed posts and beneath media in post details and blocks you choose for the feed; image grids and other feed previews omit them. Keep `alt` as a separate accessibility description.
 
