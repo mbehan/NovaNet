@@ -270,7 +270,8 @@ const defaultConfig = {
     filterByEmoji: true,
     postHoverRotation: true,
     postHoverShadow: true,
-    hideProfile: false
+    hideProfile: false,
+    hideNavigation: false
   },
   theme: {
     // Sets every colour. Optional theme.colors, postBackgrounds and colorScheme values replace parts of it.
@@ -436,9 +437,9 @@ async function loadCanonicalPosts() {
   buildThreads();
 }
 
-// Hiding post emoji also hides the categories, which are made of them. Hiding the profile hides both lists.
+// Hiding post emoji also hides the categories, which are made of them. The navigation switch hides both lists.
 function showsCategories() {
-  return siteConfig.features.hideProfile !== true && siteConfig.features.filterByEmoji !== false && siteConfig.features.postEmoji !== false;
+  return siteConfig.features.hideNavigation !== true && siteConfig.features.filterByEmoji !== false && siteConfig.features.postEmoji !== false;
 }
 
 // The list is an extra way to browse. Leave it out if its data cannot be loaded.
@@ -831,7 +832,7 @@ function applyFeatureStyles(features) {
   const root = document.documentElement;
   root.style.setProperty("--post-hover-rotation", features.postHoverRotation === false ? "0deg" : "-0.8deg");
   root.style.setProperty("--post-hover-shadow", features.postHoverShadow === false ? "var(--post-shadow)" : "var(--post-hover-shadow-config)");
-  root.classList.toggle("profile-hidden", features.hideProfile === true);
+  root.classList.toggle("profile-hidden", features.hideProfile === true && features.hideNavigation === true);
 }
 
 function renderProfile(config) {
@@ -908,7 +909,10 @@ function renderBrowsing() {
     { id: "pages-heading", label: labelText("pagesHeading"), content: pageLinksTemplate() },
     { id: "categories-heading", label: labelText("categoriesHeading"), content: categoriesTemplate() }
   ].filter((section) => section.content);
-  if (!profileElement || siteConfig.features.hideProfile === true || !sections.length) {
+  const { hideProfile, hideNavigation } = siteConfig.features;
+  if (!profileElement || hideNavigation === true || !sections.length) {
+    // With no profile either, give the whole page to the posts.
+    document.documentElement.classList.toggle("profile-hidden", hideProfile === true);
     return;
   }
 
@@ -925,6 +929,11 @@ function renderBrowsing() {
       <div id="profile-browse-sections" class="profile-browse-sections">${sectionMarkup}</div>
     </div>
   `);
+
+  if (hideProfile === true) {
+    profileElement.classList.add("profile-card-navigation");
+    profileElement.setAttribute("aria-label", toggleLabel);
+  }
 
   const toggle = profileElement.querySelector(".profile-browse-toggle");
   toggle.addEventListener("click", () => {

@@ -476,7 +476,22 @@
       "path": "features.hideProfile",
       "group": "features",
       "label": "Hide profile",
-      "description": "Hide the profile area, including its links and lists of pages and categories. Profile details stay saved and still name the author of posts and feeds.",
+      "description": "Hide the profile photo, name, bio, location and links. They stay saved and still name the author of posts and feeds. The lists of pages and categories have their own switch.",
+      "type": "boolean",
+      "format": "boolean",
+      "level": "primary",
+      "default": {
+        "kind": "literal",
+        "value": false
+      },
+      "reset": "remove",
+      "starterValue": false
+    },
+    {
+      "path": "features.hideNavigation",
+      "group": "features",
+      "label": "Hide pages and categories",
+      "description": "Hide the lists of pages and categories in the profile area. Pages still open from their links, and post emoji still filter the feed when filtering is on.",
       "type": "boolean",
       "format": "boolean",
       "level": "primary",

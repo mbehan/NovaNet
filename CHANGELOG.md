@@ -19,7 +19,7 @@ NovaNet and its client application specification share a release version. Each `
 - Add `icons` to the prepared first page, so the homepage can show the categories without loading the archive index.
 - On smaller screens, fold the lists of pages and categories behind one button, closed at first, so posts start higher up.
 - On larger screens, let a profile taller than the window scroll with the page until its end is in view.
-- Add `features.hideProfile`, off by default, which hides the whole profile area and centres the posts. Pages and categories are hidden with it; pages still open from their links.
+- Add `features.hideProfile`, which hides the profile photo, name, bio, location and links, and `features.hideNavigation`, which hides the lists of pages and categories. Both are off by default and work separately. When nothing is left in the profile area, the posts use a single centred column.
 - Return to the right page of the feed after changing from one emoji filter to another.
 - Require clients that edit configuration to offer a choice of palettes, one text-size control, one corner control and one set of shadow controls. Individual controls are now optional. The configuration reference moves to format 2 to describe these defaults.
 

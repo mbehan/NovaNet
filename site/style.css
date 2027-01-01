@@ -161,7 +161,7 @@ a {
   visibility: hidden;
 }
 
-/* features.hideProfile leaves one centred column of posts. */
+/* One centred column of posts, when neither the profile nor its navigation is shown. */
 .profile-hidden .profile-card {
   display: none;
 }
@@ -1368,6 +1368,14 @@ a {
   .profile-browse {
     margin-bottom: calc(-1 * var(--profile-padding));
     border-top: 1px solid var(--page-border);
+  }
+
+  .profile-card-navigation {
+    padding-top: 0;
+  }
+
+  .profile-card-navigation .profile-browse {
+    border-top: 0;
   }
 
   .profile-browse-toggle {

@@ -31,7 +31,7 @@ Pages hold content that does not belong in the feed, such as an introduction, a 
 | `id` | Required string | The page's address. Start with a letter and use lowercase letters, numbers and hyphens. Each page needs its own. |
 | `title` | Required string | Plain text shown at the top of the page, in the list of pages and in the browser's title. |
 | `content` | Required array | One or more [content blocks](../CLIENT_APPLICATION_SPEC.md#4-content-blocks), exactly as in a post. |
-| `listed` | Optional boolean | `true` adds the page to the list in the profile area, unless `features.hideProfile` hides that area. Omitted or `false` leaves it out; the page still opens from its address. |
+| `listed` | Optional boolean | `true` adds the page to the list in the profile area, unless `features.hideNavigation` hides the list. Omitted or `false` leaves it out; the page still opens from its address. |
 | `emoji` | Optional string | A Unicode emoji shown beside the title and in the list. |
 | `date` | Optional string | A `YYYY-MM-DD` date shown at the end as “Updated 16 Dec 2026”. |
 
