@@ -89,7 +89,7 @@ The site accepts `previewCode: false` as an alias for `none` and recognises prev
 | `emoji` | Optional string | A Unicode emoji; omit it for no icon. |
 | `date` | Optional string | A real calendar date in `YYYY-MM-DD` format, shown as the date the page was updated; omit it for no date. |
 
-Posts and pages have separate IDs. `parentId`, `pinned`, `previewImages` and `previewCode` have no meaning on a page. The array supplies the order of the list. Clients MUST preserve page order, unknown fields and unsupported blocks as they do for posts.
+Posts and pages have separate IDs. `parentId`, `pinned`, `previewImages`, `previewCode` and a block's `preview` have no meaning on a page. The array supplies the order of the list. Clients MUST preserve page order, unknown fields and unsupported blocks as they do for posts.
 
 A missing `pages.json` means the website has no pages. Clients MUST create the file when the first page is saved and MUST NOT report its absence as an error. Some hosts answer a missing file with an HTML page, so clients reading a published website SHOULD treat non-JSON content the same way. An unreadable file in the site's own files MUST stop page editing with an explanation rather than being replaced.
 
@@ -111,6 +111,8 @@ Every block MUST have the exact `type` below. Required text and source fields MU
 | `image` | `src`: string | `alt`: string, `caption`: string | Add or replace the image and edit its alternative text and caption. |
 | `video` | `src`: string | `poster`: string, `alt`: string, `typeHint`: string, `caption`: string | Add or replace video, prepare its poster, and edit its caption and format metadata. |
 | `link` | `url`: string | `title`: string, `description`: string, `site`: string, `image`: string | Edit destination and preview metadata, with optional metadata fetching. |
+
+From 1.0.0, any block in a post MAY also have a `preview` boolean. `true` chooses the block for the website feed, as described in [section 5.1](#51-choosing-feed-blocks).
 
 Clients MUST allow adding, removing, and reordering blocks within a post without losing the remaining blocks or their metadata. Removing a block only changes that post's content; asset deletion follows section 7. A media-only, code-only, quote-only, or link-only post is valid. Clients MUST NOT invent a post title, a separate gallery post schema, or parallel text/media arrays.
 
@@ -223,7 +225,7 @@ Image and video blocks MAY contain an optional `caption` string. Captions are vi
 
 Clients that create or edit images or videos MUST support adding, editing, and removing captions for those blocks, including each image in a gallery. They MUST preserve existing captions during unrelated changes and give the owner a chance to revise a caption when replacing its media. Removing a caption SHOULD remove the field. Captions MUST NOT be copied into `alt` automatically or used as a replacement for alternative-text editing.
 
-In the website feed, a post whose complete supported content is exactly one image or video (a **photo post**) displays a non-empty caption over its image, video poster, or placeholder. This is determined per thread member from its full content, before preview clipping or hiding. Multiple-media and mixed-content feed previews display no captions, even when only one media item remains visible. Detail views display each caption beneath its image or video player using semantic `figure`/`figcaption` markup. Image links and video controls remain usable. Caption text wraps and retains line breaks.
+In the website feed, a post whose complete supported content is exactly one image or video (a **photo post**) displays a non-empty caption over its image, video poster, or placeholder. This is determined per thread member from its full content, before preview clipping or hiding. Automatic multiple-media and mixed-content feed previews display no captions, even when only one media item remains visible. Chosen feed blocks show captions as described in section 5.1. Detail views display each caption beneath its image or video player using semantic `figure`/`figcaption` markup. Image links and video controls remain usable. Caption text wraps and retains line breaks.
 
 Caption sizes follow 90% of `theme.fontSizes.supportingText`, with the optional advanced `theme.fontSizes.overrides.mediaCaption` override. Detail captions use the muted post-text colour; feed overlays reuse the media-overlay background derived from `theme.colors.inverseBackground` and text from `theme.colors.inverseText`. No caption config is required.
 
@@ -266,11 +268,26 @@ Clients MUST expose pinning and preview options per post. A thread-level unpin c
 | Omitted `previewCode` or `"single"` | Include a snippet in abbreviated previews when there is exactly one code block. |
 | `previewCode: "none"` | Hide code blocks in website feed previews. |
 
-These policies are per member, do not hide link-preview images or video posters, and do not shorten detail or feed output. NovaNet also derives text and mixed-content previews from block composition.
+These policies apply when the post has no chosen feed blocks. They are per member, do not hide link-preview images or video posters, and do not shorten detail or feed output. NovaNet also derives text and mixed-content previews from block composition.
 
-The website feed shows the first prose paragraph inside each selected `paragraph` block, along with any leading headings. Blank lines and recognised headings or list markers end the prose paragraph. Single line breaks within prose are preserved. When a list comes before prose, its first item serves as the excerpt. The card shows the configured `moreInside` label when it omits content within a paragraph block.
+An automatic preview shows the first prose paragraph inside each selected `paragraph` block, along with any leading headings. Blank lines and recognised headings or list markers end the prose paragraph. Single line breaks within prose are preserved. When a list comes before prose, its first item serves as the excerpt. The card shows the configured `moreInside` label when it omits content within a paragraph block.
 
 Clients MUST NOT discard full content to produce a preview. A preview feature SHOULD use the actual shared renderer; a separate approximation MUST make clear that the deployed site can differ. There is no supported field for a custom excerpt, text-length limit, or saved card colour.
+
+### 5.1 Choosing Feed Blocks
+
+From 1.0.0, a post can choose which of its blocks the website feed shows. Mark each chosen block with `"preview": true`:
+
+- When no supported block has `preview: true`, the post uses the automatic preview above.
+- Otherwise the feed shows exactly the marked blocks, in post order. `previewImages` and `previewCode` have no effect.
+- Paragraph blocks appear in full, without an excerpt. The first paragraph of the first chosen text block uses the opening text size and later text uses the body size, as in the detail view.
+- Two or more neighbouring chosen images without captions share the feed's grid, which has up to four tiles and an extra-image count. “Neighbouring” refers to the chosen blocks. Every other chosen image or video appears in its own place, with any caption beneath it. A photo post keeps its caption overlay.
+- Videos show their poster or placeholder, as in every feed card.
+- The card shows the `moreInside` label when at least one supported block is not marked. It omits the label when every block is marked.
+
+Only the JSON boolean `true` marks a block. Clients SHOULD omit the field on other blocks rather than write `false`, and MUST keep the mark with its block when blocks are edited or reordered. The choice belongs to each thread member separately. It does not change detail views, RSS or JSON Feed.
+
+Clients that edit posts on a 1.0.0 website MUST allow including and excluding each block, and returning to the automatic preview. They SHOULD start from the blocks the automatic preview already shows. Marking no blocks returns to the automatic preview, and clients MUST make that clear. Websites before 1.0.0 ignore the field; clients MUST NOT offer it there.
 
 ## 6. Creating, Editing, And Deleting Posts
 
@@ -674,7 +691,7 @@ These are requirements to test when implementing a client. They are not an exist
 | Identity and order | IDs remain stable, dates are valid, source order survives edits, explicit reordering is honoured, and retrying a saved create does not duplicate it. Empty arrays remain valid after deleting the last post. |
 | Threads | Root, follow-up, nested follow-up, detach, and reparent operations work. Cycles and missing new parents are rejected. Filters, depth order, grouped pagination, and pinned members match website behaviour. |
 | Deletion | Leaf deletion, deleting a member with children, root deletion, and whole-thread deletion follow the declared policy. Confirmation describes splits, related links regenerate, and a stale operation cannot silently delete new work. |
-| Previews | Automatic/none/first/all images and single/none code are handled per member, without truncating stored data or full detail/feed output. |
+| Previews | Automatic/none/first/all images and single/none code are handled per member, without truncating stored data or full detail/feed output. Chosen blocks can be included, excluded and returned to automatic, stay with their block when reordered, and match section 5.1 in prepared data. |
 | Config | Every listed section can be edited without dropping unknown keys. Arrays replace in order; name-only identity saves an empty handle; resetting overrides and clearing values have the expected distinct effects. |
 | Label templates | Visible/accessibility text, separate page/post navigation, optional locale plural variants, one-pass substitution, escaping and fixed OpenMoji attribution match the renderer. Wrap controls synchronise tooltip and accessible name. Feed fallback text and managed alternate titles use the saved labels. Unknown keys/unsupported saved placeholders survive unrelated edits. |
 | Config effects | Site identity, profile links, assets, all feature flags, CSS strings, labels, mobile layouts, and OpenMoji attribution match the site's renderer. Fonts/favicons/head metadata update before the operation is complete. |

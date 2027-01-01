@@ -1479,10 +1479,13 @@ const postMarkdownMarker = /^(#{1,6}|[-+*]|[0-9]{1,9}\.)[ \t]+([^ \t\r][^\r]*)$/
 const postMarkdownBlank = /^[ \t]*$/;
 
 function postBodyTemplate(post, isPreview) {
-  const detailBlocks = isPreview ? [] : detailContentBlocks(post);
   const preview = isPreview ? preparedPreviews.get(post.id) ?? postPreview(post) : null;
-  const contentBlocks = preview?.blocks ?? detailBlocks;
-  const bodyClass = detailBlocks.filter(isTextBlock).length > 1 ? "post-body post-body-long" : "post-body";
+  // Blocks the author chose appear in full, with the same opening and body text sizes as the detail view.
+  const isExcerpt = isPreview && preview.custom !== true;
+  const contentBlocks = isExcerpt ? preview.blocks
+    : isPreview ? splitOpeningBlock(preview.blocks) : detailContentBlocks(post);
+  const isLong = !isExcerpt && contentBlocks.filter(isTextBlock).length > 1;
+  const bodyClass = isLong ? "post-body post-body-long" : "post-body";
   let clipped = preview?.clipped ?? false;
   let paragraphIndex = -1;
   const contentMarkup = contentBlocks.map((block) => {
@@ -1492,21 +1495,25 @@ function postBodyTemplate(post, isPreview) {
     if (isPreview && block.type === "gallery") {
       return imagePreviewGalleryTemplate(block.images, block.count);
     }
-    if (isPreview && block.type === "paragraph" && block.text) {
+    if (isExcerpt && block.type === "paragraph" && block.text) {
       const [text, continuation] = splitOpeningParagraph(block.text, { isPreview: true });
       if (continuation) {
         clipped = true;
         block = { ...block, text };
       }
     }
-    return contentBlockTemplate(block, paragraphIndex, isPreview, preview?.photo);
+    return contentBlockTemplate(block, paragraphIndex, isPreview, preview?.photo, !isExcerpt);
   }).join("");
   const more = clipped ? `<span class="read-more">${escapeHtml(labelText("moreInside"))}</span>` : "";
   return `<div class="${bodyClass}">${contentMarkup}${more}</div>`;
 }
 
 function detailContentBlocks(post) {
-  const blocks = normalizeContentBlocks(post.content);
+  return splitOpeningBlock(normalizeContentBlocks(post.content));
+}
+
+function splitOpeningBlock(source) {
+  const blocks = [...source];
   const openingIndex = blocks.findIndex(isTextBlock);
   const opening = blocks[openingIndex];
   if (opening?.type === "paragraph") {
@@ -1547,6 +1554,11 @@ function splitOpeningParagraph(source, { isPreview = false } = {}) {
 }
 
 function postPreview(post) {
+  const chosenBlocks = chosenPreviewBlocks(post);
+  if (chosenBlocks.length) {
+    return customPostPreview(chosenBlocks, normalizeContentBlocks(post.content));
+  }
+
   const contentBlocks = normalizedContentBlocks(post, feedPreviewMode(post), { isPreview: true });
   const previewImages = previewImagesForPost(post);
   const previewImageSources = new Set(previewImages.map((image) => image.src));
@@ -1580,17 +1592,52 @@ function postPreview(post) {
   };
 }
 
-function contentBlockTemplate(block, paragraphIndex, isPreview, isPhotoPost = false) {
+// A post can choose its own feed blocks by marking them with "preview": true.
+function chosenPreviewBlocks(post) {
+  return Array.isArray(post.content)
+    ? normalizeContentBlocks(post.content.filter((block) => block && block.preview === true))
+    : [];
+}
+
+// Show every chosen block in post order. Neighbouring images without captions share the feed's grid.
+// Keep this and postPreview in step with preview_post in update-site.py.
+function customPostPreview(chosenBlocks, fullBlocks) {
+  const blocks = [];
+  let images = [];
+  const addImages = () => {
+    blocks.push(...(images.length > 1
+      ? [{ type: "gallery", images: images.slice(0, 4), count: images.length }]
+      : images));
+    images = [];
+  };
+  for (const block of chosenBlocks) {
+    if (block.type === "image" && !block.caption) {
+      images.push(block);
+      continue;
+    }
+    addImages();
+    blocks.push(block);
+  }
+  addImages();
+  return {
+    blocks,
+    custom: true,
+    photo: fullBlocks.length === 1 && ["image", "video"].includes(fullBlocks[0].type),
+    clipped: chosenBlocks.length < fullBlocks.length
+  };
+}
+
+function contentBlockTemplate(block, paragraphIndex, isPreview, isPhotoPost = false, showsCaptions = true) {
   if (block.type === "code") {
     return codeSnippetTemplate(block);
   }
 
   if (block.type === "image") {
-    return mediaCaptionTemplate(block, imageBlockTemplate(block, isPreview), isPreview, isPhotoPost);
+    return mediaCaptionTemplate(block, imageBlockTemplate(block, isPreview), isPreview && isPhotoPost, showsCaptions);
   }
 
   if (block.type === "video") {
-    return mediaCaptionTemplate(block, videoBlockTemplate(block, isPreview), isPreview, isPhotoPost);
+    return mediaCaptionTemplate(block, videoBlockTemplate(block, isPreview), isPreview && isPhotoPost, showsCaptions);
   }
 
   if (block.type === "link") {
@@ -1911,12 +1958,12 @@ function codeContentHtml(snippet) {
 }
 
 // Captions describe the media visibly; alt text remains independent.
-function mediaCaptionTemplate(block, mediaMarkup, isPreview, isPhotoPost) {
-  if (!block.caption || (isPreview && !isPhotoPost)) {
+function mediaCaptionTemplate(block, mediaMarkup, isOverlay, showsCaptions) {
+  if (!block.caption || (!isOverlay && !showsCaptions)) {
     return mediaMarkup;
   }
 
-  const classes = ["post-media", `post-media-${block.type}`, isPreview ? "post-media-overlay" : ""].filter(Boolean).join(" ");
+  const classes = ["post-media", `post-media-${block.type}`, isOverlay ? "post-media-overlay" : ""].filter(Boolean).join(" ");
   return `<figure class="${classes}">${mediaMarkup}<figcaption class="post-media-caption">${escapeHtml(block.caption)}</figcaption></figure>`;
 }
 

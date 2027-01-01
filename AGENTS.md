@@ -42,7 +42,7 @@ Each post has:
 - A `content` array.
 - An optional Unicode `emoji`.
 - An optional `parentId` string matching another post's `id` to continue or reply to it.
-- Optional display fields such as `pinned`, `previewImages`, and `previewCode`.
+- Optional display fields such as `pinned`, `previewImages`, and `previewCode`. Any block can have `preview: true` to choose the post's feed blocks.
 
 Supported content blocks are:
 

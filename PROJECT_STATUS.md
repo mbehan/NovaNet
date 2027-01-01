@@ -139,7 +139,7 @@ Earlier versions supported several overlapping post shapes. They were consolidat
 
 Link titles, descriptions, site names, and images live directly in link blocks. Video posters live directly in video blocks. This avoids browser-side metadata fetching and removes generated preview manifests from NovaNet.
 
-Posts may use `previewImages` (`none`, `first`, or `all`) and `previewCode` (`none`) to override feed-preview behavior for longer mixed-content posts.
+Posts may use `previewImages` (`none`, `first`, or `all`) and `previewCode` (`none`) to override feed-preview behavior for longer mixed-content posts. Marking blocks with `preview: true` shows exactly those blocks in the feed.
 
 ### Configuration And Demo Designs
 

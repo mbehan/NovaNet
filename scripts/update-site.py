@@ -15,6 +15,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from html import escape
+from itertools import groupby
 from pathlib import Path
 from urllib.parse import urlencode, urljoin, urlparse
 
@@ -190,14 +191,25 @@ PREVIEW_BLOCK_FIELDS = {
 
 
 def preview_post(post: dict) -> dict:
+    supported = [block for block in post["content"]
+                 if isinstance(block, dict) and block.get("type") in PREVIEW_BLOCK_FIELDS]
     blocks = [
         {key: block[key] for key in ("type", *PREVIEW_BLOCK_FIELDS[block["type"]]) if key in block}
-        for block in post["content"]
-        if isinstance(block, dict) and block.get("type") in PREVIEW_BLOCK_FIELDS
+        for block in supported
     ]
     for block in blocks:
         if "caption" in block:
             block["caption"] = media_caption(block["caption"])
+    photo = len(blocks) == 1 and blocks[0]["type"] in ("image", "video")
+    record = {key: post[key] for key in ("id", "date", "emoji", "pinned") if key in post}
+    chosen = [block for block, source in zip(blocks, supported) if source.get("preview") is True]
+    if chosen:
+        record["preview"] = {
+            "blocks": custom_preview_blocks(chosen), "custom": True,
+            "photo": photo, "clipped": len(chosen) < len(blocks),
+        }
+        return record
+
     text_blocks = [block for block in blocks if block["type"] in ("paragraph", "quote")]
     other_types = {block["type"] for block in blocks if block["type"] not in ("paragraph", "quote")}
     one_media_type = other_types in ({"image"}, {"video"})
@@ -227,11 +239,7 @@ def preview_post(post: dict) -> dict:
         images = images[:1]
 
     sources = {image["src"] for image in images}
-    gallery = {
-        "type": "gallery",
-        "count": len(images),
-        "images": [{"src": image["src"], "alt": image.get("alt") or ""} for image in images[:4]],
-    } if len(images) > 1 else None
+    gallery = gallery_block(images) if len(images) > 1 else None
     result = []
     included_gallery = False
     for block in visible:
@@ -248,13 +256,29 @@ def preview_post(post: dict) -> dict:
     elif len(images) == 1 and not any(block["type"] == "image" for block in visible):
         result.append(images[0])
 
-    photo = len(blocks) == 1 and blocks[0]["type"] in ("image", "video")
     if not photo:
-        # Only single-media cards display feed captions.
+        # Automatic previews display captions only on single-media cards.
         result = [{key: value for key, value in block.items() if key != "caption"} for block in result]
+    record["preview"] = {"blocks": result, "photo": photo, "clipped": not full or (hide_code and bool(code_blocks))}
+    return record
+
+
+# Show every chosen block in post order. Neighbouring images without captions share a grid.
+def custom_preview_blocks(chosen: list[dict]) -> list[dict]:
+    result = []
+    for in_grid, run in groupby(chosen, lambda block: block["type"] == "image" and not block.get("caption")):
+        images = list(run)
+        if in_grid and len(images) > 1:
+            images = [gallery_block(images)]
+        result.extend(images)
+    return result
+
+
+def gallery_block(images: list[dict]) -> dict:
     return {
-        **{key: post[key] for key in ("id", "date", "emoji", "pinned") if key in post},
-        "preview": {"blocks": result, "photo": photo, "clipped": not full or (hide_code and bool(code_blocks))},
+        "type": "gallery",
+        "count": len(images),
+        "images": [{"src": image.get("src") or "", "alt": image.get("alt") or ""} for image in images[:4]],
     }
 
 

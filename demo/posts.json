@@ -156,7 +156,8 @@
     "content": [
       {
         "type": "paragraph",
-        "text": "A longer text post, for when a quick update turns into a blog post. Open it to read the rest."
+        "text": "A longer text post, for when a quick update turns into a blog post. Open it to read the rest.",
+        "preview": true
       },
       {
         "type": "paragraph",
@@ -168,7 +169,8 @@
       },
       {
         "type": "quote",
-        "text": "A noble spirit embiggens the smallest man."
+        "text": "A noble spirit embiggens the smallest man.",
+        "preview": true
       }
     ]
   },
